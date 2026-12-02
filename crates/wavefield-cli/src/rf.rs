@@ -630,4 +630,24 @@ mod tests {
 
         assert!(band_info(BandInput { freq_ghz: 0.0 }).is_err());
     }
+
+    #[test]
+    fn computes_thermal_noise() {
+        let r = thermal_noise(NoiseInput {
+            bandwidth_hz: 20.0e6,
+            temp_k: 290.0,
+            nf_db: 5.0,
+        })
+        .unwrap();
+        assert!((r.thermal_noise_watts - 8.007_764_2e-14).abs() < 1e-24);
+        assert!((r.thermal_noise_dbm + 100.964_887_238).abs() < 1e-9);
+        assert!((r.effective_noise_dbm + 95.964_887_238).abs() < 1e-9);
+
+        assert!(thermal_noise(NoiseInput {
+            bandwidth_hz: 0.0,
+            temp_k: 290.0,
+            nf_db: 0.0,
+        })
+        .is_err());
+    }
 }
