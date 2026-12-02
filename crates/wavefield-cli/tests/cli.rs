@@ -385,3 +385,40 @@ fn beam_invalid_and_missing_flags() {
         .status
         .success());
 }
+
+#[test]
+fn doppler_json_outputs() {
+    let json_out = run(&[
+        "doppler",
+        "--freq-ghz",
+        "2.4",
+        "--velocity-mps",
+        "30",
+        "--json",
+    ]);
+    assert!(json_out.status.success());
+    let js = String::from_utf8_lossy(&json_out.stdout);
+    assert!(
+        js.contains("\"wavelength_m\":0.124914") && js.contains("\"doppler_shift_hz\":240.1661")
+    );
+    assert!(
+        js.contains("\"observed_freq_ghz\":2.400000240")
+            && js.contains("\"coherence_time_s\":0.001761")
+    );
+
+    let zero_json = run(&[
+        "doppler",
+        "--freq-ghz",
+        "2.4",
+        "--velocity-mps",
+        "30",
+        "--angle-deg",
+        "90",
+        "--json",
+    ]);
+    assert!(zero_json.status.success());
+    let zjs = String::from_utf8_lossy(&zero_json.stdout);
+    assert!(
+        zjs.contains("\"doppler_shift_hz\":0.0000") && zjs.contains("\"coherence_time_s\":null")
+    );
+}
