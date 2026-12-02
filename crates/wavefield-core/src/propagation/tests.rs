@@ -734,3 +734,34 @@ fn test_diffraction_loss_rejects_invalid_and_non_finite_inputs() {
         }
     }
 }
+
+#[test]
+fn test_friis_cascade_physics_and_identities() {
+    let mk = |gain_db, nf_db| CascadeStage { gain_db, nf_db };
+    let chain = friis_cascade(&[mk(20.0, 1.0), mk(-3.0, 3.0), mk(10.0, 10.0)]).unwrap();
+    let f_exp = 10.0_f64.powf(0.1) + (10.0_f64.powf(0.3) - 1.0) / 100.0 + 9.0 / 10.0_f64.powf(1.7);
+    assert!((chain.total_gain_db - 27.0).abs() < 1e-12);
+    assert!((chain.total_noise_factor - f_exp).abs() < 1e-12);
+    assert!((chain.total_nf_db - 10.0 * f_exp.log10()).abs() < 1e-12);
+    assert!((chain.equivalent_temp_k - 290.0 * (f_exp - 1.0)).abs() < 1e-10);
+
+    let with_ideal_tail =
+        friis_cascade(&[mk(20.0, 1.0), mk(-3.0, 3.0), mk(10.0, 10.0), mk(5.0, 0.0)]).unwrap();
+    assert!((with_ideal_tail.total_gain_db - 32.0).abs() < 1e-12);
+    assert!((with_ideal_tail.total_noise_factor - chain.total_noise_factor).abs() < 1e-12);
+
+    let atten_first = friis_cascade(&[mk(-3.0, 3.0), mk(20.0, 1.0)]).unwrap();
+    assert!((atten_first.total_nf_db - 4.0).abs() < 1e-12);
+
+    let lna_first = friis_cascade(&[mk(20.0, 1.0), mk(10.0, 10.0)]).unwrap();
+    let mixer_first = friis_cascade(&[mk(10.0, 10.0), mk(20.0, 1.0)]).unwrap();
+    assert!((lna_first.total_gain_db - mixer_first.total_gain_db).abs() < 1e-12);
+    assert!(lna_first.total_nf_db < mixer_first.total_nf_db);
+
+    let ideal = friis_cascade(&[mk(-0.0, -0.0)]).unwrap();
+    assert_eq!(ideal.total_gain_db, 0.0);
+    assert_eq!(ideal.total_noise_factor, 1.0);
+    assert_eq!(ideal.total_nf_db, 0.0);
+    assert_eq!(ideal.equivalent_temp_k, 0.0);
+    assert!(!ideal.total_gain_db.is_sign_negative() && !ideal.total_nf_db.is_sign_negative());
+}
