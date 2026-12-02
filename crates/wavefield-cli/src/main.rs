@@ -37,8 +37,9 @@ fn main() -> ExitCode {
         Some("brewster") => commands::run_brewster(&args, json),
         Some("snell") => commands::run_snell(&args, json),
         Some("pad") => commands::run_pad(&args, json),
+        Some("lmatch") => commands::run_lmatch(&args, json),
         _ => Err(
-            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade|polarization|skin-depth|vswr|rain|gas|slant|aperture|dish|horizon|eirp|band|noise|waveguide|coax|microstrip|qwave|brewster|snell|pad> [options] [--json]"
+            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade|polarization|skin-depth|vswr|rain|gas|slant|aperture|dish|horizon|eirp|band|noise|waveguide|coax|microstrip|qwave|brewster|snell|pad|lmatch> [options] [--json]"
                 .into(),
         ),
     };

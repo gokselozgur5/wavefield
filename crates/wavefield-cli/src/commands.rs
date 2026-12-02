@@ -695,3 +695,32 @@ pub fn run_pad(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_lmatch(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::l_match(rf::LMatchInput {
+        r_source_ohm: arg(args, "--r-source")?,
+        r_load_ohm: arg(args, "--r-load")?,
+        freq_ghz: arg(args, "--freq-ghz")?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"q_factor\":{:.4},\"shunt_across_load\":{},\"x_series_ohm\":{:.4},\"b_shunt_siemens\":{:.6},\"series_inductance_nh\":{:.4},\"shunt_capacitance_pf\":{:.4}}}",
+            r.q_factor,
+            r.shunt_across_load,
+            r.x_series_ohm,
+            r.b_shunt_siemens,
+            r.series_inductance_nh,
+            r.shunt_capacitance_pf
+        ))
+    } else {
+        let side = if r.shunt_across_load {
+            "load"
+        } else {
+            "source"
+        };
+        Ok(format!(
+            "Q: {:.4} | Shunt: {side} | Series X: {:.4} Ohm ({:.4} nH) | Shunt B: {:.6} S ({:.4} pF)",
+            r.q_factor, r.x_series_ohm, r.series_inductance_nh, r.b_shunt_siemens, r.shunt_capacitance_pf
+        ))
+    }
+}
