@@ -1913,3 +1913,28 @@ fn microstrip_json_outputs() {
             && rjs.contains("\"delay_ns_per_m\":5.3038")
     );
 }
+
+#[test]
+fn microstrip_text_outputs() {
+    let fr4 = run(&["microstrip", "--width-mm", "3.0", "--height-mm", "1.6"]);
+    assert!(fr4.status.success());
+    let fts = String::from_utf8_lossy(&fr4.stdout);
+    assert!(fts.contains(
+        "Effective Permittivity: 3.3249 | Impedance: 50.82 Ohm | Velocity Factor: 0.5484 | Delay: 6.0823 ns/m"
+    ));
+
+    let narrow = run(&[
+        "microstrip",
+        "--width-mm",
+        "0.8",
+        "--height-mm",
+        "1.6",
+        "--er",
+        "4.4",
+    ]);
+    assert!(narrow.status.success());
+    let nts = String::from_utf8_lossy(&narrow.stdout);
+    assert!(nts.contains(
+        "Effective Permittivity: 3.0570 | Impedance: 95.41 Ohm | Velocity Factor: 0.5719 | Delay: 5.8321 ns/m"
+    ));
+}
