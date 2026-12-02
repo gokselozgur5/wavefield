@@ -11,9 +11,10 @@ pub use propagation::{
     CoaxResult, DelaySpreadInput, DelaySpreadResult, DiffractionInput, DiffractionResult,
     DishInput, DishResult, DopplerInput, DopplerResult, EirpInput, EirpResult, GasInput, GasResult,
     HorizonInput, HorizonResult, MicrostripInput, MicrostripResult, NoiseInput, NoiseResult,
-    PolarizationInput, PolarizationResult, QwaveInput, QwaveResult, RadarInput, RadarResult,
-    RainInput, RainResult, SkinDepthInput, SkinDepthResult, SlantInput, SlantResult, SnellInput,
-    SnellResult, TwoRayInput, TwoRayResult, VswrInput, VswrResult, WaveguideInput, WaveguideResult,
+    PadInput, PadResult, PadTopology, PolarizationInput, PolarizationResult, QwaveInput,
+    QwaveResult, RadarInput, RadarResult, RainInput, RainResult, SkinDepthInput, SkinDepthResult,
+    SlantInput, SlantResult, SnellInput, SnellResult, TwoRayInput, TwoRayResult, VswrInput,
+    VswrResult, WaveguideInput, WaveguideResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -200,6 +201,10 @@ pub fn brewster_angle(input: BrewsterInput) -> Result<BrewsterResult, String> {
 
 pub fn snell_refraction(input: SnellInput) -> Result<SnellResult, String> {
     propagation::snell_refraction(input).map_err(|e| e.to_string())
+}
+
+pub fn attenuator_pad(input: PadInput) -> Result<PadResult, String> {
+    propagation::attenuator_pad(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
