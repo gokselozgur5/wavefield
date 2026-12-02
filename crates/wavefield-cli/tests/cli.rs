@@ -2422,3 +2422,51 @@ fn lmatch_json_outputs() {
             && djs.contains("\"shunt_capacitance_pf\":1.0933")
     );
 }
+
+#[test]
+fn lmatch_text_outputs() {
+    let up = run(&[
+        "lmatch",
+        "--r-source",
+        "50",
+        "--r-load",
+        "100",
+        "--freq-ghz",
+        "2.4",
+    ]);
+    assert!(up.status.success());
+    let uts = String::from_utf8_lossy(&up.stdout);
+    assert!(uts.contains(
+        "Q: 1.0000 | Shunt: load | Series X: 50.0000 Ohm (3.3157 nH) | Shunt B: 0.010000 S (0.6631 pF)"
+    ));
+
+    let down = run(&[
+        "lmatch",
+        "--r-source",
+        "450",
+        "--r-load",
+        "50",
+        "--freq-ghz",
+        "0.915",
+    ]);
+    assert!(down.status.success());
+    let dts = String::from_utf8_lossy(&down.stdout);
+    assert!(dts.contains(
+        "Q: 2.8284 | Shunt: source | Series X: 141.4214 Ohm (24.5988 nH) | Shunt B: 0.006285 S (1.0933 pF)"
+    ));
+
+    let matched = run(&[
+        "lmatch",
+        "--r-source",
+        "50",
+        "--r-load",
+        "50",
+        "--freq-ghz",
+        "2.4",
+    ]);
+    assert!(matched.status.success());
+    let mts = String::from_utf8_lossy(&matched.stdout);
+    assert!(mts.contains(
+        "Q: 0.0000 | Shunt: load | Series X: 0.0000 Ohm (0.0000 nH) | Shunt B: 0.000000 S (0.0000 pF)"
+    ));
+}
