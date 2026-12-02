@@ -226,4 +226,23 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_ula_array_beam() {
+        let base = BeamInput {
+            elements: 8,
+            spacing_lambda: 0.5,
+            steer_deg: 30.0,
+            eval_deg: 30.0,
+        };
+        let r = array_beam(base).unwrap();
+        assert!((r.array_factor - 1.0).abs() < 1e-12);
+        assert!((r.gain_dbi - 9.0309).abs() < 1e-3);
+        assert!((r.hpbw_deg - 14.727).abs() < 0.05);
+        assert!(array_beam(BeamInput {
+            steer_deg: 95.0,
+            ..base
+        })
+        .is_err());
+    }
 }
