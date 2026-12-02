@@ -11,9 +11,9 @@ pub use propagation::{
     DelaySpreadResult, DiffractionInput, DiffractionResult, DishInput, DishResult, DopplerInput,
     DopplerResult, EirpInput, EirpResult, GasInput, GasResult, HorizonInput, HorizonResult,
     MicrostripInput, MicrostripResult, NoiseInput, NoiseResult, PolarizationInput,
-    PolarizationResult, RadarInput, RadarResult, RainInput, RainResult, SkinDepthInput,
-    SkinDepthResult, SlantInput, SlantResult, TwoRayInput, TwoRayResult, VswrInput, VswrResult,
-    WaveguideInput, WaveguideResult,
+    PolarizationResult, QwaveInput, QwaveResult, RadarInput, RadarResult, RainInput, RainResult,
+    SkinDepthInput, SkinDepthResult, SlantInput, SlantResult, TwoRayInput, TwoRayResult, VswrInput,
+    VswrResult, WaveguideInput, WaveguideResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -188,6 +188,10 @@ pub fn coax_line(input: CoaxInput) -> Result<CoaxResult, String> {
 
 pub fn microstrip_line(input: MicrostripInput) -> Result<MicrostripResult, String> {
     propagation::microstrip_line(input).map_err(|e| e.to_string())
+}
+
+pub fn quarter_wave_match(input: QwaveInput) -> Result<QwaveResult, String> {
+    propagation::quarter_wave_match(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
