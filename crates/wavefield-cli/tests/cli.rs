@@ -2133,3 +2133,20 @@ fn brewster_json_outputs() {
             && gas.contains("\"critical_deg\":41.8103")
     );
 }
+
+#[test]
+fn brewster_text_outputs() {
+    let air_glass = run(&["brewster", "--er1", "1", "--er2", "2.25"]);
+    assert!(air_glass.status.success());
+    let ags = String::from_utf8_lossy(&air_glass.stdout);
+    assert!(
+        ags.contains("Brewster Angle: 56.3099 deg | n1: 1.0000 | n2: 1.5000 | Critical Angle: n/a")
+    );
+
+    let glass_air = run(&["brewster", "--er1", "2.25", "--er2", "1"]);
+    assert!(glass_air.status.success());
+    let gas = String::from_utf8_lossy(&glass_air.stdout);
+    assert!(gas.contains(
+        "Brewster Angle: 33.6901 deg | n1: 1.5000 | n2: 1.0000 | Critical Angle: 41.8103 deg"
+    ));
+}
