@@ -13,10 +13,10 @@ pub use propagation::{
     FresnelZoneResult, GOverTInput, GOverTResult, GasInput, GasResult, HorizonInput, HorizonResult,
     LMatchInput, LMatchResult, MicrostripInput, MicrostripResult, NoiseInput, NoiseResult,
     PadInput, PadResult, PadTopology, PolarizationInput, PolarizationResult, PowerInput,
-    PowerResult, QwaveInput, QwaveResult, RadarInput, RadarResult, RainInput, RainResult, S11Input,
-    S11Result, SkinDepthInput, SkinDepthResult, SlantInput, SlantResult, SnellInput, SnellResult,
-    StubInput, StubResult, TwoRayInput, TwoRayResult, VswrInput, VswrResult, WaveguideInput,
-    WaveguideResult,
+    PowerResult, PulseRadarInput, PulseRadarResult, QwaveInput, QwaveResult, RadarInput,
+    RadarResult, RainInput, RainResult, S11Input, S11Result, SkinDepthInput, SkinDepthResult,
+    SlantInput, SlantResult, SnellInput, SnellResult, StubInput, StubResult, TwoRayInput,
+    TwoRayResult, VswrInput, VswrResult, WaveguideInput, WaveguideResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -231,6 +231,10 @@ pub fn power_convert(input: PowerInput) -> Result<PowerResult, String> {
 
 pub fn fresnel_zone(input: FresnelZoneInput) -> Result<FresnelZoneResult, String> {
     propagation::fresnel_zone(input).map_err(|e| e.to_string())
+}
+
+pub fn pulse_radar(input: PulseRadarInput) -> Result<PulseRadarResult, String> {
+    propagation::pulse_radar(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

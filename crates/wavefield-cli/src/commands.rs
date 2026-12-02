@@ -824,3 +824,33 @@ pub fn run_fresnel_zone(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_pulse_radar(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::pulse_radar(rf::PulseRadarInput {
+        freq_ghz: arg(args, "--freq-ghz")?,
+        prf_hz: arg(args, "--prf-hz")?,
+        pulse_width_us: arg(args, "--pulse-us")?,
+        peak_power_w: arg(args, "--peak-w")?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"wavelength_m\":{:.6},\"pri_us\":{:.4},\"unambiguous_range_km\":{:.4},\"unambiguous_velocity_mps\":{:.4},\"duty_cycle\":{:.6},\"avg_power_w\":{:.4}}}",
+            r.wavelength_m,
+            r.pri_us,
+            r.unambiguous_range_km,
+            r.unambiguous_velocity_mps,
+            r.duty_cycle,
+            r.avg_power_w
+        ))
+    } else {
+        Ok(format!(
+            "Wavelength: {:.4} m | PRI: {:.2} us | Unambiguous Range: {:.2} km | Unambiguous Velocity: {:.2} m/s | Duty Cycle: {:.4} | Avg Power: {:.2} W",
+            r.wavelength_m,
+            r.pri_us,
+            r.unambiguous_range_km,
+            r.unambiguous_velocity_mps,
+            r.duty_cycle,
+            r.avg_power_w
+        ))
+    }
+}
