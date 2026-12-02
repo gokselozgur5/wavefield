@@ -1,11 +1,18 @@
 //! Pure RF link-budget and first Fresnel zone calculations.
 
-use wavefield_core::{materials::SPEED_OF_LIGHT, propagation::fspl_db};
+use wavefield_core::{
+    materials::SPEED_OF_LIGHT,
+    propagation::{self, LinkBudgetInput},
+};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LinkBudget {
+    pub eirp_dbm: f64,
     pub fspl_db: f64,
+    pub total_loss_db: f64,
     pub rx_power_dbm: f64,
+    pub fade_margin_db: f64,
+    pub link_viable: bool,
     pub fresnel_r1_m: f64,
 }
 
@@ -20,17 +27,24 @@ pub fn fresnel_r1_m(freq_ghz: f64, dist_km: f64) -> f64 {
     0.5 * ((SPEED_OF_LIGHT / (freq_ghz * 1e9)) * dist_km * 1000.0).sqrt()
 }
 
-pub fn link_budget(freq_ghz: f64, dist_km: f64, tx_dbm: f64) -> Result<LinkBudget, &'static str> {
-    if !(freq_ghz.is_finite() && freq_ghz > 0.0 && dist_km.is_finite() && dist_km > 0.0) {
-        return Err("frequency and distance must be positive");
-    }
-    if !tx_dbm.is_finite() {
-        return Err("tx power must be finite");
-    }
-    let fspl = fspl_db(dist_km * 1000.0, freq_ghz * 1e9);
+pub fn link_budget(freq_ghz: f64, dist_km: f64, tx_dbm: f64) -> Result<LinkBudget, String> {
+    let r = propagation::link_budget(LinkBudgetInput {
+        freq_hz: freq_ghz * 1e9,
+        distance_m: dist_km * 1000.0,
+        tx_power_dbm: tx_dbm,
+        tx_gain_dbi: 0.0,
+        rx_gain_dbi: 0.0,
+        misc_loss_db: 0.0,
+        rx_sensitivity_dbm: -90.0,
+    })
+    .map_err(|e| e.to_string())?;
     Ok(LinkBudget {
-        fspl_db: fspl,
-        rx_power_dbm: tx_dbm - fspl,
+        eirp_dbm: r.eirp_dbm,
+        fspl_db: r.fspl_db,
+        total_loss_db: r.total_loss_db,
+        rx_power_dbm: r.rx_power_dbm,
+        fade_margin_db: r.fade_margin_db,
+        link_viable: r.link_viable,
         fresnel_r1_m: fresnel_r1_m(freq_ghz, dist_km),
     })
 }
@@ -71,6 +85,8 @@ mod tests {
         let r = link_budget(2.4, 1.0, 20.0).unwrap();
         assert!((r.fspl_db - 100.052).abs() < 0.05);
         assert!((r.rx_power_dbm + 80.052).abs() < 0.05);
+        assert!((r.fade_margin_db - 9.948).abs() < 0.05);
+        assert!(r.link_viable);
         assert!((r.fresnel_r1_m - 5.59).abs() < 0.05);
     }
 
