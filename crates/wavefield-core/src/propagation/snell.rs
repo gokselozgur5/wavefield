@@ -65,3 +65,52 @@ impl SnellInput {
         Ok(())
     }
 }
+
+/// Compute Snell transmission angle and Fresnel TE/TM reflection magnitudes.
+pub fn snell_refraction(input: SnellInput) -> Result<SnellResult, SnellError> {
+    input.validate()?;
+    let incident_deg = input.incident_deg + 0.0;
+    if input.er1 == input.er2 {
+        return Ok(SnellResult {
+            transmitted_deg: Some(incident_deg),
+            total_internal_reflection: false,
+            gamma_te_mag: 0.0,
+            gamma_tm_mag: 0.0,
+        });
+    }
+    let (sin_i, cos_i) = if incident_deg == 0.0 {
+        (0.0, 1.0)
+    } else if incident_deg == 90.0 {
+        (1.0, 0.0)
+    } else {
+        incident_deg.to_radians().sin_cos()
+    };
+    let (n1, n2, ratio) = (input.er1.sqrt(), input.er2.sqrt(), input.er1 / input.er2);
+    let n_ratio = if ratio >= f64::MIN_POSITIVE {
+        ratio.sqrt()
+    } else {
+        n1 / n2
+    };
+    let sin_t = n_ratio * sin_i;
+    if input.er1 > input.er2 && (sin_t > 1.0 || (input.er1 - input.er2) / input.er1 > cos_i * cos_i)
+    {
+        return Ok(SnellResult {
+            transmitted_deg: None,
+            total_internal_reflection: true,
+            gamma_te_mag: 1.0,
+            gamma_tm_mag: 1.0,
+        });
+    }
+    let cos_t = if input.er1 < input.er2 {
+        ((input.er2 - input.er1) / input.er2 + ratio * cos_i * cos_i).sqrt()
+    } else {
+        ((1.0 - sin_t) * (1.0 + sin_t)).max(0.0).sqrt()
+    };
+    let fresnel = |a: f64, b: f64| ((a - b) / (a + b)).abs().min(1.0);
+    Ok(SnellResult {
+        transmitted_deg: Some(sin_t.min(1.0).asin().to_degrees()),
+        total_internal_reflection: false,
+        gamma_te_mag: fresnel(n1 * cos_i, n2 * cos_t),
+        gamma_tm_mag: fresnel(n2 * cos_i, n1 * cos_t),
+    })
+}
