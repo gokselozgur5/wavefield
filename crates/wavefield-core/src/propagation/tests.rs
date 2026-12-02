@@ -325,3 +325,49 @@ fn test_channel_capacity_rejects_invalid_and_non_finite_inputs() {
         assert!(!err.to_string().is_empty());
     }
 }
+
+#[test]
+fn test_radar_range_equation_and_scaling() {
+    let base = RadarInput {
+        freq_ghz: 10.0,
+        tx_dbm: 60.0,
+        antenna_gain_dbi: 30.0,
+        rcs_m2: 1.0,
+        min_rx_dbm: -100.0,
+    };
+    let r = radar_range(base).unwrap();
+    assert!((r.wavelength_m - 0.029_979_245_8).abs() < 1e-12);
+    assert!((r.max_range_m - 8_203.571_232).abs() < 1e-4);
+    assert!((r.max_range_km - r.max_range_m / 1000.0).abs() < 1e-12);
+
+    let rcs_16x = radar_range(RadarInput {
+        rcs_m2: 16.0,
+        ..base
+    })
+    .unwrap();
+    assert!((rcs_16x.max_range_m - 2.0 * r.max_range_m).abs() < 1e-9);
+
+    let tx_16x = radar_range(RadarInput {
+        tx_dbm: base.tx_dbm + 10.0 * 16.0_f64.log10(),
+        ..base
+    })
+    .unwrap();
+    assert!((tx_16x.max_range_m - 2.0 * r.max_range_m).abs() < 1e-9);
+
+    let gain_4x = radar_range(RadarInput {
+        antenna_gain_dbi: base.antenna_gain_dbi + 10.0 * 4.0_f64.log10(),
+        ..base
+    })
+    .unwrap();
+    assert!((gain_4x.max_range_m - 2.0 * r.max_range_m).abs() < 1e-9);
+
+    let lossy = radar_range(RadarInput {
+        freq_ghz: 20.0,
+        tx_dbm: -10.0,
+        antenna_gain_dbi: -3.0,
+        ..base
+    })
+    .unwrap();
+    assert!(lossy.max_range_m.is_finite() && lossy.max_range_m > 0.0);
+    assert!((lossy.wavelength_m - 0.5 * r.wavelength_m).abs() < 1e-12);
+}
