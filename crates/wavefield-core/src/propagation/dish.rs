@@ -1,6 +1,7 @@
 //! Parabolic dish antenna gain and half-power beamwidth solver.
 
-use std::{error::Error, fmt};
+use crate::materials::SPEED_OF_LIGHT;
+use std::{error::Error, f64::consts::PI, fmt};
 
 /// Input parameters for parabolic dish antenna calculation.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -64,4 +65,21 @@ impl DishInput {
         }
         Ok(())
     }
+}
+
+/// Compute wavelength, linear and dBi gain, and 3 dB beamwidth for a parabolic dish.
+pub fn dish_gain(input: DishInput) -> Result<DishResult, DishError> {
+    input.validate()?;
+    let wavelength_m = SPEED_OF_LIGHT / (input.freq_ghz * 1.0e9);
+    let circ_over_lambda = PI * input.diameter_m / wavelength_m;
+    let gain_linear = input.efficiency * circ_over_lambda * circ_over_lambda;
+    let gain_dbi = 10.0 * gain_linear.log10();
+    let beamwidth_3db_deg = 70.0 * wavelength_m / input.diameter_m;
+
+    Ok(DishResult {
+        wavelength_m,
+        gain_linear,
+        gain_dbi,
+        beamwidth_3db_deg,
+    })
 }
