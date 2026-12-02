@@ -1676,3 +1676,52 @@ fn test_waveguide_te10_physics_and_scaling() {
     assert!((hi_f.guide_wavelength_mm.unwrap() - lambda_0_mm).abs() < 1e-15);
     assert!((hi_f.wave_impedance_ohm.unwrap() - 376.730_313_668).abs() < 1e-9);
 }
+
+#[test]
+fn test_waveguide_te10_boundaries_and_strict_validation() {
+    let below = waveguide_te10(WaveguideInput {
+        width_mm: 22.86,
+        freq_ghz: 5.0,
+    })
+    .unwrap();
+    assert!(!below.propagating);
+    assert!(below.guide_wavelength_mm.is_none() && below.wave_impedance_ohm.is_none());
+
+    let at_cutoff = waveguide_te10(WaveguideInput {
+        width_mm: 22.86,
+        freq_ghz: below.cutoff_freq_ghz,
+    })
+    .unwrap();
+    assert!(!at_cutoff.propagating);
+    assert!(at_cutoff.guide_wavelength_mm.is_none() && at_cutoff.wave_impedance_ohm.is_none());
+
+    let just_above = waveguide_te10(WaveguideInput {
+        width_mm: 22.86,
+        freq_ghz: below.cutoff_freq_ghz * 1.000_001,
+    })
+    .unwrap();
+    assert!(just_above.propagating);
+    assert!(
+        just_above.guide_wavelength_mm.unwrap().is_finite()
+            && just_above.wave_impedance_ohm.unwrap().is_finite()
+    );
+
+    let bad = &[0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    for &v in bad {
+        let ew = waveguide_te10(WaveguideInput {
+            width_mm: v,
+            freq_ghz: 10.0,
+        })
+        .unwrap_err();
+        assert_eq!(ew, WaveguideError::InvalidWidth);
+        assert!(!ew.to_string().is_empty());
+
+        let ef = waveguide_te10(WaveguideInput {
+            width_mm: 22.86,
+            freq_ghz: v,
+        })
+        .unwrap_err();
+        assert_eq!(ef, WaveguideError::InvalidFrequency);
+        assert!(!ef.to_string().is_empty());
+    }
+}
