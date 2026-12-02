@@ -2295,3 +2295,25 @@ fn snell_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn pad_json_outputs() {
+    let pi = run(&["pad", "--topology", "pi", "--atten-db", "20", "--json"]);
+    assert!(pi.status.success());
+    let pjs = String::from_utf8_lossy(&pi.stdout);
+    assert!(pjs.contains("\"r_series_ohm\":247.5000") && pjs.contains("\"r_shunt_ohm\":61.1111"));
+
+    let tee = run(&[
+        "pad",
+        "--topology",
+        "tee",
+        "--atten-db",
+        "20",
+        "--z0-ohm",
+        "75",
+        "--json",
+    ]);
+    assert!(tee.status.success());
+    let tjs = String::from_utf8_lossy(&tee.stdout);
+    assert!(tjs.contains("\"r_series_ohm\":61.3636") && tjs.contains("\"r_shunt_ohm\":15.1515"));
+}
