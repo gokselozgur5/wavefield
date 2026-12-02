@@ -838,4 +838,35 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_l_match() {
+        let up = l_match(LMatchInput {
+            r_source_ohm: 50.0,
+            r_load_ohm: 100.0,
+            freq_ghz: 2.4,
+        })
+        .unwrap();
+        assert!(up.shunt_across_load);
+        assert!((up.q_factor - 1.0).abs() < 1e-12);
+        assert!((up.x_series_ohm - 50.0).abs() < 1e-12);
+        assert!((up.b_shunt_siemens - 0.01).abs() < 1e-12);
+        assert!((up.series_inductance_nh - 3.315_727_981).abs() < 1e-8);
+        assert!((up.shunt_capacitance_pf - 0.663_145_596).abs() < 1e-8);
+
+        let down = l_match(LMatchInput {
+            r_source_ohm: 100.0,
+            r_load_ohm: 50.0,
+            freq_ghz: 2.4,
+        })
+        .unwrap();
+        assert!(!down.shunt_across_load);
+
+        assert!(l_match(LMatchInput {
+            r_source_ohm: 0.0,
+            r_load_ohm: 50.0,
+            freq_ghz: 2.4,
+        })
+        .is_err());
+    }
 }
