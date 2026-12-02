@@ -9,13 +9,14 @@ pub use propagation::{
     ApertureInput, ApertureResult, BandInput, BandResult, BeamInput, BeamResult, BrewsterInput,
     BrewsterResult, CapacityInput, CapacityResult, CascadeResult, CascadeStage, CoaxInput,
     CoaxResult, DelaySpreadInput, DelaySpreadResult, DiffractionInput, DiffractionResult,
-    DishInput, DishResult, DopplerInput, DopplerResult, EirpInput, EirpResult, GOverTInput,
-    GOverTResult, GasInput, GasResult, HorizonInput, HorizonResult, LMatchInput, LMatchResult,
-    MicrostripInput, MicrostripResult, NoiseInput, NoiseResult, PadInput, PadResult, PadTopology,
-    PolarizationInput, PolarizationResult, PowerInput, PowerResult, QwaveInput, QwaveResult,
-    RadarInput, RadarResult, RainInput, RainResult, S11Input, S11Result, SkinDepthInput,
-    SkinDepthResult, SlantInput, SlantResult, SnellInput, SnellResult, StubInput, StubResult,
-    TwoRayInput, TwoRayResult, VswrInput, VswrResult, WaveguideInput, WaveguideResult,
+    DishInput, DishResult, DopplerInput, DopplerResult, EirpInput, EirpResult, FresnelZoneInput,
+    FresnelZoneResult, GOverTInput, GOverTResult, GasInput, GasResult, HorizonInput, HorizonResult,
+    LMatchInput, LMatchResult, MicrostripInput, MicrostripResult, NoiseInput, NoiseResult,
+    PadInput, PadResult, PadTopology, PolarizationInput, PolarizationResult, PowerInput,
+    PowerResult, QwaveInput, QwaveResult, RadarInput, RadarResult, RainInput, RainResult, S11Input,
+    S11Result, SkinDepthInput, SkinDepthResult, SlantInput, SlantResult, SnellInput, SnellResult,
+    StubInput, StubResult, TwoRayInput, TwoRayResult, VswrInput, VswrResult, WaveguideInput,
+    WaveguideResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -226,6 +227,10 @@ pub fn s11_metrics(input: S11Input) -> Result<S11Result, String> {
 
 pub fn power_convert(input: PowerInput) -> Result<PowerResult, String> {
     propagation::power_convert(input).map_err(|e| e.to_string())
+}
+
+pub fn fresnel_zone(input: FresnelZoneInput) -> Result<FresnelZoneResult, String> {
+    propagation::fresnel_zone(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
