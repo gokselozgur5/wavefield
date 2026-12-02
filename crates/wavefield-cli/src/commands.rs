@@ -675,3 +675,23 @@ pub fn run_snell(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_pad(args: &[String], json: bool) -> Result<String, String> {
+    let topology: rf::PadTopology = arg(args, "--topology")?;
+    let r = rf::attenuator_pad(rf::PadInput {
+        topology,
+        attenuation_db: arg(args, "--atten-db")?,
+        z0_ohm: opt_arg(args, "--z0-ohm", 50.0)?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"r_series_ohm\":{:.4},\"r_shunt_ohm\":{:.4}}}",
+            r.r_series_ohm, r.r_shunt_ohm
+        ))
+    } else {
+        Ok(format!(
+            "Topology: {topology} | Series R: {:.4} Ohm | Shunt R: {:.4} Ohm",
+            r.r_series_ohm, r.r_shunt_ohm
+        ))
+    }
+}
