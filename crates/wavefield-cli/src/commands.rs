@@ -373,3 +373,22 @@ pub fn run_vswr(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_rain(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::rain_attenuation(rf::RainInput {
+        freq_ghz: arg(args, "--freq-ghz")?,
+        rain_rate_mm_hr: arg(args, "--rain-mm-hr")?,
+        dist_km: arg(args, "--dist-km")?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"k\":{:.6},\"alpha\":{:.4},\"specific_attenuation_db_per_km\":{:.4},\"total_loss_db\":{:.4}}}",
+            r.k, r.alpha, r.specific_attenuation_db_per_km, r.total_loss_db
+        ))
+    } else {
+        Ok(format!(
+            "k: {:.6} | alpha: {:.4} | Specific Attenuation: {:.4} dB/km | Total Rain Loss: {:.2} dB",
+            r.k, r.alpha, r.specific_attenuation_db_per_km, r.total_loss_db
+        ))
+    }
+}

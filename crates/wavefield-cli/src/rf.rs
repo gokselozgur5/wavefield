@@ -8,8 +8,8 @@ use wavefield_core::{
 pub use propagation::{
     BeamInput, BeamResult, CapacityInput, CapacityResult, CascadeResult, CascadeStage,
     DelaySpreadInput, DelaySpreadResult, DiffractionInput, DiffractionResult, DopplerInput,
-    DopplerResult, PolarizationInput, PolarizationResult, RadarInput, RadarResult, SkinDepthInput,
-    SkinDepthResult, TwoRayInput, TwoRayResult, VswrInput, VswrResult,
+    DopplerResult, PolarizationInput, PolarizationResult, RadarInput, RadarResult, RainInput,
+    RainResult, SkinDepthInput, SkinDepthResult, TwoRayInput, TwoRayResult, VswrInput, VswrResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -136,6 +136,10 @@ pub fn skin_depth(input: SkinDepthInput) -> Result<SkinDepthResult, String> {
 
 pub fn vswr_mismatch(input: VswrInput) -> Result<VswrResult, String> {
     propagation::vswr_mismatch(input).map_err(|e| e.to_string())
+}
+
+pub fn rain_attenuation(input: RainInput) -> Result<RainResult, String> {
+    propagation::rain_attenuation(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
