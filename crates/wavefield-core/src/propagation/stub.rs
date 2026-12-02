@@ -77,6 +77,19 @@ pub fn shunt_stub_match(input: StubInput) -> Result<StubResult, StubError> {
         .max(input.x_load_ohm.abs())
         .max(input.z0_ohm);
     let (rt, xt, zt) = (input.r_load_ohm / m, input.x_load_ohm / m, input.z0_ohm / m);
+    if zt == 0.0 {
+        return Ok(StubResult {
+            d_lambda: 0.25,
+            open_stub_lambda: 0.25,
+        });
+    }
+    if rt == 0.0 {
+        let t = if xt == 0.0 { 0.0 } else { -xt / zt };
+        return Ok(StubResult {
+            d_lambda: wrap(to_d(t)),
+            open_stub_lambda: 0.25,
+        });
+    }
     let (diff, dist) = (rt - zt, (rt - zt).hypot(xt));
     if dist == 0.0 {
         return Ok(StubResult {
@@ -85,7 +98,11 @@ pub fn shunt_stub_match(input: StubInput) -> Result<StubResult, StubError> {
         });
     }
     let denom_sqrt = rt.sqrt() * zt.sqrt();
-    let b_mag = dist / denom_sqrt;
+    let b_mag = if denom_sqrt == 0.0 {
+        f64::INFINITY
+    } else {
+        dist / denom_sqrt
+    };
     let (a, c) = (zt * diff, rt * (-diff) - xt * xt);
     let (dp, dm) = if a == 0.0 {
         let d2 = to_d(-xt / (2.0 * zt));
@@ -97,7 +114,10 @@ pub fn shunt_stub_match(input: StubInput) -> Result<StubResult, StubError> {
     } else {
         let s = denom_sqrt * dist;
         let k = if xt >= 0.0 { xt * zt + s } else { xt * zt - s };
-        let (tp, tm) = if xt >= 0.0 {
+        let (tp, tm) = if k == 0.0 {
+            let v = (rt / zt).sqrt().copysign(diff);
+            (v, -v)
+        } else if xt >= 0.0 {
             (k / a, c / k)
         } else {
             (c / k, k / a)
