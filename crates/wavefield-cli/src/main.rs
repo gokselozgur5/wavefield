@@ -13,8 +13,9 @@ fn main() -> ExitCode {
         Some("two-ray") => commands::run_two_ray(&args, json),
         Some("capacity") => commands::run_capacity(&args, json),
         Some("radar") => commands::run_radar(&args, json),
+        Some("beam") => commands::run_beam(&args, json),
         _ => Err(
-            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar> [options] [--json]"
+            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam> [options] [--json]"
                 .into(),
         ),
     };

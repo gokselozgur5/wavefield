@@ -179,3 +179,33 @@ pub fn run_radar(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_beam(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::array_beam(rf::BeamInput {
+        elements: arg(args, "--elements")?,
+        spacing_lambda: arg(args, "--spacing")?,
+        steer_deg: arg(args, "--steer-deg")?,
+        eval_deg: arg(args, "--eval-deg")?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"phase_shift_rad\":{:.6},\"array_factor\":{:.6},\"array_factor_db\":{:.4},\"directivity_dbi\":{:.4},\"gain_dbi\":{:.4},\"hpbw_deg\":{:.4}}}",
+            r.phase_shift_rad,
+            r.array_factor,
+            r.array_factor_db,
+            r.directivity_dbi,
+            r.gain_dbi,
+            r.hpbw_deg
+        ))
+    } else {
+        Ok(format!(
+            "Phase Shift: {:.4} rad | AF: {:.4} ({:.2} dB) | Directivity: {:.2} dBi | Gain: {:.2} dBi | HPBW: {:.2} deg",
+            r.phase_shift_rad,
+            r.array_factor,
+            r.array_factor_db,
+            r.directivity_dbi,
+            r.gain_dbi,
+            r.hpbw_deg
+        ))
+    }
+}
