@@ -6,12 +6,12 @@ use wavefield_core::{
 };
 
 pub use propagation::{
-    ApertureInput, ApertureResult, BeamInput, BeamResult, CapacityInput, CapacityResult,
-    CascadeResult, CascadeStage, DelaySpreadInput, DelaySpreadResult, DiffractionInput,
-    DiffractionResult, DishInput, DishResult, DopplerInput, DopplerResult, EirpInput, EirpResult,
-    GasInput, GasResult, HorizonInput, HorizonResult, PolarizationInput, PolarizationResult,
-    RadarInput, RadarResult, RainInput, RainResult, SkinDepthInput, SkinDepthResult, SlantInput,
-    SlantResult, TwoRayInput, TwoRayResult, VswrInput, VswrResult,
+    ApertureInput, ApertureResult, BandInput, BandResult, BeamInput, BeamResult, CapacityInput,
+    CapacityResult, CascadeResult, CascadeStage, DelaySpreadInput, DelaySpreadResult,
+    DiffractionInput, DiffractionResult, DishInput, DishResult, DopplerInput, DopplerResult,
+    EirpInput, EirpResult, GasInput, GasResult, HorizonInput, HorizonResult, PolarizationInput,
+    PolarizationResult, RadarInput, RadarResult, RainInput, RainResult, SkinDepthInput,
+    SkinDepthResult, SlantInput, SlantResult, TwoRayInput, TwoRayResult, VswrInput, VswrResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -166,6 +166,10 @@ pub fn radio_horizon(input: HorizonInput) -> Result<HorizonResult, String> {
 
 pub fn eirp_power(input: EirpInput) -> Result<EirpResult, String> {
     propagation::eirp_power(input).map_err(|e| e.to_string())
+}
+
+pub fn band_info(input: BandInput) -> Result<BandResult, String> {
+    propagation::band_info(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

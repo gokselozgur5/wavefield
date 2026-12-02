@@ -28,8 +28,9 @@ fn main() -> ExitCode {
         Some("dish") => commands::run_dish(&args, json),
         Some("horizon") => commands::run_horizon(&args, json),
         Some("eirp") => commands::run_eirp(&args, json),
+        Some("band") => commands::run_band(&args, json),
         _ => Err(
-            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade|polarization|skin-depth|vswr|rain|gas|slant|aperture|dish|horizon|eirp> [options] [--json]"
+            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade|polarization|skin-depth|vswr|rain|gas|slant|aperture|dish|horizon|eirp|band> [options] [--json]"
                 .into(),
         ),
     };
