@@ -2854,3 +2854,34 @@ fn fresnel_zone_json_outputs() {
             && s2.contains("\"earth_bulge_m\":5.8860")
     );
 }
+
+#[test]
+fn fresnel_zone_text_outputs() {
+    let def = run(&[
+        "fresnel-zone",
+        "--freq-ghz",
+        "6",
+        "--d1-km",
+        "10",
+        "--d2-km",
+        "10",
+    ]);
+    assert!(def.status.success());
+    let s1 = String::from_utf8_lossy(&def.stdout);
+    assert!(s1.contains("Fresnel Radius: 15.81 m | 60% Clearance: 9.48 m | Earth Bulge: 5.89 m"));
+
+    let z4 = run(&[
+        "fresnel-zone",
+        "--freq-ghz",
+        "6",
+        "--d1-km",
+        "10",
+        "--d2-km",
+        "10",
+        "--zone",
+        "4",
+    ]);
+    assert!(z4.status.success());
+    let s2 = String::from_utf8_lossy(&z4.stdout);
+    assert!(s2.contains("Fresnel Radius: 31.61 m | 60% Clearance: 18.97 m | Earth Bulge: 5.89 m"));
+}
