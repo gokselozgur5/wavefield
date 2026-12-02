@@ -1759,3 +1759,50 @@ fn test_coax_line_physics_and_scaling() {
     assert!((er4.delay_ns_per_m - 2.0 * air.delay_ns_per_m).abs() < 1e-12);
     assert!((er4.te11_cutoff_ghz - 0.5 * air.te11_cutoff_ghz).abs() < 1e-12);
 }
+
+#[test]
+fn test_coax_line_boundaries_and_strict_validation() {
+    for (i, o) in [(1e-300, 2e-300), (1e-308, 1e308), (1.0, 1.0 + 1e-9)] {
+        let r = coax_line(CoaxInput {
+            inner_mm: i,
+            outer_mm: o,
+            dielectric_er: 1.0,
+        })
+        .unwrap();
+        assert!(r.impedance_ohm > 0.0 && r.impedance_ohm.is_finite());
+        assert!(r.te11_cutoff_ghz.is_finite());
+    }
+
+    for &v in &[0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let ei = coax_line(CoaxInput {
+            inner_mm: v,
+            outer_mm: 2.0,
+            dielectric_er: 2.1,
+        })
+        .unwrap_err();
+        assert_eq!(ei, CoaxError::InvalidInnerDiameter);
+        assert!(!ei.to_string().is_empty());
+    }
+
+    for &v in &[0.0, 0.5, 1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let eo = coax_line(CoaxInput {
+            inner_mm: 1.0,
+            outer_mm: v,
+            dielectric_er: 2.1,
+        })
+        .unwrap_err();
+        assert_eq!(eo, CoaxError::InvalidOuterDiameter);
+        assert!(!eo.to_string().is_empty());
+    }
+
+    for &v in &[0.999, 0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let ed = coax_line(CoaxInput {
+            inner_mm: 1.0,
+            outer_mm: 3.0,
+            dielectric_er: v,
+        })
+        .unwrap_err();
+        assert_eq!(ed, CoaxError::InvalidDielectric);
+        assert!(!ed.to_string().is_empty());
+    }
+}
