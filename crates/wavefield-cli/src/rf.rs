@@ -176,4 +176,24 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_channel_capacity() {
+        let base = CapacityInput {
+            bandwidth_hz: 20.0e6,
+            rx_power_dbm: -80.0,
+            noise_figure_db: 5.0,
+            temp_k: 290.0,
+        };
+        let r = channel_capacity(base).unwrap();
+        assert!((r.thermal_noise_dbm + 100.9649).abs() < 0.01);
+        assert!((r.total_noise_dbm + 95.9649).abs() < 0.01);
+        assert!((r.snr_db - 15.9649).abs() < 0.01);
+        assert!(r.capacity_mbps > 100.0);
+        assert!(channel_capacity(CapacityInput {
+            bandwidth_hz: 0.0,
+            ..base
+        })
+        .is_err());
+    }
 }
