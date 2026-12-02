@@ -2627,3 +2627,18 @@ fn g_over_t_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn stub_json_outputs() {
+    let pozar = run(&["stub", "--r-load", "60", "--x-load", "-80", "--json"]);
+    assert!(pozar.status.success());
+    let pjs = String::from_utf8_lossy(&pozar.stdout);
+    assert!(pjs.contains("\"d_lambda\":0.110423") && pjs.contains("\"open_stub_lambda\":0.344975"));
+
+    let z75 = run(&[
+        "stub", "--r-load", "150", "--x-load", "75", "--z0-ohm", "75", "--json",
+    ]);
+    assert!(z75.status.success());
+    let zjs = String::from_utf8_lossy(&z75.stdout);
+    assert!(zjs.contains("\"d_lambda\":0.198792") && zjs.contains("\"open_stub_lambda\":0.375000"));
+}
