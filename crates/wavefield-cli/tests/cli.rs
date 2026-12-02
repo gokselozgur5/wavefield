@@ -1651,3 +1651,20 @@ fn noise_json_outputs() {
             && xjs.contains("\"effective_noise_dbm\":-110.8280")
     );
 }
+
+#[test]
+fn noise_text_outputs() {
+    let ref_hz = run(&["noise", "--bw-hz", "1"]);
+    assert!(ref_hz.status.success());
+    let rts = String::from_utf8_lossy(&ref_hz.stdout);
+    assert!(
+        rts.contains("Thermal Noise: -173.98 dBm (4.003882e-21 W) | Effective Noise: -173.98 dBm")
+    );
+
+    let wifi = run(&["noise", "--bw-hz", "20e6", "--nf-db", "5"]);
+    assert!(wifi.status.success());
+    let wts = String::from_utf8_lossy(&wifi.stdout);
+    assert!(
+        wts.contains("Thermal Noise: -100.96 dBm (8.007764e-14 W) | Effective Noise: -95.96 dBm")
+    );
+}
