@@ -444,3 +444,43 @@ fn doppler_text_outputs() {
     let zts = String::from_utf8_lossy(&zero_text.stdout);
     assert!(zts.contains("Doppler Shift: 0.00 Hz") && zts.contains("Coherence Time: inf"));
 }
+
+#[test]
+fn doppler_invalid_and_missing_flags() {
+    for (f, v, a) in [
+        ("0", "30", "0"),
+        ("-2.4", "30", "0"),
+        ("NaN", "30", "0"),
+        ("2.4", "299792458", "0"),
+        ("2.4", "-300000000", "0"),
+        ("2.4", "bad", "0"),
+        ("2.4", "30", "NaN"),
+        ("2.4", "30", "bad"),
+    ] {
+        assert!(!run(&[
+            "doppler",
+            "--freq-ghz",
+            f,
+            "--velocity-mps",
+            v,
+            "--angle-deg",
+            a,
+        ])
+        .status
+        .success());
+    }
+    for missing in [
+        &["doppler", "--freq-ghz", "2.4"][..],
+        &["doppler", "--velocity-mps", "30"][..],
+        &[
+            "doppler",
+            "--freq-ghz",
+            "2.4",
+            "--velocity-mps",
+            "30",
+            "--angle-deg",
+        ][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
