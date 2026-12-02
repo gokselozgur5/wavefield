@@ -421,4 +421,21 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_vswr_mismatch() {
+        let matched = vswr_mismatch(VswrInput { vswr: 1.0 }).unwrap();
+        assert_eq!(matched.reflection_coeff, 0.0);
+        assert!(matched.return_loss_db.is_none());
+        assert_eq!(matched.mismatch_loss_db, 0.0);
+
+        let r = vswr_mismatch(VswrInput { vswr: 2.0 }).unwrap();
+        assert!((r.reflection_coeff - 1.0 / 3.0).abs() < 1e-12);
+        assert!((r.reflected_power_ratio - 1.0 / 9.0).abs() < 1e-12);
+        assert!((r.transmitted_power_ratio - 8.0 / 9.0).abs() < 1e-12);
+        assert!((r.return_loss_db.unwrap() - 9.542_425).abs() < 1e-6);
+        assert!((r.mismatch_loss_db - 0.511_525).abs() < 1e-6);
+
+        assert!(vswr_mismatch(VswrInput { vswr: 0.9 }).is_err());
+    }
 }
