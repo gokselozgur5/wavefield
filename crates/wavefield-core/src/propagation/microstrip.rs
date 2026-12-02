@@ -1,6 +1,7 @@
 //! PCB microstrip transmission line impedance, effective permittivity, velocity factor, and delay solver.
 
-use std::{error::Error, fmt};
+use crate::materials::SPEED_OF_LIGHT;
+use std::{error::Error, f64::consts::PI, fmt};
 
 /// Validation errors for PCB microstrip transmission line calculations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -64,4 +65,39 @@ impl MicrostripInput {
         }
         Ok(())
     }
+}
+
+/// Compute PCB microstrip effective permittivity, impedance, velocity factor, and delay.
+pub fn microstrip_line(input: MicrostripInput) -> Result<MicrostripResult, MicrostripError> {
+    input.validate()?;
+    let u = input.width_mm / input.height_mm;
+    let inv_sqrt_shape = 1.0 / (1.0 + 12.0 / u).sqrt();
+    let shape_factor = if u <= 1.0 {
+        inv_sqrt_shape + 0.04 * (1.0 - u).powi(2)
+    } else {
+        inv_sqrt_shape
+    };
+    let effective_permittivity =
+        (0.5 * input.dielectric_er + 0.5) + (0.5 * input.dielectric_er - 0.5) * shape_factor;
+    let sqrt_eff = effective_permittivity.sqrt();
+    let impedance_ohm = if u <= 1.0 {
+        let arg = 8.0 / u + 0.25 * u;
+        let ln_term = if arg.is_finite() {
+            arg.ln()
+        } else {
+            8.0_f64.ln() + input.height_mm.ln() - input.width_mm.ln()
+        };
+        (60.0 / sqrt_eff) * ln_term
+    } else {
+        let denom = u + 1.393 + 0.667 * (u + 1.444).ln();
+        ((120.0 * PI) / sqrt_eff) / denom
+    };
+    let velocity_factor = 1.0 / sqrt_eff;
+    let delay_ns_per_m = 1.0e9 / (SPEED_OF_LIGHT * velocity_factor);
+    Ok(MicrostripResult {
+        effective_permittivity,
+        impedance_ohm,
+        velocity_factor,
+        delay_ns_per_m,
+    })
 }
