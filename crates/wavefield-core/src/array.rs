@@ -63,6 +63,24 @@ impl PhasedArray {
             (20.0 * af.log10()).max(min_db)
         }
     }
+
+    /// Approximate half-power beamwidth (HPBW) in degrees for the steered ULA.
+    pub fn hpbw_deg(&self) -> f64 {
+        if self.num_elements <= 1 {
+            return 360.0;
+        }
+        const HALF_POWER_U: f64 = 1.391_557_378_251_509_5;
+        let delta_u = HALF_POWER_U
+            / (std::f64::consts::PI * self.num_elements as f64 * self.spacing_wavelengths);
+        let u0 = self.steer_deg.to_radians().sin();
+        let (u_hi, u_lo) = (u0 + delta_u, u0 - delta_u);
+        match (u_hi <= 1.0, u_lo >= -1.0) {
+            (true, true) => u_hi.asin().to_degrees() - u_lo.asin().to_degrees(),
+            (true, false) => 2.0 * (u_hi.asin().to_degrees() + 90.0),
+            (false, true) => 2.0 * (90.0 - u_lo.asin().to_degrees()),
+            (false, false) => 360.0,
+        }
+    }
 }
 
 #[cfg(test)]
