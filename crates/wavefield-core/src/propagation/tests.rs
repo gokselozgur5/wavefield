@@ -1877,3 +1877,44 @@ fn test_microstrip_line_extreme_ratios_and_continuity() {
     .unwrap();
     assert!((at_one.effective_permittivity - above.effective_permittivity).abs() < 1e-11);
 }
+
+#[test]
+fn test_microstrip_line_strict_validation() {
+    let base = MicrostripInput {
+        width_mm: 3.0,
+        height_mm: 1.6,
+        dielectric_er: 4.4,
+    };
+    let pos_bad = &[0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    type Case = (
+        &'static [f64],
+        fn(&mut MicrostripInput, f64),
+        MicrostripError,
+    );
+    let cases: &[Case] = &[
+        (
+            pos_bad,
+            |m, v| m.width_mm = v,
+            MicrostripError::InvalidWidth,
+        ),
+        (
+            pos_bad,
+            |m, v| m.height_mm = v,
+            MicrostripError::InvalidHeight,
+        ),
+        (
+            &[0.999, 0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY],
+            |m, v| m.dielectric_er = v,
+            MicrostripError::InvalidDielectric,
+        ),
+    ];
+    for (vals, set, exp) in cases {
+        for &v in *vals {
+            let mut input = base;
+            set(&mut input, v);
+            let err = microstrip_line(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+}
