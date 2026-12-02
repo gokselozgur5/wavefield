@@ -775,3 +775,13 @@ fn polarization_text_outputs() {
     let ots = String::from_utf8_lossy(&ortho.stdout);
     assert!(ots.contains("PLF: 0.0000 | Polarization Loss: inf"));
 }
+
+#[test]
+fn polarization_invalid_and_missing_flags() {
+    for bad in ["NaN", "inf", "-inf", "bad", ""] {
+        assert!(!run(&["polarization", "--tilt-deg", bad]).status.success());
+    }
+    for missing in [&["polarization"][..], &["polarization", "--tilt-deg"][..]] {
+        assert!(!run(missing).status.success());
+    }
+}
