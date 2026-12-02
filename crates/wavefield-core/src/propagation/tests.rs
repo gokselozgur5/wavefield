@@ -2702,3 +2702,37 @@ fn test_shunt_stub_match_continuity_and_extreme_scales() {
     let (nd, nl) = mk(50.0 + 1e-16, 0.0, 50.0);
     assert!(nd < 0.5 && nl < 0.5);
 }
+
+#[test]
+fn test_shunt_stub_match_strict_validation() {
+    let mk = |r, x, z| {
+        shunt_stub_match(StubInput {
+            r_load_ohm: r,
+            x_load_ohm: x,
+            z0_ohm: z,
+        })
+    };
+    let bad = &[0.0, -0.0, -50.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    for &v in bad {
+        let e1 = mk(v, -80.0, 50.0).unwrap_err();
+        assert_eq!(e1, StubError::InvalidLoadResistance);
+        assert!(!e1.to_string().is_empty());
+        let e2 = mk(60.0, -80.0, v).unwrap_err();
+        assert_eq!(e2, StubError::InvalidCharacteristicImpedance);
+        assert!(!e2.to_string().is_empty());
+    }
+    for &v in &bad[3..] {
+        let e = mk(60.0, v, 50.0).unwrap_err();
+        assert_eq!(e, StubError::NonFiniteLoadReactance);
+        assert!(!e.to_string().is_empty());
+    }
+    assert!(mk(60.0, -0.0, 50.0).is_ok());
+    assert_eq!(
+        mk(0.0, f64::NAN, 0.0).unwrap_err(),
+        StubError::InvalidLoadResistance
+    );
+    assert_eq!(
+        mk(50.0, f64::NAN, 0.0).unwrap_err(),
+        StubError::NonFiniteLoadReactance
+    );
+}
