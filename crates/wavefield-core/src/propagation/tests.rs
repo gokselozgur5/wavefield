@@ -493,3 +493,43 @@ fn test_array_beam_rejects_invalid_and_out_of_range_inputs() {
     })
     .is_ok());
 }
+
+#[test]
+fn test_doppler_shift_physics_symmetry_and_zero_shift() {
+    let mk = |velocity_mps, angle_deg| DopplerInput {
+        freq_ghz: 2.4,
+        velocity_mps,
+        angle_deg,
+    };
+    let head_on = doppler_shift(mk(30.0, 0.0)).unwrap();
+    let expected_fd = 30.0 * 2.4e9 / SPEED_OF_LIGHT;
+    assert!((head_on.wavelength_m - SPEED_OF_LIGHT / 2.4e9).abs() < 1e-12);
+    assert!((head_on.doppler_shift_hz - expected_fd).abs() < 1e-9);
+    assert!((head_on.observed_freq_ghz - (2.4 + expected_fd / 1e9)).abs() < 1e-15);
+    assert!((head_on.coherence_time_s.unwrap() - 0.423 / expected_fd).abs() < 1e-12);
+
+    let oblique = doppler_shift(mk(30.0, 60.0)).unwrap();
+    assert!((oblique.doppler_shift_hz - 0.5 * head_on.doppler_shift_hz).abs() < 1e-9);
+    assert!(
+        (oblique.coherence_time_s.unwrap() - 2.0 * head_on.coherence_time_s.unwrap()).abs() < 1e-9
+    );
+
+    for receding in [
+        doppler_shift(mk(-30.0, 0.0)).unwrap(),
+        doppler_shift(mk(30.0, 180.0)).unwrap(),
+    ] {
+        assert!((receding.doppler_shift_hz + head_on.doppler_shift_hz).abs() < 1e-9);
+        assert!(receding.observed_freq_ghz < 2.4);
+        assert!(
+            (receding.coherence_time_s.unwrap() - head_on.coherence_time_s.unwrap()).abs() < 1e-12
+        );
+    }
+
+    for zero in [mk(0.0, 0.0), mk(-0.0, 0.0), mk(30.0, 90.0), mk(30.0, 270.0)] {
+        let r = doppler_shift(zero).unwrap();
+        assert_eq!(r.doppler_shift_hz, 0.0);
+        assert!(!r.doppler_shift_hz.is_sign_negative());
+        assert_eq!(r.observed_freq_ghz, 2.4);
+        assert!(r.coherence_time_s.is_none());
+    }
+}
