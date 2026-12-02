@@ -1756,3 +1756,32 @@ fn waveguide_text_outputs() {
         "Cutoff: 6.5571 GHz | Propagating: false | Guide Wavelength: n/a | Wave Impedance: n/a"
     ));
 }
+
+#[test]
+fn waveguide_invalid_and_missing_flags() {
+    for (w, f) in [
+        ("0", "10"),
+        ("-22.86", "10"),
+        ("NaN", "10"),
+        ("inf", "10"),
+        ("bad", "10"),
+        ("22.86", "0"),
+        ("22.86", "-10"),
+        ("22.86", "NaN"),
+        ("22.86", "inf"),
+        ("22.86", "bad"),
+    ] {
+        assert!(!run(&["waveguide", "--width-mm", w, "--freq-ghz", f])
+            .status
+            .success());
+    }
+    for missing in [
+        &["waveguide"][..],
+        &["waveguide", "--width-mm"][..],
+        &["waveguide", "--width-mm", "22.86"][..],
+        &["waveguide", "--freq-ghz", "10"][..],
+        &["waveguide", "--width-mm", "22.86", "--freq-ghz"][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
