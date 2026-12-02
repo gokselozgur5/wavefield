@@ -2919,3 +2919,42 @@ fn fresnel_zone_invalid_flags() {
         assert!(!run(&args).status.success());
     }
 }
+
+#[test]
+fn fresnel_zone_missing_flags() {
+    for missing in [
+        &["fresnel-zone"][..],
+        &["fresnel-zone", "--freq-ghz", "6"][..],
+        &["fresnel-zone", "--freq-ghz", "6", "--d1-km", "10"][..],
+        &[
+            "fresnel-zone",
+            "--freq-ghz",
+            "6",
+            "--d1-km",
+            "10",
+            "--d2-km",
+        ][..],
+        &[
+            "fresnel-zone",
+            "--freq-ghz",
+            "6",
+            "--d1-km",
+            "10",
+            "--d2-km",
+            "10",
+            "--zone",
+        ][..],
+        &[
+            "fresnel-zone",
+            "--freq-ghz",
+            "6",
+            "--d1-km",
+            "10",
+            "--d2-km",
+            "10",
+            "--k-factor",
+        ][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
