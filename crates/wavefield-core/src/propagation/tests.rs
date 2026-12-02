@@ -1725,3 +1725,37 @@ fn test_waveguide_te10_boundaries_and_strict_validation() {
         assert!(!ef.to_string().is_empty());
     }
 }
+
+#[test]
+fn test_coax_line_physics_and_scaling() {
+    let mk = |inner_mm, outer_mm, dielectric_er| {
+        coax_line(CoaxInput {
+            inner_mm,
+            outer_mm,
+            dielectric_er,
+        })
+        .unwrap()
+    };
+
+    let ptfe = mk(0.9, 2.95, 2.1);
+    assert!((ptfe.impedance_ohm - 49.119_324_588).abs() < 1e-8);
+    assert!((ptfe.velocity_factor - 0.690_065_559).abs() < 1e-8);
+    assert!((ptfe.delay_ns_per_m - 4.833_802_973).abs() < 1e-8);
+    assert!((ptfe.te11_cutoff_ghz - 34.208_217_830).abs() < 1e-8);
+
+    let air = mk(3.04, 7.0, 1.0);
+    assert!((air.impedance_ohm - 50.008_537_828).abs() < 1e-8);
+    assert!((air.velocity_factor - 1.0).abs() < 1e-12);
+    assert!((air.delay_ns_per_m - 3.335_640_952).abs() < 1e-8);
+    assert!((air.te11_cutoff_ghz - 19.009_343_264).abs() < 1e-8);
+
+    let air2x = mk(6.08, 14.0, 1.0);
+    assert!((air2x.impedance_ohm - air.impedance_ohm).abs() < 1e-12);
+    assert!((air2x.te11_cutoff_ghz - 0.5 * air.te11_cutoff_ghz).abs() < 1e-12);
+
+    let er4 = mk(3.04, 7.0, 4.0);
+    assert!((er4.impedance_ohm - 0.5 * air.impedance_ohm).abs() < 1e-12);
+    assert!((er4.velocity_factor - 0.5).abs() < 1e-12);
+    assert!((er4.delay_ns_per_m - 2.0 * air.delay_ns_per_m).abs() < 1e-12);
+    assert!((er4.te11_cutoff_ghz - 0.5 * air.te11_cutoff_ghz).abs() < 1e-12);
+}
