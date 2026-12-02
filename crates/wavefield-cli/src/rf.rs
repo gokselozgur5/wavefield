@@ -103,9 +103,21 @@ pub fn fresnel_clearance(
 mod tests {
     use super::*;
 
+    fn budget(freq_ghz: f64, dist_km: f64, tx_dbm: f64) -> Result<LinkBudget, String> {
+        link_budget_with(LinkBudgetParams {
+            freq_ghz,
+            dist_km,
+            tx_dbm,
+            tx_gain_dbi: 0.0,
+            rx_gain_dbi: 0.0,
+            loss_db: 0.0,
+            rx_sens_dbm: -90.0,
+        })
+    }
+
     #[test]
     fn computes_24ghz_1km_budget() {
-        let r = link_budget(2.4, 1.0, 20.0).unwrap();
+        let r = budget(2.4, 1.0, 20.0).unwrap();
         assert!((r.fspl_db - 100.052).abs() < 0.05);
         assert!((r.rx_power_dbm + 80.052).abs() < 0.05);
         assert!((r.fade_margin_db - 9.948).abs() < 0.05);
@@ -115,9 +127,9 @@ mod tests {
 
     #[test]
     fn rejects_invalid_inputs() {
-        assert!(link_budget(0.0, 1.0, 20.0).is_err());
-        assert!(link_budget(2.4, -1.0, 20.0).is_err());
-        assert!(link_budget(2.4, 1.0, f64::NAN).is_err());
+        assert!(budget(0.0, 1.0, 20.0).is_err());
+        assert!(budget(2.4, -1.0, 20.0).is_err());
+        assert!(budget(2.4, 1.0, f64::NAN).is_err());
     }
 
     #[test]
