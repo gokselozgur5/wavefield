@@ -1401,3 +1401,40 @@ fn dish_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn horizon_json_outputs() {
+    let std = run(&[
+        "horizon",
+        "--tx-height-m",
+        "30",
+        "--rx-height-m",
+        "2",
+        "--json",
+    ]);
+    assert!(std.status.success());
+    let sjs = String::from_utf8_lossy(&std.stdout);
+    assert!(
+        sjs.contains("\"effective_radius_km\":8494.6667")
+            && sjs.contains("\"tx_horizon_km\":22.5761")
+    );
+    assert!(sjs.contains("\"rx_horizon_km\":5.8291") && sjs.contains("\"max_los_km\":28.4052"));
+
+    let geom = run(&[
+        "horizon",
+        "--tx-height-m",
+        "100",
+        "--rx-height-m",
+        "100",
+        "--k-factor",
+        "1",
+        "--json",
+    ]);
+    assert!(geom.status.success());
+    let gjs = String::from_utf8_lossy(&geom.stdout);
+    assert!(
+        gjs.contains("\"effective_radius_km\":6371.0000")
+            && gjs.contains("\"tx_horizon_km\":35.6961")
+    );
+    assert!(gjs.contains("\"rx_horizon_km\":35.6961") && gjs.contains("\"max_los_km\":71.3922"));
+}
