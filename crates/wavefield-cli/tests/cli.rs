@@ -2811,3 +2811,46 @@ fn power_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn fresnel_zone_json_outputs() {
+    let def = run(&[
+        "fresnel-zone",
+        "--freq-ghz",
+        "6",
+        "--d1-km",
+        "10",
+        "--d2-km",
+        "10",
+        "--json",
+    ]);
+    assert!(def.status.success());
+    let s1 = String::from_utf8_lossy(&def.stdout);
+    assert!(
+        s1.contains("\"radius_m\":15.8059")
+            && s1.contains("\"clearance_60_m\":9.4836")
+            && s1.contains("\"earth_bulge_m\":5.8860")
+    );
+
+    let custom = run(&[
+        "fresnel-zone",
+        "--freq-ghz",
+        "11",
+        "--d1-km",
+        "5",
+        "--d2-km",
+        "15",
+        "--zone",
+        "2",
+        "--k-factor",
+        "1",
+        "--json",
+    ]);
+    assert!(custom.status.success());
+    let s2 = String::from_utf8_lossy(&custom.stdout);
+    assert!(
+        s2.contains("\"radius_m\":14.2970")
+            && s2.contains("\"clearance_60_m\":8.5782")
+            && s2.contains("\"earth_bulge_m\":5.8860")
+    );
+}
