@@ -1129,3 +1129,48 @@ fn test_gas_attenuation_rejects_invalid_and_non_finite_inputs() {
     .unwrap();
     assert!(high.specific_db_per_km.is_finite() && high.total_loss_db.is_finite());
 }
+
+#[test]
+fn test_slant_range_geometry_and_horizon() {
+    let mk = |altitude_km, ground_range_km| {
+        slant_range(SlantInput {
+            altitude_km,
+            ground_range_km,
+        })
+        .unwrap()
+    };
+
+    let zenith = mk(550.0, -0.0);
+    assert_eq!(zenith.slant_range_km, 550.0);
+    assert_eq!(zenith.elevation_deg, 90.0);
+    assert!((zenith.round_trip_delay_ms - 3.669_205_047).abs() < 1e-8);
+    assert!(zenith.above_horizon);
+
+    let leo = mk(550.0, 1000.0);
+    assert!((leo.slant_range_km - 1_177.539_893_116).abs() < 1e-9);
+    assert!((leo.elevation_deg - 23.254_899_262).abs() < 1e-9);
+    assert!((leo.round_trip_delay_ms - 7.855_700_580).abs() < 1e-9);
+    assert!(leo.above_horizon);
+
+    let air_vis = mk(10.0, 100.0);
+    assert!((air_vis.slant_range_km - 100.575_794_780).abs() < 1e-9);
+    assert!((air_vis.elevation_deg - 5.256_367_326).abs() < 1e-9);
+    assert!(air_vis.above_horizon);
+
+    let d_hor = EARTH_RADIUS_KM * (EARTH_RADIUS_KM / (EARTH_RADIUS_KM + 10.0)).acos();
+    let hor = mk(10.0, d_hor);
+    assert!((hor.slant_range_km - (10.0_f64 * (2.0 * EARTH_RADIUS_KM + 10.0)).sqrt()).abs() < 1e-9);
+    assert!(hor.elevation_deg.abs() < 1e-12);
+    assert!(mk(10.0, d_hor - 0.01).above_horizon);
+    assert!(!mk(10.0, d_hor + 0.01).above_horizon);
+
+    let air_occ = mk(10.0, 500.0);
+    assert!((air_occ.slant_range_km - 500.363_778_904).abs() < 1e-9);
+    assert!((air_occ.elevation_deg + 1.104_026_959).abs() < 1e-9);
+    assert!(!air_occ.above_horizon);
+
+    let antipode = mk(550.0, std::f64::consts::PI * EARTH_RADIUS_KM);
+    assert!((antipode.slant_range_km - 13_292.0).abs() < 1e-9);
+    assert!((antipode.elevation_deg + 90.0).abs() < 1e-9);
+    assert!(!antipode.above_horizon);
+}
