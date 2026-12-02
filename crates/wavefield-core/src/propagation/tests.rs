@@ -1442,3 +1442,39 @@ fn test_radio_horizon_rejects_invalid_and_non_finite_inputs() {
     })
     .is_ok());
 }
+
+#[test]
+fn test_eirp_power_physics_and_dipole_conversion() {
+    let mk = |tx_dbm, loss_db, gain_dbi| {
+        eirp_power(EirpInput {
+            tx_dbm,
+            loss_db,
+            gain_dbi,
+        })
+        .unwrap()
+    };
+
+    let milliwatt = mk(-0.0, 0.0, 0.0);
+    assert_eq!(milliwatt.eirp_dbm, 0.0);
+    assert!(!milliwatt.eirp_dbm.is_sign_negative());
+    assert!((milliwatt.eirp_watts - 1.0e-3).abs() < 1e-15);
+    assert!((milliwatt.erp_dbm + 2.15).abs() < 1e-12);
+
+    let one_watt = mk(20.0, 2.0, 12.0);
+    assert!((one_watt.eirp_dbm - 30.0).abs() < 1e-12);
+    assert!((one_watt.eirp_watts - 1.0).abs() < 1e-12);
+    assert!((one_watt.erp_dbm - 27.85).abs() < 1e-12);
+
+    let ten_watts = mk(30.0, 2.0, 12.0);
+    assert!((ten_watts.eirp_dbm - 40.0).abs() < 1e-12);
+    assert!((ten_watts.eirp_watts - 10.0 * one_watt.eirp_watts).abs() < 1e-12);
+
+    let dipole = mk(2.15, 0.0, 0.0);
+    assert_eq!(dipole.erp_dbm, 0.0);
+    assert!(!dipole.erp_dbm.is_sign_negative());
+
+    let low = mk(-10.0, 3.0, 2.5);
+    assert!((low.eirp_dbm + 10.5).abs() < 1e-12);
+    assert!((low.eirp_watts - 10.0_f64.powf(-4.05)).abs() < 1e-16);
+    assert!((low.erp_dbm + 12.65).abs() < 1e-12);
+}
