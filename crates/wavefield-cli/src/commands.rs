@@ -803,3 +803,24 @@ pub fn run_power(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_fresnel_zone(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::fresnel_zone(rf::FresnelZoneInput {
+        freq_ghz: arg(args, "--freq-ghz")?,
+        d1_km: arg(args, "--d1-km")?,
+        d2_km: arg(args, "--d2-km")?,
+        zone_n: opt_arg(args, "--zone", 1)?,
+        k_factor: opt_arg(args, "--k-factor", 1.333_333_333_333_333_3)?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"radius_m\":{:.4},\"clearance_60_m\":{:.4},\"earth_bulge_m\":{:.4}}}",
+            r.radius_m, r.clearance_60_m, r.earth_bulge_m
+        ))
+    } else {
+        Ok(format!(
+            "Fresnel Radius: {:.2} m | 60% Clearance: {:.2} m | Earth Bulge: {:.2} m",
+            r.radius_m, r.clearance_60_m, r.earth_bulge_m
+        ))
+    }
+}
