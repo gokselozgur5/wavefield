@@ -2736,3 +2736,42 @@ fn test_shunt_stub_match_strict_validation() {
         StubError::NonFiniteLoadReactance
     );
 }
+
+#[test]
+fn test_s11_metrics_physics_and_vswr_duality() {
+    for z in [0.0, -0.0] {
+        let open = s11_metrics(S11Input { s11_db: z }).unwrap();
+        assert_eq!(open.reflection_coeff, 1.0);
+        assert!(open.vswr.is_none());
+        assert_eq!(open.reflected_power_pct, 100.0);
+        assert_eq!(open.transmitted_power_pct, 0.0);
+        assert_eq!(open.return_loss_db, 0.0);
+        assert!(!open.return_loss_db.is_sign_negative());
+    }
+    let half = s11_metrics(S11Input {
+        s11_db: 20.0 * 0.5_f64.log10(),
+    })
+    .unwrap();
+    assert!((half.reflection_coeff - 0.5).abs() < 1e-12);
+    assert!((half.vswr.unwrap() - 3.0).abs() < 1e-12);
+    assert!((half.reflected_power_pct - 25.0).abs() < 1e-12);
+    assert!((half.transmitted_power_pct - 75.0).abs() < 1e-12);
+
+    let r20 = s11_metrics(S11Input { s11_db: -20.0 }).unwrap();
+    assert!((r20.reflection_coeff - 0.1).abs() < 1e-12);
+    assert!((r20.vswr.unwrap() - 11.0 / 9.0).abs() < 1e-12);
+    assert!((r20.reflected_power_pct - 1.0).abs() < 1e-12);
+    assert!((r20.transmitted_power_pct - 99.0).abs() < 1e-12);
+    assert_eq!(r20.return_loss_db, 20.0);
+
+    for vswr in [1.05, 1.2, 1.5, 2.0, 3.0, 10.0, 50.0] {
+        let vm = vswr_mismatch(VswrInput { vswr }).unwrap();
+        let rl = vm.return_loss_db.unwrap();
+        let sm = s11_metrics(S11Input { s11_db: -rl }).unwrap();
+        assert!((sm.reflection_coeff - vm.reflection_coeff).abs() < 1e-12);
+        assert!((sm.vswr.unwrap() - vswr).abs() < 1e-11);
+        assert!((sm.reflected_power_pct - 100.0 * vm.reflected_power_ratio).abs() < 1e-10);
+        assert!((sm.transmitted_power_pct - 100.0 * vm.transmitted_power_ratio).abs() < 1e-10);
+        assert!((sm.reflected_power_pct + sm.transmitted_power_pct - 100.0).abs() < 1e-11);
+    }
+}
