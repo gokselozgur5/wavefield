@@ -2258,3 +2258,27 @@ fn snell_text_outputs() {
     assert!(tts
         .contains("Transmitted Angle: n/a | TIR: true | |Gamma_TE|: 1.0000 | |Gamma_TM|: 1.0000"));
 }
+
+#[test]
+fn snell_invalid_flags() {
+    for (e1, e2, a) in [
+        ("0.99", "2.25", "30"),
+        ("-1", "2.25", "30"),
+        ("NaN", "2.25", "30"),
+        ("bad", "2.25", "30"),
+        ("1", "0.99", "30"),
+        ("1", "inf", "30"),
+        ("1", "bad", "30"),
+        ("1", "2.25", "-0.1"),
+        ("1", "2.25", "90.1"),
+        ("1", "2.25", "NaN"),
+        ("1", "2.25", "inf"),
+        ("1", "2.25", "bad"),
+    ] {
+        assert!(
+            !run(&["snell", "--er1", e1, "--er2", e2, "--incident-deg", a])
+                .status
+                .success()
+        );
+    }
+}
