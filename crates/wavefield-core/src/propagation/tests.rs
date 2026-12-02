@@ -915,3 +915,35 @@ fn test_skin_depth_rejects_non_positive_and_non_finite_inputs() {
         }
     }
 }
+
+#[test]
+fn test_vswr_mismatch_physics_and_identities() {
+    let matched = vswr_mismatch(VswrInput { vswr: 1.0 }).unwrap();
+    assert_eq!(matched.reflection_coeff, 0.0);
+    assert_eq!(matched.reflected_power_ratio, 0.0);
+    assert_eq!(matched.transmitted_power_ratio, 1.0);
+    assert!(matched.return_loss_db.is_none());
+    assert_eq!(matched.mismatch_loss_db, 0.0);
+    assert!(!matched.mismatch_loss_db.is_sign_negative());
+
+    let s15 = vswr_mismatch(VswrInput { vswr: 1.5 }).unwrap();
+    assert!((s15.reflection_coeff - 0.2).abs() < 1e-12);
+    assert!((s15.reflected_power_ratio - 0.04).abs() < 1e-12);
+    assert!((s15.transmitted_power_ratio - 0.96).abs() < 1e-12);
+    assert!((s15.return_loss_db.unwrap() + 20.0 * 0.2_f64.log10()).abs() < 1e-12);
+    assert!((s15.mismatch_loss_db + 10.0 * 0.96_f64.log10()).abs() < 1e-12);
+
+    let s30 = vswr_mismatch(VswrInput { vswr: 3.0 }).unwrap();
+    assert!((s30.reflection_coeff - 0.5).abs() < 1e-12);
+    assert!((s30.reflected_power_ratio - 0.25).abs() < 1e-12);
+    assert!((s30.transmitted_power_ratio - 0.75).abs() < 1e-12);
+    assert!((s30.return_loss_db.unwrap() - 20.0 * 2.0_f64.log10()).abs() < 1e-12);
+    assert!((s30.mismatch_loss_db + 10.0 * 0.75_f64.log10()).abs() < 1e-12);
+    assert!(s30.return_loss_db.unwrap() < s15.return_loss_db.unwrap());
+    assert!(s30.mismatch_loss_db > s15.mismatch_loss_db);
+
+    let extreme = vswr_mismatch(VswrInput { vswr: 1.0e10 }).unwrap();
+    assert!((extreme.transmitted_power_ratio - 4.0e-10).abs() < 1e-18);
+    assert!(extreme.mismatch_loss_db.is_finite());
+    assert!((extreme.reflected_power_ratio + extreme.transmitted_power_ratio - 1.0).abs() < 1e-12);
+}
