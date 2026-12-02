@@ -6,14 +6,14 @@ use wavefield_core::{
 };
 
 pub use propagation::{
-    ApertureInput, ApertureResult, BandInput, BandResult, BeamInput, BeamResult, CapacityInput,
-    CapacityResult, CascadeResult, CascadeStage, CoaxInput, CoaxResult, DelaySpreadInput,
-    DelaySpreadResult, DiffractionInput, DiffractionResult, DishInput, DishResult, DopplerInput,
-    DopplerResult, EirpInput, EirpResult, GasInput, GasResult, HorizonInput, HorizonResult,
-    MicrostripInput, MicrostripResult, NoiseInput, NoiseResult, PolarizationInput,
-    PolarizationResult, QwaveInput, QwaveResult, RadarInput, RadarResult, RainInput, RainResult,
-    SkinDepthInput, SkinDepthResult, SlantInput, SlantResult, TwoRayInput, TwoRayResult, VswrInput,
-    VswrResult, WaveguideInput, WaveguideResult,
+    ApertureInput, ApertureResult, BandInput, BandResult, BeamInput, BeamResult, BrewsterInput,
+    BrewsterResult, CapacityInput, CapacityResult, CascadeResult, CascadeStage, CoaxInput,
+    CoaxResult, DelaySpreadInput, DelaySpreadResult, DiffractionInput, DiffractionResult,
+    DishInput, DishResult, DopplerInput, DopplerResult, EirpInput, EirpResult, GasInput, GasResult,
+    HorizonInput, HorizonResult, MicrostripInput, MicrostripResult, NoiseInput, NoiseResult,
+    PolarizationInput, PolarizationResult, QwaveInput, QwaveResult, RadarInput, RadarResult,
+    RainInput, RainResult, SkinDepthInput, SkinDepthResult, SlantInput, SlantResult, TwoRayInput,
+    TwoRayResult, VswrInput, VswrResult, WaveguideInput, WaveguideResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -192,6 +192,10 @@ pub fn microstrip_line(input: MicrostripInput) -> Result<MicrostripResult, Strin
 
 pub fn quarter_wave_match(input: QwaveInput) -> Result<QwaveResult, String> {
     propagation::quarter_wave_match(input).map_err(|e| e.to_string())
+}
+
+pub fn brewster_angle(input: BrewsterInput) -> Result<BrewsterResult, String> {
+    propagation::brewster_angle(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

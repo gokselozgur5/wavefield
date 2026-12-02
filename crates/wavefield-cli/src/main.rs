@@ -34,8 +34,9 @@ fn main() -> ExitCode {
         Some("coax") => commands::run_coax(&args, json),
         Some("microstrip") => commands::run_microstrip(&args, json),
         Some("qwave") => commands::run_qwave(&args, json),
+        Some("brewster") => commands::run_brewster(&args, json),
         _ => Err(
-            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade|polarization|skin-depth|vswr|rain|gas|slant|aperture|dish|horizon|eirp|band|noise|waveguide|coax|microstrip|qwave> [options] [--json]"
+            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade|polarization|skin-depth|vswr|rain|gas|slant|aperture|dish|horizon|eirp|band|noise|waveguide|coax|microstrip|qwave|brewster> [options] [--json]"
                 .into(),
         ),
     };
