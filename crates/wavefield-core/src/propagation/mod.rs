@@ -1,6 +1,7 @@
 //! RF link budget and multipath propagation models.
 
 mod aperture;
+mod band;
 mod beam;
 mod capacity;
 mod cascade;
@@ -21,6 +22,7 @@ mod two_ray;
 mod vswr;
 
 pub use aperture::*;
+pub use band::*;
 pub use beam::*;
 pub use capacity::*;
 pub use cascade::*;
