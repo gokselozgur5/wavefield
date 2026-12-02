@@ -971,4 +971,28 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn solves_fresnel_zone() {
+        let r = fresnel_zone(FresnelZoneInput {
+            freq_ghz: 6.0,
+            d1_km: 10.0,
+            d2_km: 10.0,
+            zone_n: 1,
+            k_factor: 4.0 / 3.0,
+        })
+        .unwrap();
+        assert!((r.radius_m - 15.805_918_143).abs() < 1e-8);
+        assert!((r.clearance_60_m - 9.483_550_886).abs() < 1e-8);
+        assert!((r.earth_bulge_m - 5.886_046_147).abs() < 1e-8);
+
+        assert!(fresnel_zone(FresnelZoneInput {
+            freq_ghz: 6.0,
+            d1_km: 10.0,
+            d2_km: 10.0,
+            zone_n: 0,
+            k_factor: 4.0 / 3.0,
+        })
+        .is_err());
+    }
 }
