@@ -1402,3 +1402,43 @@ fn test_radio_horizon_physics_and_refraction() {
     let air = mk(10_000.0, 0.0, 1.0);
     assert!((air.tx_horizon_km - sl.slant_range_km).abs() < 1e-9);
 }
+
+#[test]
+fn test_radio_horizon_rejects_invalid_and_non_finite_inputs() {
+    let base = HorizonInput {
+        tx_height_m: 30.0,
+        rx_height_m: 2.0,
+        k_factor: 4.0 / 3.0,
+    };
+    type HorizonCase = (&'static [f64], fn(&mut HorizonInput, f64), HorizonError);
+    let non_neg_bad = &[-1.0e-6, -10.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let pos_bad = &[0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let cases: &[HorizonCase] = &[
+        (
+            non_neg_bad,
+            |h, v| h.tx_height_m = v,
+            HorizonError::InvalidTxHeight,
+        ),
+        (
+            non_neg_bad,
+            |h, v| h.rx_height_m = v,
+            HorizonError::InvalidRxHeight,
+        ),
+        (pos_bad, |h, v| h.k_factor = v, HorizonError::InvalidKFactor),
+    ];
+    for (vals, set, exp) in cases {
+        for &v in *vals {
+            let mut input = base;
+            set(&mut input, v);
+            let err = radio_horizon(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+    assert!(radio_horizon(HorizonInput {
+        tx_height_m: 0.0,
+        rx_height_m: 0.0,
+        k_factor: 1.0e-3,
+    })
+    .is_ok());
+}
