@@ -52,3 +52,34 @@ impl VswrInput {
         }
     }
 }
+
+fn clean_zero(v: f64) -> f64 {
+    if v == 0.0 {
+        0.0
+    } else {
+        v
+    }
+}
+
+/// Compute VSWR reflection coefficient, power ratios, return loss, and mismatch loss.
+pub fn vswr_mismatch(input: VswrInput) -> Result<VswrResult, VswrError> {
+    input.validate()?;
+    let denom = input.vswr + 1.0;
+    let reflection_coeff = (input.vswr - 1.0) / denom;
+    let reflected_power_ratio = reflection_coeff * reflection_coeff;
+    let transmitted_power_ratio = if reflection_coeff <= 0.5 {
+        1.0 - reflected_power_ratio
+    } else {
+        (4.0 * (input.vswr / denom) / denom).clamp(0.0, 1.0)
+    };
+    let return_loss_db =
+        (reflection_coeff > 0.0).then(|| clean_zero((-20.0 * reflection_coeff.log10()).max(0.0)));
+    let mismatch_loss_db = clean_zero((-10.0 * transmitted_power_ratio.log10()).max(0.0));
+    Ok(VswrResult {
+        reflection_coeff,
+        reflected_power_ratio,
+        transmitted_power_ratio,
+        return_loss_db,
+        mismatch_loss_db,
+    })
+}
