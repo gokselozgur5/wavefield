@@ -1,5 +1,7 @@
 //! N-th Fresnel zone radius, 60% clearance, and Earth-bulge path profiling solver.
 
+use super::EARTH_RADIUS_KM;
+use crate::materials::SPEED_OF_LIGHT;
 use std::{error::Error, fmt};
 
 /// Validation errors for Fresnel zone and Earth-bulge calculations.
@@ -77,4 +79,45 @@ impl FresnelZoneInput {
         }
         check_positive(self.k_factor, FresnelZoneError::InvalidKFactor)
     }
+}
+
+fn wavelength_m(freq_ghz: f64) -> f64 {
+    let freq_hz = freq_ghz * 1.0e9;
+    if freq_hz.is_finite() {
+        SPEED_OF_LIGHT / freq_hz
+    } else {
+        (SPEED_OF_LIGHT / freq_ghz) * 1.0e-9
+    }
+}
+
+/// Compute n-th Fresnel zone radius, 60% clearance, and Earth bulge at a path point.
+pub fn fresnel_zone(input: FresnelZoneInput) -> Result<FresnelZoneResult, FresnelZoneError> {
+    input.validate()?;
+    let lambda = wavelength_m(input.freq_ghz);
+    let (lo_km, hi_km) = if input.d1_km <= input.d2_km {
+        (input.d1_km, input.d2_km)
+    } else {
+        (input.d2_km, input.d1_km)
+    };
+    let d_harm_km = lo_km / (1.0 + lo_km / hi_km);
+    let n = f64::from(input.zone_n);
+    let prod = n * lambda * d_harm_km * 1000.0;
+    let radius_m = if prod.is_finite() && prod >= f64::MIN_POSITIVE {
+        prod.sqrt()
+    } else {
+        n.sqrt() * lambda.sqrt() * d_harm_km.sqrt() * 1000.0_f64.sqrt()
+    };
+    let clearance_60_m = 0.6 * radius_m;
+    let num = input.d1_km * input.d2_km * 1000.0;
+    let den = 2.0 * EARTH_RADIUS_KM * input.k_factor;
+    let earth_bulge_m = if num.is_finite() && num >= f64::MIN_POSITIVE && den.is_finite() {
+        num / den
+    } else {
+        (input.d1_km / input.k_factor) * (input.d2_km / (2.0 * EARTH_RADIUS_KM)) * 1000.0
+    };
+    Ok(FresnelZoneResult {
+        radius_m,
+        clearance_60_m,
+        earth_bulge_m,
+    })
 }
