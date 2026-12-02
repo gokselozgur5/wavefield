@@ -444,3 +444,52 @@ fn test_array_beam_physics_scaling_and_null_safety() {
     assert!((endfire.gain_dbi - (broad.gain_dbi + 10.0 * 2.0_f64.log10())).abs() < 1e-9);
     assert!(endfire.hpbw_deg.is_finite() && endfire.hpbw_deg > 0.0 && endfire.hpbw_deg < 60.0);
 }
+
+#[test]
+fn test_array_beam_rejects_invalid_and_out_of_range_inputs() {
+    let base = BeamInput {
+        elements: 8,
+        spacing_lambda: 0.5,
+        steer_deg: 0.0,
+        eval_deg: 0.0,
+    };
+    let check = |mut i: BeamInput, set: fn(&mut BeamInput, f64), v: f64, exp: BeamError| {
+        set(&mut i, v);
+        let err = array_beam(i).unwrap_err();
+        assert_eq!(err, exp);
+        assert!(!err.to_string().is_empty());
+    };
+    let zero = BeamInput {
+        elements: 0,
+        ..base
+    };
+    assert_eq!(array_beam(zero).unwrap_err(), BeamError::InvalidElements);
+    for bad in [0.0, -0.5, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        check(
+            base,
+            |b, v| b.spacing_lambda = v,
+            bad,
+            BeamError::InvalidSpacing,
+        );
+    }
+    for bad in [-90.001, 90.001, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        check(
+            base,
+            |b, v| b.steer_deg = v,
+            bad,
+            BeamError::InvalidSteerAngle,
+        );
+        check(
+            base,
+            |b, v| b.eval_deg = v,
+            bad,
+            BeamError::InvalidEvalAngle,
+        );
+    }
+    assert!(array_beam(BeamInput {
+        steer_deg: -90.0,
+        eval_deg: 90.0,
+        ..base
+    })
+    .is_ok());
+}
