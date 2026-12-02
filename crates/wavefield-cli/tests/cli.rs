@@ -290,3 +290,32 @@ fn radar_json_and_text_outputs() {
     let ts = String::from_utf8_lossy(&text_out.stdout);
     assert!(ts.contains("Wavelength: 0.0300 m") && ts.contains("Max Range: 8.20 km (8203.57 m)"));
 }
+
+#[test]
+fn radar_invalid_and_missing_flags() {
+    for (f, tx, g, rcs) in [
+        ("0", "60", "30", "1"),
+        ("10", "60", "30", "-1"),
+        ("10", "NaN", "30", "1"),
+        ("10", "60", "bad", "1"),
+    ] {
+        assert!(!run(&[
+            "radar",
+            "--freq-ghz",
+            f,
+            "--tx-dbm",
+            tx,
+            "--gain-dbi",
+            g,
+            "--rcs-m2",
+            rcs,
+            "--min-rx-dbm",
+            "-100",
+        ])
+        .status
+        .success());
+    }
+    assert!(!run(&["radar", "--freq-ghz", "10", "--tx-dbm", "60"])
+        .status
+        .success());
+}
