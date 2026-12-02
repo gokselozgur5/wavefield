@@ -2527,3 +2527,50 @@ fn test_l_match_strict_validation() {
         LMatchError::InvalidSourceResistance
     );
 }
+
+#[test]
+fn test_g_over_t_physics_precision_and_scales() {
+    let mk = |gain_dbi, nf_db, antenna_temp_k| {
+        g_over_t(GOverTInput {
+            gain_dbi,
+            nf_db,
+            antenna_temp_k,
+        })
+        .unwrap()
+    };
+
+    let dish = mk(40.0, 1.0, 50.0);
+    assert!((dish.receiver_temp_k - 75.088_369_420_3).abs() < 1e-9);
+    assert!((dish.system_temp_k - 125.088_369_420_3).abs() < 1e-9);
+    assert!((dish.g_over_t_db_per_k - 19.027_830_686_6).abs() < 1e-9);
+
+    let std_10 = mk(30.0, 10.0, 290.0);
+    assert!((std_10.receiver_temp_k - 2610.0).abs() < 1e-11);
+    assert!((std_10.system_temp_k - 2900.0).abs() < 1e-11);
+    assert!((std_10.g_over_t_db_per_k + 4.623_979_979).abs() < 1e-9);
+
+    let ideal = mk(-0.0, -0.0, 1.0);
+    assert_eq!(
+        (
+            ideal.receiver_temp_k,
+            ideal.system_temp_k,
+            ideal.g_over_t_db_per_k
+        ),
+        (0.0, 1.0, 0.0)
+    );
+    assert!(ideal.receiver_temp_k.is_sign_positive() && ideal.g_over_t_db_per_k.is_sign_positive());
+
+    let tiny = mk(0.0, 1.0e-12, 100.0);
+    let exp_tiny = 290.0 * 1.0e-12 * std::f64::consts::LN_10 / 10.0;
+    assert!((tiny.receiver_temp_k - exp_tiny).abs() < 1e-22);
+
+    let lo = mk(20.0, 1.0 - 1.0e-12, 290.0);
+    let hi = mk(20.0, 1.0 + 1.0e-12, 290.0);
+    assert!((hi.receiver_temp_k - lo.receiver_temp_k).abs() < 1e-9);
+    assert!((hi.g_over_t_db_per_k - lo.g_over_t_db_per_k).abs() < 1e-11);
+
+    let max_ant = mk(50.0, 10.0, 1.0e308);
+    assert!(max_ant.g_over_t_db_per_k.is_finite());
+    let huge_nf = mk(50.0, 4000.0, 290.0);
+    assert!((huge_nf.g_over_t_db_per_k - (50.0 - 10.0 * 290.0_f64.log10() - 4000.0)).abs() < 1e-9);
+}
