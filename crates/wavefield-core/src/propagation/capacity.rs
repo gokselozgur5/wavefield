@@ -58,3 +58,42 @@ impl fmt::Display for CapacityError {
 }
 
 impl Error for CapacityError {}
+
+/// Boltzmann constant in Joules per Kelvin (2019 SI exact definition).
+const BOLTZMANN_J_PER_K: f64 = 1.380_649e-23;
+
+fn check_positive(v: f64, err: CapacityError) -> Result<(), CapacityError> {
+    if v.is_finite() && v > 0.0 {
+        Ok(())
+    } else {
+        Err(err)
+    }
+}
+
+/// Compute thermal noise floor, total noise, SNR, and Shannon channel capacity.
+pub fn channel_capacity(input: CapacityInput) -> Result<CapacityResult, CapacityError> {
+    check_positive(input.bandwidth_hz, CapacityError::InvalidBandwidth)?;
+    check_positive(input.temp_k, CapacityError::InvalidTemperature)?;
+    if !input.noise_figure_db.is_finite() || input.noise_figure_db < 0.0 {
+        return Err(CapacityError::InvalidNoiseFigure);
+    }
+    if !input.rx_power_dbm.is_finite() {
+        return Err(CapacityError::NonFiniteRxPower);
+    }
+
+    let thermal_noise_dbm = 10.0
+        * (BOLTZMANN_J_PER_K.log10() + input.temp_k.log10() + input.bandwidth_hz.log10() + 3.0);
+    let total_noise_dbm = thermal_noise_dbm + input.noise_figure_db;
+    let snr_db = input.rx_power_dbm - total_noise_dbm;
+    let snr_linear = 10.0_f64.powf(snr_db / 10.0);
+    let capacity_bps = input.bandwidth_hz * snr_linear.ln_1p() / std::f64::consts::LN_2;
+
+    Ok(CapacityResult {
+        thermal_noise_dbm,
+        total_noise_dbm,
+        snr_db,
+        snr_linear,
+        capacity_bps,
+        capacity_mbps: capacity_bps / 1e6,
+    })
+}
