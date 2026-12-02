@@ -1510,3 +1510,27 @@ fn horizon_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn eirp_json_outputs() {
+    let default_loss = run(&["eirp", "--tx-dbm", "20", "--gain-dbi", "10", "--json"]);
+    assert!(default_loss.status.success());
+    let djs = String::from_utf8_lossy(&default_loss.stdout);
+    assert!(djs.contains("\"eirp_dbm\":30.0000") && djs.contains("\"eirp_watts\":1.000000"));
+    assert!(djs.contains("\"erp_dbm\":27.8500"));
+
+    let with_loss = run(&[
+        "eirp",
+        "--tx-dbm",
+        "20",
+        "--loss-db",
+        "2",
+        "--gain-dbi",
+        "6",
+        "--json",
+    ]);
+    assert!(with_loss.status.success());
+    let wjs = String::from_utf8_lossy(&with_loss.stdout);
+    assert!(wjs.contains("\"eirp_dbm\":24.0000") && wjs.contains("\"eirp_watts\":0.251189"));
+    assert!(wjs.contains("\"erp_dbm\":21.8500"));
+}
