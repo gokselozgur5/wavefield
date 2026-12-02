@@ -278,4 +278,29 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_delay_spread() {
+        let r = delay_spread(DelaySpreadInput {
+            delays_ns: &[0.0, 100.0],
+            powers_db: &[0.0, 0.0],
+        })
+        .unwrap();
+        assert!((r.mean_excess_delay_ns - 50.0).abs() < 1e-12);
+        assert!((r.rms_delay_spread_ns - 50.0).abs() < 1e-12);
+        assert!((r.coherence_bw_50_hz.unwrap() - 4.0e6).abs() < 1e-6);
+        assert!((r.coherence_bw_90_hz.unwrap() - 4.0e5).abs() < 1e-6);
+
+        let single = delay_spread(DelaySpreadInput {
+            delays_ns: &[10.0],
+            powers_db: &[0.0],
+        })
+        .unwrap();
+        assert!(single.coherence_bw_50_hz.is_none() && single.coherence_bw_90_hz.is_none());
+        assert!(delay_spread(DelaySpreadInput {
+            delays_ns: &[-1.0],
+            powers_db: &[0.0],
+        })
+        .is_err());
+    }
 }
