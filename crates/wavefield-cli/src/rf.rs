@@ -1,9 +1,11 @@
-//! Pure RF link-budget and first Fresnel zone calculations.
+//! Pure RF link-budget, two-ray, and Fresnel zone calculations.
 
 use wavefield_core::{
     materials::SPEED_OF_LIGHT,
     propagation::{self, LinkBudgetInput},
 };
+
+pub use propagation::{TwoRayInput, TwoRayResult};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LinkBudgetParams {
@@ -85,6 +87,10 @@ pub fn fresnel_clearance(
         clearance_m,
         clear_60pct: clearance_m >= 0.6 * r1_m,
     })
+}
+
+pub fn two_ray(input: TwoRayInput) -> Result<TwoRayResult, String> {
+    propagation::two_ray_path_loss(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

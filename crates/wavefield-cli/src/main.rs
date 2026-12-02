@@ -10,7 +10,8 @@ fn main() -> ExitCode {
         Some("link-budget") => commands::run_link(&args, json),
         Some("array") => commands::run_array(&args, json),
         Some("fresnel") => commands::run_fresnel(&args, json),
-        _ => Err("usage: wavefield <link-budget|array|fresnel> [options] [--json]".into()),
+        Some("two-ray") => commands::run_two_ray(&args, json),
+        _ => Err("usage: wavefield <link-budget|array|fresnel|two-ray> [options] [--json]".into()),
     };
     match res {
         Ok(s) => {

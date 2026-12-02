@@ -96,3 +96,34 @@ pub fn run_fresnel(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_two_ray(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::two_ray(rf::TwoRayInput {
+        freq_ghz: arg(args, "--freq-ghz")?,
+        dist_km: arg(args, "--dist-km")?,
+        tx_height_m: arg(args, "--tx-height-m")?,
+        rx_height_m: arg(args, "--rx-height-m")?,
+        tx_dbm: arg(args, "--tx-dbm")?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"crossover_dist_m\":{:.4},\"fspl_db\":{:.4},\"two_ray_loss_db\":{:.4},\"path_loss_db\":{:.4},\"rx_power_dbm\":{:.4},\"beyond_crossover\":{}}}",
+            r.crossover_dist_m,
+            r.fspl_db,
+            r.two_ray_loss_db,
+            r.path_loss_db,
+            r.rx_power_dbm,
+            r.beyond_crossover
+        ))
+    } else {
+        Ok(format!(
+            "Crossover: {:.2} m | FSPL: {:.2} dB | Two-Ray: {:.2} dB | Path Loss: {:.2} dB | Rx: {:.2} dBm | Beyond Crossover: {}",
+            r.crossover_dist_m,
+            r.fspl_db,
+            r.two_ray_loss_db,
+            r.path_loss_db,
+            r.rx_power_dbm,
+            r.beyond_crossover
+        ))
+    }
+}
