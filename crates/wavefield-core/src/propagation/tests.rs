@@ -412,3 +412,35 @@ fn test_radar_range_rejects_invalid_and_non_finite_inputs() {
         );
     }
 }
+
+#[test]
+fn test_array_beam_physics_scaling_and_null_safety() {
+    let mk = |elements, spacing_lambda, steer_deg, eval_deg| BeamInput {
+        elements,
+        spacing_lambda,
+        steer_deg,
+        eval_deg,
+    };
+    let broad = array_beam(mk(8, 0.5, 0.0, 0.0)).unwrap();
+    assert_eq!(broad.phase_shift_rad, 0.0);
+    assert!((broad.array_factor - 1.0).abs() < 1e-12);
+    assert!((broad.directivity_dbi - 10.0 * 8.0_f64.log10()).abs() < 1e-9);
+    assert!((broad.gain_dbi - broad.directivity_dbi).abs() < 1e-9);
+    assert!((broad.hpbw_deg - 12.716).abs() < 0.05);
+
+    let steered = array_beam(mk(8, 0.5, 30.0, 12.5)).unwrap();
+    let ref_af = crate::array::PhasedArray::new(8, 0.5, 30.0).array_factor(12.5);
+    assert!((steered.array_factor - ref_af).abs() < 1e-12);
+    assert!(steered.hpbw_deg > broad.hpbw_deg);
+
+    let null_pt = array_beam(mk(8, 0.5, 0.0, (0.25_f64).asin().to_degrees())).unwrap();
+    assert!(null_pt.array_factor < 1e-12 && null_pt.gain_dbi.is_finite());
+
+    let iso = array_beam(mk(1, 0.5, 45.0, -90.0)).unwrap();
+    assert!((iso.array_factor - 1.0).abs() < 1e-12 && iso.gain_dbi == 0.0);
+    assert_eq!(iso.hpbw_deg, 360.0);
+
+    let endfire = array_beam(mk(16, 0.5, 90.0, 90.0)).unwrap();
+    assert!((endfire.gain_dbi - (broad.gain_dbi + 10.0 * 2.0_f64.log10())).abs() < 1e-9);
+    assert!(endfire.hpbw_deg.is_finite() && endfire.hpbw_deg > 0.0 && endfire.hpbw_deg < 60.0);
+}
