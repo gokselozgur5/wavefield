@@ -2574,3 +2574,48 @@ fn test_g_over_t_physics_precision_and_scales() {
     let huge_nf = mk(50.0, 4000.0, 290.0);
     assert!((huge_nf.g_over_t_db_per_k - (50.0 - 10.0 * 290.0_f64.log10() - 4000.0)).abs() < 1e-9);
 }
+
+#[test]
+fn test_g_over_t_strict_validation() {
+    let base = GOverTInput {
+        gain_dbi: 30.0,
+        nf_db: 2.0,
+        antenna_temp_k: 100.0,
+    };
+    let non_fin = &[f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let nf_bad = &[-1.0e-12, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let temp_bad = &[0.0, -0.0, -50.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    type Case = (&'static [f64], fn(&mut GOverTInput, f64), GOverTError);
+    let cases: &[Case] = &[
+        (non_fin, |g, v| g.gain_dbi = v, GOverTError::NonFiniteGain),
+        (nf_bad, |g, v| g.nf_db = v, GOverTError::InvalidNoiseFigure),
+        (
+            temp_bad,
+            |g, v| g.antenna_temp_k = v,
+            GOverTError::InvalidAntennaTemp,
+        ),
+    ];
+    for (vals, set, exp) in cases {
+        for &v in *vals {
+            let mut input = base;
+            set(&mut input, v);
+            let err = g_over_t(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+    assert!(g_over_t(GOverTInput {
+        gain_dbi: -3.0,
+        ..base
+    })
+    .is_ok());
+    assert_eq!(
+        g_over_t(GOverTInput {
+            gain_dbi: f64::NAN,
+            nf_db: -1.0,
+            antenna_temp_k: 0.0,
+        })
+        .unwrap_err(),
+        GOverTError::NonFiniteGain
+    );
+}
