@@ -22,8 +22,9 @@ fn main() -> ExitCode {
         Some("skin-depth") => commands::run_skin_depth(&args, json),
         Some("vswr") => commands::run_vswr(&args, json),
         Some("rain") => commands::run_rain(&args, json),
+        Some("gas") => commands::run_gas(&args, json),
         _ => Err(
-            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade|polarization|skin-depth|vswr|rain> [options] [--json]"
+            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade|polarization|skin-depth|vswr|rain|gas> [options] [--json]"
                 .into(),
         ),
     };

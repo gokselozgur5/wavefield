@@ -392,3 +392,22 @@ pub fn run_rain(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_gas(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::gas_attenuation(rf::GasInput {
+        freq_ghz: arg(args, "--freq-ghz")?,
+        dist_km: arg(args, "--dist-km")?,
+        water_vapor_g_m3: opt_arg(args, "--vapor-g-m3", 7.5)?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"oxygen_db_per_km\":{:.6},\"water_vapor_db_per_km\":{:.6},\"specific_db_per_km\":{:.6},\"total_loss_db\":{:.4}}}",
+            r.oxygen_db_per_km, r.water_vapor_db_per_km, r.specific_db_per_km, r.total_loss_db
+        ))
+    } else {
+        Ok(format!(
+            "Oxygen: {:.4} dB/km | Water Vapor: {:.4} dB/km | Specific Attenuation: {:.4} dB/km | Total Gas Loss: {:.2} dB",
+            r.oxygen_db_per_km, r.water_vapor_db_per_km, r.specific_db_per_km, r.total_loss_db
+        ))
+    }
+}
