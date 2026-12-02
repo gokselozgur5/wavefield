@@ -885,3 +885,33 @@ fn test_skin_depth_physics_and_scaling() {
         (high_sigma.surface_resistance_ohm * 2.0 - low_sigma.surface_resistance_ohm).abs() < 1e-12
     );
 }
+
+#[test]
+fn test_skin_depth_rejects_non_positive_and_non_finite_inputs() {
+    let base = SkinDepthInput {
+        freq_ghz: 2.4,
+        conductivity_s_m: 5.96e7,
+        rel_permeability: 1.0,
+    };
+    type SkinCase = (fn(&mut SkinDepthInput, f64), SkinDepthError);
+    let cases: &[SkinCase] = &[
+        (|s, v| s.freq_ghz = v, SkinDepthError::InvalidFrequency),
+        (
+            |s, v| s.conductivity_s_m = v,
+            SkinDepthError::InvalidConductivity,
+        ),
+        (
+            |s, v| s.rel_permeability = v,
+            SkinDepthError::InvalidPermeability,
+        ),
+    ];
+    for (set, exp) in cases {
+        for bad in [0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let mut input = base;
+            set(&mut input, bad);
+            let err = skin_depth(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+}
