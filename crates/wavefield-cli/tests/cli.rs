@@ -822,3 +822,34 @@ fn skin_depth_json_outputs() {
             && sjs.contains("\"surface_resistance_ohm\":0.198692")
     );
 }
+
+#[test]
+fn skin_depth_text_outputs() {
+    let cu = run(&[
+        "skin-depth",
+        "--freq-ghz",
+        "2.4",
+        "--conductivity",
+        "5.96e7",
+    ]);
+    assert!(cu.status.success());
+    let cts = String::from_utf8_lossy(&cu.stdout);
+    assert!(
+        cts.contains("Skin Depth: 1.3307 um (1.330734e-6 m) | Surface Resistance: 0.012608 Ohm")
+    );
+
+    let steel = run(&[
+        "skin-depth",
+        "--freq-ghz",
+        "1",
+        "--conductivity",
+        "1e7",
+        "--mu-r",
+        "100",
+    ]);
+    assert!(steel.status.success());
+    let sts = String::from_utf8_lossy(&steel.stdout);
+    assert!(
+        sts.contains("Skin Depth: 0.5033 um (5.032921e-7 m) | Surface Resistance: 0.198692 Ohm")
+    );
+}
