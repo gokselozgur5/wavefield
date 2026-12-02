@@ -12,8 +12,8 @@ pub use propagation::{
     DishInput, DishResult, DopplerInput, DopplerResult, EirpInput, EirpResult, GasInput, GasResult,
     HorizonInput, HorizonResult, MicrostripInput, MicrostripResult, NoiseInput, NoiseResult,
     PolarizationInput, PolarizationResult, QwaveInput, QwaveResult, RadarInput, RadarResult,
-    RainInput, RainResult, SkinDepthInput, SkinDepthResult, SlantInput, SlantResult, TwoRayInput,
-    TwoRayResult, VswrInput, VswrResult, WaveguideInput, WaveguideResult,
+    RainInput, RainResult, SkinDepthInput, SkinDepthResult, SlantInput, SlantResult, SnellInput,
+    SnellResult, TwoRayInput, TwoRayResult, VswrInput, VswrResult, WaveguideInput, WaveguideResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -196,6 +196,10 @@ pub fn quarter_wave_match(input: QwaveInput) -> Result<QwaveResult, String> {
 
 pub fn brewster_angle(input: BrewsterInput) -> Result<BrewsterResult, String> {
     propagation::brewster_angle(input).map_err(|e| e.to_string())
+}
+
+pub fn snell_refraction(input: SnellInput) -> Result<SnellResult, String> {
+    propagation::snell_refraction(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
