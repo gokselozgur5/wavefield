@@ -2791,3 +2791,23 @@ fn power_text_outputs() {
     let su = String::from_utf8_lossy(&under.stdout);
     assert!(su.contains("Power: 0.000000e0 W (-4030.00 dBW) | Vrms: 0.000000e0 V | dBV: n/a"));
 }
+
+#[test]
+fn power_invalid_and_missing_flags() {
+    for bad in ["NaN", "inf", "-inf", "bad", ""] {
+        assert!(!run(&["power", "--dbm", bad]).status.success());
+    }
+    for bad_z in ["0", "-0", "-50", "NaN", "inf", "-inf", "bad", ""] {
+        assert!(!run(&["power", "--dbm", "0", "--z0-ohm", bad_z])
+            .status
+            .success());
+    }
+    for missing in [
+        &["power"][..],
+        &["power", "--dbm"][..],
+        &["power", "--z0-ohm", "50"][..],
+        &["power", "--dbm", "0", "--z0-ohm"][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
