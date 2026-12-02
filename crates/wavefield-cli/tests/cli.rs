@@ -2660,3 +2660,27 @@ fn stub_text_outputs() {
     let mts = String::from_utf8_lossy(&matched.stdout);
     assert!(mts.contains("Stub Distance: 0.0000 lambda | Open Stub Length: 0.0000 lambda"));
 }
+
+#[test]
+fn stub_invalid_flags() {
+    for (r, x, z) in [
+        ("0", "0", "50"),
+        ("-50", "0", "50"),
+        ("NaN", "0", "50"),
+        ("inf", "0", "50"),
+        ("bad", "0", "50"),
+        ("50", "NaN", "50"),
+        ("50", "inf", "50"),
+        ("50", "-inf", "50"),
+        ("50", "bad", "50"),
+        ("50", "0", "0"),
+        ("50", "0", "-50"),
+        ("50", "0", "NaN"),
+        ("50", "0", "inf"),
+        ("50", "0", "bad"),
+    ] {
+        assert!(!run(&["stub", "--r-load", r, "--x-load", x, "--z0-ohm", z])
+            .status
+            .success());
+    }
+}
