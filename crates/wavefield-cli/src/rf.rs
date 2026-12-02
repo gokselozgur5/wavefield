@@ -249,4 +249,29 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_doppler_shift() {
+        let base = DopplerInput {
+            freq_ghz: 2.4,
+            velocity_mps: 30.0,
+            angle_deg: 0.0,
+        };
+        let r = doppler_shift(base).unwrap();
+        assert!((r.doppler_shift_hz - 240.1661).abs() < 1e-4);
+        assert!((r.observed_freq_ghz - 2.400_000_240).abs() < 1e-9);
+        assert!((r.coherence_time_s.unwrap() - 0.001_761).abs() < 1e-5);
+        assert!(doppler_shift(DopplerInput {
+            angle_deg: 90.0,
+            ..base
+        })
+        .unwrap()
+        .coherence_time_s
+        .is_none());
+        assert!(doppler_shift(DopplerInput {
+            velocity_mps: 3.0e8,
+            ..base
+        })
+        .is_err());
+    }
 }
