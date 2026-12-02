@@ -1241,3 +1241,40 @@ fn test_effective_aperture_physics_and_scaling() {
     assert!((lossy.effective_area_m2 - 0.000_622_313_265).abs() < 1e-11);
     assert!((lossy.equivalent_diameter_m - 0.028_148_780_761).abs() < 1e-11);
 }
+
+#[test]
+fn test_effective_aperture_rejects_invalid_and_non_finite_inputs() {
+    let base = ApertureInput {
+        freq_ghz: 10.0,
+        gain_dbi: 20.0,
+    };
+    type ApertureCase = (&'static [f64], fn(&mut ApertureInput, f64), ApertureError);
+    let pos_bad = &[0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let finite_bad = &[f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let cases: &[ApertureCase] = &[
+        (
+            pos_bad,
+            |a, v| a.freq_ghz = v,
+            ApertureError::InvalidFrequency,
+        ),
+        (
+            finite_bad,
+            |a, v| a.gain_dbi = v,
+            ApertureError::NonFiniteGain,
+        ),
+    ];
+    for (vals, set, exp) in cases {
+        for &v in *vals {
+            let mut input = base;
+            set(&mut input, v);
+            let err = effective_aperture(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+    assert!(effective_aperture(ApertureInput {
+        gain_dbi: -10.0,
+        ..base
+    })
+    .is_ok());
+}
