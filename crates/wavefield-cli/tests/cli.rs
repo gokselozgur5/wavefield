@@ -2377,3 +2377,48 @@ fn pad_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn lmatch_json_outputs() {
+    let up = run(&[
+        "lmatch",
+        "--r-source",
+        "50",
+        "--r-load",
+        "100",
+        "--freq-ghz",
+        "2.4",
+        "--json",
+    ]);
+    assert!(up.status.success());
+    let ujs = String::from_utf8_lossy(&up.stdout);
+    assert!(
+        ujs.contains("\"q_factor\":1.0000")
+            && ujs.contains("\"shunt_across_load\":true")
+            && ujs.contains("\"x_series_ohm\":50.0000")
+            && ujs.contains("\"b_shunt_siemens\":0.010000")
+            && ujs.contains("\"series_inductance_nh\":3.3157")
+            && ujs.contains("\"shunt_capacitance_pf\":0.6631")
+    );
+
+    let down = run(&[
+        "lmatch",
+        "--r-source",
+        "450",
+        "--r-load",
+        "50",
+        "--freq-ghz",
+        "0.915",
+        "--json",
+    ]);
+    assert!(down.status.success());
+    let djs = String::from_utf8_lossy(&down.stdout);
+    assert!(
+        djs.contains("\"q_factor\":2.8284")
+            && djs.contains("\"shunt_across_load\":false")
+            && djs.contains("\"x_series_ohm\":141.4214")
+            && djs.contains("\"b_shunt_siemens\":0.006285")
+            && djs.contains("\"series_inductance_nh\":24.5988")
+            && djs.contains("\"shunt_capacitance_pf\":1.0933")
+    );
+}
