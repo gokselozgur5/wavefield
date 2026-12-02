@@ -2912,3 +2912,40 @@ fn test_fresnel_zone_physics_symmetry_and_scaling() {
     let k2 = mk(2.4, 0.5, 0.5, 1, 2.0);
     assert!((k2.earth_bulge_m - 0.5 * k1.earth_bulge_m).abs() < 1e-15);
 }
+
+#[test]
+fn test_fresnel_zone_extreme_scales() {
+    let base = FresnelZoneInput {
+        freq_ghz: 6.0,
+        d1_km: 10.0,
+        d2_km: 10.0,
+        zone_n: 1,
+        k_factor: 4.0 / 3.0,
+    };
+    let hi_f = fresnel_zone(FresnelZoneInput {
+        freq_ghz: 1.0e308,
+        ..base
+    })
+    .unwrap();
+    assert!(hi_f.radius_m > 0.0 && hi_f.radius_m.is_finite());
+    assert_eq!(hi_f.clearance_60_m, 0.6 * hi_f.radius_m);
+
+    let wide = fresnel_zone(FresnelZoneInput {
+        d1_km: 1.0e200,
+        d2_km: 1.0e200,
+        k_factor: 1.0e200,
+        ..base
+    })
+    .unwrap();
+    assert!(wide.radius_m > 0.0 && wide.radius_m.is_finite());
+    assert!(wide.earth_bulge_m > 0.0 && wide.earth_bulge_m.is_finite());
+
+    let tiny = fresnel_zone(FresnelZoneInput {
+        freq_ghz: 1.0e-200,
+        d1_km: 1.0e-200,
+        d2_km: 1.0e-200,
+        ..base
+    })
+    .unwrap();
+    assert!(tiny.radius_m > 0.0 && tiny.radius_m.is_finite());
+}
