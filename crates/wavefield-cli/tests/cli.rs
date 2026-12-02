@@ -785,3 +785,40 @@ fn polarization_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn skin_depth_json_outputs() {
+    let cu = run(&[
+        "skin-depth",
+        "--freq-ghz",
+        "1",
+        "--conductivity",
+        "5.96e7",
+        "--json",
+    ]);
+    assert!(cu.status.success());
+    let cjs = String::from_utf8_lossy(&cu.stdout);
+    assert!(cjs.contains("\"skin_depth_m\":2.061565e-6"));
+    assert!(
+        cjs.contains("\"skin_depth_um\":2.0616")
+            && cjs.contains("\"surface_resistance_ohm\":0.008139")
+    );
+
+    let steel = run(&[
+        "skin-depth",
+        "--freq-ghz",
+        "1",
+        "--conductivity",
+        "1e7",
+        "--mu-r",
+        "100",
+        "--json",
+    ]);
+    assert!(steel.status.success());
+    let sjs = String::from_utf8_lossy(&steel.stdout);
+    assert!(sjs.contains("\"skin_depth_m\":5.032921e-7"));
+    assert!(
+        sjs.contains("\"skin_depth_um\":0.5033")
+            && sjs.contains("\"surface_resistance_ohm\":0.198692")
+    );
+}
