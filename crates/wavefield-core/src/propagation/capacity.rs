@@ -1,5 +1,7 @@
 //! Thermal noise floor, SNR, and Shannon-Hartley channel capacity solver.
 
+use std::{error::Error, fmt};
+
 /// Input parameters for thermal noise, SNR, and Shannon channel capacity.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct CapacityInput {
@@ -29,3 +31,30 @@ pub struct CapacityResult {
     /// Shannon-Hartley channel capacity in megabits per second (`capacity_bps / 1e6`).
     pub capacity_mbps: f64,
 }
+
+/// Validation errors for thermal noise and Shannon capacity calculations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CapacityError {
+    /// Channel bandwidth is not finite or not strictly positive.
+    InvalidBandwidth,
+    /// Physical temperature in Kelvin is not finite or not strictly positive.
+    InvalidTemperature,
+    /// Receiver noise figure in dB is negative or non-finite.
+    InvalidNoiseFigure,
+    /// Received signal power in dBm is non-finite.
+    NonFiniteRxPower,
+}
+
+impl fmt::Display for CapacityError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let msg = match self {
+            Self::InvalidBandwidth => "bandwidth must be finite and positive",
+            Self::InvalidTemperature => "temperature must be finite and positive",
+            Self::InvalidNoiseFigure => "noise figure must be finite and non-negative",
+            Self::NonFiniteRxPower => "received power must be finite",
+        };
+        f.write_str(msg)
+    }
+}
+
+impl Error for CapacityError {}
