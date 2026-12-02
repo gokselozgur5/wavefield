@@ -540,4 +540,25 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_dish_gain() {
+        let r = dish_gain(DishInput {
+            diameter_m: 1.0,
+            freq_ghz: 10.0,
+            efficiency: 0.55,
+        })
+        .unwrap();
+        assert!((r.wavelength_m - 0.029_979_245_8).abs() < 1e-9);
+        assert!((r.gain_linear - 6_039.778_740).abs() < 1e-5);
+        assert!((r.gain_dbi - 37.810_210).abs() < 1e-6);
+        assert!((r.beamwidth_3db_deg - 2.098_547).abs() < 1e-6);
+
+        assert!(dish_gain(DishInput {
+            diameter_m: 1.0,
+            freq_ghz: 10.0,
+            efficiency: 1.2,
+        })
+        .is_err());
+    }
 }
