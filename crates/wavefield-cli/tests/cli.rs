@@ -921,3 +921,20 @@ fn vswr_json_outputs() {
         js15.contains("\"return_loss_db\":13.9794") && js15.contains("\"mismatch_loss_db\":0.1773")
     );
 }
+
+#[test]
+fn vswr_text_outputs() {
+    let matched = run(&["vswr", "--vswr", "1"]);
+    assert!(matched.status.success());
+    let mts = String::from_utf8_lossy(&matched.stdout);
+    assert!(mts.contains(
+        "|Gamma|: 0.0000 | Reflected Power: 0.0000 | Transmitted Power: 1.0000 | Return Loss: inf | Mismatch Loss: 0.00 dB"
+    ));
+
+    let s30 = run(&["vswr", "--vswr", "3"]);
+    assert!(s30.status.success());
+    let ts30 = String::from_utf8_lossy(&s30.stdout);
+    assert!(ts30.contains(
+        "|Gamma|: 0.5000 | Reflected Power: 0.2500 | Transmitted Power: 0.7500 | Return Loss: 6.02 dB | Mismatch Loss: 1.25 dB"
+    ));
+}
