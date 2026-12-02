@@ -590,4 +590,24 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_eirp_power() {
+        let r = eirp_power(EirpInput {
+            tx_dbm: 20.0,
+            loss_db: 2.0,
+            gain_dbi: 12.0,
+        })
+        .unwrap();
+        assert!((r.eirp_dbm - 30.0).abs() < 1e-12);
+        assert!((r.eirp_watts - 1.0).abs() < 1e-12);
+        assert!((r.erp_dbm - 27.85).abs() < 1e-12);
+
+        assert!(eirp_power(EirpInput {
+            tx_dbm: 20.0,
+            loss_db: -0.5,
+            gain_dbi: 12.0,
+        })
+        .is_err());
+    }
 }
