@@ -873,4 +873,24 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_g_over_t() {
+        let dish = g_over_t(GOverTInput {
+            gain_dbi: 40.0,
+            nf_db: 1.0,
+            antenna_temp_k: 50.0,
+        })
+        .unwrap();
+        assert!((dish.receiver_temp_k - 75.088_369_420).abs() < 1e-8);
+        assert!((dish.system_temp_k - 125.088_369_420).abs() < 1e-8);
+        assert!((dish.g_over_t_db_per_k - 19.027_830_687).abs() < 1e-8);
+
+        assert!(g_over_t(GOverTInput {
+            gain_dbi: 40.0,
+            nf_db: 1.0,
+            antenna_temp_k: 0.0,
+        })
+        .is_err());
+    }
 }
