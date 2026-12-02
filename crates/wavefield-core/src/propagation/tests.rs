@@ -2324,3 +2324,37 @@ fn test_attenuator_pad_physics_duality_and_network_match() {
     assert!((tee_100.r_series_ohm - 2.0 * tee_50.r_series_ohm).abs() < 1e-12);
     assert!((tee_100.r_shunt_ohm - 2.0 * tee_50.r_shunt_ohm).abs() < 1e-12);
 }
+
+#[test]
+fn test_attenuator_pad_extreme_scales_and_continuity() {
+    let mk = |topology, attenuation_db, z0_ohm| {
+        attenuator_pad(PadInput {
+            topology,
+            attenuation_db,
+            z0_ohm,
+        })
+        .unwrap()
+    };
+
+    for topo in [PadTopology::Pi, PadTopology::Tee] {
+        let tiny = mk(topo, 1.0e-16, 50.0);
+        assert!(tiny.r_series_ohm > 0.0 && tiny.r_series_ohm.is_finite());
+        assert!(tiny.r_shunt_ohm > 0.0 && tiny.r_shunt_ohm.is_finite());
+
+        let lo_2 = mk(topo, 2.0 - 1.0e-12, 50.0);
+        let hi_2 = mk(topo, 2.0 + 1.0e-12, 50.0);
+        assert!((lo_2.r_series_ohm - hi_2.r_series_ohm).abs() < 1e-8);
+        assert!((lo_2.r_shunt_ohm - hi_2.r_shunt_ohm).abs() < 1e-8);
+    }
+
+    let ultra_tiny = mk(PadTopology::Tee, 1.0e-300, 50.0);
+    assert!(ultra_tiny.r_series_ohm > 0.0 && ultra_tiny.r_series_ohm.is_finite());
+
+    let k2_ovf = mk(PadTopology::Pi, 3500.0, 50.0);
+    assert!(k2_ovf.r_series_ohm.is_finite() && (k2_ovf.r_shunt_ohm - 50.0).abs() < 1e-12);
+
+    let hi_pi = mk(PadTopology::Pi, 7000.0, 1.0e-200);
+    assert!(hi_pi.r_series_ohm > 0.0 && hi_pi.r_series_ohm.is_finite());
+    let hi_tee = mk(PadTopology::Tee, 7000.0, 1.0e300);
+    assert!(hi_tee.r_shunt_ohm > 0.0 && hi_tee.r_shunt_ohm.is_finite());
+}
