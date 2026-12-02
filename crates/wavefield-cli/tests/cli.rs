@@ -164,3 +164,27 @@ fn two_ray_json_output() {
     assert!(s.contains("\"two_ray_loss_db\":") && s.contains("\"path_loss_db\":"));
     assert!(s.contains("\"rx_power_dbm\":") && s.contains("\"beyond_crossover\":true"));
 }
+
+#[test]
+fn two_ray_text_pre_crossover() {
+    let near = run(&[
+        "two-ray",
+        "--freq-ghz",
+        "2.4",
+        "--dist-km",
+        "0.5",
+        "--tx-height-m",
+        "10",
+        "--rx-height-m",
+        "2",
+        "--tx-dbm",
+        "20",
+    ]);
+    assert!(near.status.success());
+    let s = String::from_utf8_lossy(&near.stdout);
+    assert!(
+        s.contains("Crossover:")
+            && s.contains("Path Loss:")
+            && s.contains("Beyond Crossover: false")
+    );
+}
