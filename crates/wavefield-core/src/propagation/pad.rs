@@ -87,3 +87,44 @@ impl PadInput {
         Ok(())
     }
 }
+
+fn solve_small_pad(topology: PadTopology, attenuation_db: f64, z0_ohm: f64) -> (f64, f64) {
+    let m = (attenuation_db * (std::f64::consts::LN_10 / 20.0)).exp_m1();
+    match topology {
+        PadTopology::Pi => (
+            z0_ohm * ((m * (2.0 + m)) / (2.0 * (1.0 + m))),
+            (z0_ohm / m) * (2.0 + m),
+        ),
+        PadTopology::Tee => (
+            z0_ohm * (m / (2.0 + m)),
+            (z0_ohm / m) * ((2.0 * (1.0 + m)) / (2.0 + m)),
+        ),
+    }
+}
+
+/// Compute series and shunt resistor values in Ohms for a symmetrical Pi or Tee attenuator pad.
+pub fn attenuator_pad(input: PadInput) -> Result<PadResult, PadError> {
+    input.validate()?;
+    let (r_series_ohm, r_shunt_ohm) = if input.attenuation_db < 2.0 {
+        solve_small_pad(input.topology, input.attenuation_db, input.z0_ohm)
+    } else if input.attenuation_db <= 6000.0 {
+        let k = 10.0_f64.powf(input.attenuation_db / 20.0);
+        let s = 0.5 * (k - 1.0 / k);
+        let c = (k + 1.0) / (k - 1.0);
+        match input.topology {
+            PadTopology::Pi => (input.z0_ohm * s, input.z0_ohm * c),
+            PadTopology::Tee => (input.z0_ohm / c, input.z0_ohm / s),
+        }
+    } else {
+        let u = (input.attenuation_db / 20.0) * std::f64::consts::LN_10;
+        let ln_z0 = input.z0_ohm.ln();
+        match input.topology {
+            PadTopology::Pi => ((ln_z0 - std::f64::consts::LN_2 + u).exp(), input.z0_ohm),
+            PadTopology::Tee => (input.z0_ohm, (ln_z0 + std::f64::consts::LN_2 - u).exp()),
+        }
+    };
+    Ok(PadResult {
+        r_series_ohm,
+        r_shunt_ohm,
+    })
+}
