@@ -676,3 +676,29 @@ fn diffraction_invalid_and_missing_flags() {
             .success()
     );
 }
+
+#[test]
+fn cascade_json_outputs() {
+    let chain = run(&[
+        "cascade",
+        "--gains-db",
+        "20,-3,10",
+        "--nfs-db",
+        "1,3,10",
+        "--json",
+    ]);
+    assert!(chain.status.success());
+    let cjs = String::from_utf8_lossy(&chain.stdout);
+    assert!(cjs.contains("\"total_gain_db\":27.0000"));
+    assert!(cjs.contains("\"total_noise_factor\":1.448452"));
+    assert!(
+        cjs.contains("\"total_nf_db\":1.6090") && cjs.contains("\"equivalent_temp_k\":130.0510")
+    );
+
+    let ideal = run(&["cascade", "--gains-db", "15", "--nfs-db", "0", "--json"]);
+    assert!(ideal.status.success());
+    let ijs = String::from_utf8_lossy(&ideal.stdout);
+    assert!(ijs.contains("\"total_gain_db\":15.0000"));
+    assert!(ijs.contains("\"total_noise_factor\":1.000000"));
+    assert!(ijs.contains("\"total_nf_db\":0.0000") && ijs.contains("\"equivalent_temp_k\":0.0000"));
+}
