@@ -2958,3 +2958,52 @@ fn fresnel_zone_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn pulse_radar_json_outputs() {
+    let xband = run(&[
+        "pulse-radar",
+        "--freq-ghz",
+        "10",
+        "--prf-hz",
+        "1000",
+        "--pulse-us",
+        "10",
+        "--peak-w",
+        "100000",
+        "--json",
+    ]);
+    assert!(xband.status.success());
+    let xs = String::from_utf8_lossy(&xband.stdout);
+    assert!(
+        xs.contains("\"wavelength_m\":0.029979")
+            && xs.contains("\"pri_us\":1000.0000")
+            && xs.contains("\"unambiguous_range_km\":149.8962")
+            && xs.contains("\"unambiguous_velocity_mps\":7.4948")
+            && xs.contains("\"duty_cycle\":0.010000")
+            && xs.contains("\"avg_power_w\":1000.0000")
+    );
+
+    let sband = run(&[
+        "pulse-radar",
+        "--freq-ghz",
+        "3",
+        "--prf-hz",
+        "2500",
+        "--pulse-us",
+        "2",
+        "--peak-w",
+        "50000",
+        "--json",
+    ]);
+    assert!(sband.status.success());
+    let ss = String::from_utf8_lossy(&sband.stdout);
+    assert!(
+        ss.contains("\"wavelength_m\":0.099931")
+            && ss.contains("\"pri_us\":400.0000")
+            && ss.contains("\"unambiguous_range_km\":59.9585")
+            && ss.contains("\"unambiguous_velocity_mps\":62.4568")
+            && ss.contains("\"duty_cycle\":0.005000")
+            && ss.contains("\"avg_power_w\":250.0000")
+    );
+}
