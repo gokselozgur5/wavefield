@@ -41,8 +41,9 @@ fn main() -> ExitCode {
         Some("g-over-t") => commands::run_g_over_t(&args, json),
         Some("stub") => commands::run_stub(&args, json),
         Some("s11") => commands::run_s11(&args, json),
+        Some("power") => commands::run_power(&args, json),
         _ => Err(
-            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade|polarization|skin-depth|vswr|rain|gas|slant|aperture|dish|horizon|eirp|band|noise|waveguide|coax|microstrip|qwave|brewster|snell|pad|lmatch|g-over-t|stub|s11> [options] [--json]"
+            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade|polarization|skin-depth|vswr|rain|gas|slant|aperture|dish|horizon|eirp|band|noise|waveguide|coax|microstrip|qwave|brewster|snell|pad|lmatch|g-over-t|stub|s11|power> [options] [--json]"
                 .into(),
         ),
     };

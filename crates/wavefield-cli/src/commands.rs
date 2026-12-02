@@ -781,3 +781,25 @@ pub fn run_s11(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_power(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::power_convert(rf::PowerInput {
+        dbm: arg(args, "--dbm")?,
+        z0_ohm: opt_arg(args, "--z0-ohm", 50.0)?,
+    })?;
+    if json {
+        let dbv = r.dbv.map_or_else(|| "null".into(), |v| format!("{v:.4}"));
+        Ok(format!(
+            "{{\"watts\":{:.6e},\"dbw\":{:.4},\"vrms\":{:.6e},\"dbv\":{dbv}}}",
+            r.watts, r.dbw, r.vrms
+        ))
+    } else {
+        let dbv = r
+            .dbv
+            .map_or_else(|| "n/a".into(), |v| format!("{v:.2} dBV"));
+        Ok(format!(
+            "Power: {:.6e} W ({:.2} dBW) | Vrms: {:.6e} V | dBV: {dbv}",
+            r.watts, r.dbw, r.vrms
+        ))
+    }
+}
