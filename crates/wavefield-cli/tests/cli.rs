@@ -2740,3 +2740,13 @@ fn s11_text_outputs() {
         "|Gamma|: 0.3162 | VSWR: 1.9250 | Reflected Power: 10.00% | Transmitted Power: 90.00% | Return Loss: 10.00 dB"
     ));
 }
+
+#[test]
+fn s11_invalid_and_missing_flags() {
+    for bad in ["0.001", "1", "NaN", "inf", "-inf", "bad", ""] {
+        assert!(!run(&["s11", "--s11-db", bad]).status.success());
+    }
+    for missing in [&["s11"][..], &["s11", "--s11-db"][..]] {
+        assert!(!run(missing).status.success());
+    }
+}
