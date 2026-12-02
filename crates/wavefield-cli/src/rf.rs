@@ -921,4 +921,20 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_s11_metrics() {
+        let open = s11_metrics(S11Input { s11_db: 0.0 }).unwrap();
+        assert_eq!(open.reflection_coeff, 1.0);
+        assert!(open.vswr.is_none());
+
+        let r = s11_metrics(S11Input { s11_db: -20.0 }).unwrap();
+        assert!((r.reflection_coeff - 0.1).abs() < 1e-12);
+        assert!((r.vswr.unwrap() - 11.0 / 9.0).abs() < 1e-12);
+        assert!((r.reflected_power_pct - 1.0).abs() < 1e-12);
+        assert!((r.transmitted_power_pct - 99.0).abs() < 1e-12);
+        assert_eq!(r.return_loss_db, 20.0);
+
+        assert!(s11_metrics(S11Input { s11_db: 0.5 }).is_err());
+    }
 }
