@@ -1510,3 +1510,33 @@ fn test_eirp_power_rejects_invalid_and_non_finite_inputs() {
     })
     .is_ok());
 }
+
+#[test]
+fn test_band_info_physics_and_standard_bands() {
+    let f1 = band_info(BandInput { freq_ghz: 1.0 }).unwrap();
+    assert!((f1.wavelength_m - SPEED_OF_LIGHT * 1.0e-9).abs() < 1e-12);
+    assert!((f1.period_ns - 1.0).abs() < 1e-12);
+
+    let cases = [
+        (0.014, "HF", "HF"),
+        (0.144, "VHF", "VHF"),
+        (0.9, "UHF", "UHF"),
+        (1.5, "L", "UHF"),
+        (2.4, "S", "UHF"),
+        (5.8, "C", "SHF"),
+        (10.0, "X", "SHF"),
+        (14.0, "Ku", "SHF"),
+        (24.0, "K", "SHF"),
+        (28.0, "Ka", "SHF"),
+        (60.0, "V", "EHF"),
+        (77.0, "W", "EHF"),
+        (140.0, "mm", "EHF"),
+    ];
+    for (freq_ghz, exp_ieee, exp_itu) in cases {
+        let r = band_info(BandInput { freq_ghz }).unwrap();
+        assert_eq!(r.ieee_band, exp_ieee);
+        assert_eq!(r.itu_band, exp_itu);
+        assert!((r.wavelength_m * freq_ghz * 1.0e9 - SPEED_OF_LIGHT).abs() < 1e-6);
+        assert!((r.period_ns * freq_ghz - 1.0).abs() < 1e-12);
+    }
+}
