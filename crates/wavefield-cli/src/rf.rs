@@ -10,11 +10,11 @@ pub use propagation::{
     BrewsterResult, CapacityInput, CapacityResult, CascadeResult, CascadeStage, CoaxInput,
     CoaxResult, DelaySpreadInput, DelaySpreadResult, DiffractionInput, DiffractionResult,
     DishInput, DishResult, DopplerInput, DopplerResult, EirpInput, EirpResult, GasInput, GasResult,
-    HorizonInput, HorizonResult, MicrostripInput, MicrostripResult, NoiseInput, NoiseResult,
-    PadInput, PadResult, PadTopology, PolarizationInput, PolarizationResult, QwaveInput,
-    QwaveResult, RadarInput, RadarResult, RainInput, RainResult, SkinDepthInput, SkinDepthResult,
-    SlantInput, SlantResult, SnellInput, SnellResult, TwoRayInput, TwoRayResult, VswrInput,
-    VswrResult, WaveguideInput, WaveguideResult,
+    HorizonInput, HorizonResult, LMatchInput, LMatchResult, MicrostripInput, MicrostripResult,
+    NoiseInput, NoiseResult, PadInput, PadResult, PadTopology, PolarizationInput,
+    PolarizationResult, QwaveInput, QwaveResult, RadarInput, RadarResult, RainInput, RainResult,
+    SkinDepthInput, SkinDepthResult, SlantInput, SlantResult, SnellInput, SnellResult, TwoRayInput,
+    TwoRayResult, VswrInput, VswrResult, WaveguideInput, WaveguideResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -205,6 +205,10 @@ pub fn snell_refraction(input: SnellInput) -> Result<SnellResult, String> {
 
 pub fn attenuator_pad(input: PadInput) -> Result<PadResult, String> {
     propagation::attenuator_pad(input).map_err(|e| e.to_string())
+}
+
+pub fn l_match(input: LMatchInput) -> Result<LMatchResult, String> {
+    propagation::l_match(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
