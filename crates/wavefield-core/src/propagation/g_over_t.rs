@@ -63,3 +63,52 @@ impl GOverTInput {
         Ok(())
     }
 }
+
+const REF_TEMP_K: f64 = 290.0;
+
+fn clean_zero(v: f64) -> f64 {
+    if v == 0.0 {
+        0.0
+    } else {
+        v
+    }
+}
+
+fn system_temp_db_k(ant_k: f64, nf_db: f64, rx_k: f64, sum_k: f64) -> f64 {
+    if sum_k.is_finite() {
+        10.0 * sum_k.log10()
+    } else if rx_k.is_finite() {
+        10.0 * (std::f64::consts::LOG10_2 + (0.5 * ant_k + 0.5 * rx_k).log10())
+    } else {
+        let a = 10.0 * ant_k.log10();
+        let b = 10.0 * REF_TEMP_K.log10() + nf_db;
+        let (hi, lo) = if a >= b { (a, b) } else { (b, a) };
+        let corr = ((lo - hi) * (std::f64::consts::LN_10 / 10.0)).exp().ln_1p();
+        hi + 10.0 * corr / std::f64::consts::LN_10
+    }
+}
+
+/// Compute receiver noise temperature, system noise temperature, and G/T figure of merit.
+pub fn g_over_t(input: GOverTInput) -> Result<GOverTResult, GOverTError> {
+    input.validate()?;
+    let excess = if input.nf_db < 1.0 {
+        (input.nf_db * (std::f64::consts::LN_10 / 10.0)).exp_m1()
+    } else {
+        10.0_f64.powf(input.nf_db / 10.0) - 1.0
+    };
+    let receiver_temp_k = clean_zero(REF_TEMP_K * excess);
+    let system_temp_k = input.antenna_temp_k + receiver_temp_k;
+    let sys_db_k = system_temp_db_k(
+        input.antenna_temp_k,
+        input.nf_db,
+        receiver_temp_k,
+        system_temp_k,
+    );
+    let g_over_t_db_per_k = clean_zero(input.gain_dbi - sys_db_k);
+
+    Ok(GOverTResult {
+        receiver_temp_k,
+        system_temp_k,
+        g_over_t_db_per_k,
+    })
+}
