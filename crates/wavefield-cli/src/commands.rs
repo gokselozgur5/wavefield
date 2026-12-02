@@ -411,3 +411,21 @@ pub fn run_gas(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_slant(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::slant_range(rf::SlantInput {
+        altitude_km: arg(args, "--altitude-km")?,
+        ground_range_km: arg(args, "--ground-km")?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"slant_range_km\":{:.4},\"elevation_deg\":{:.4},\"round_trip_delay_ms\":{:.6},\"above_horizon\":{}}}",
+            r.slant_range_km, r.elevation_deg, r.round_trip_delay_ms, r.above_horizon
+        ))
+    } else {
+        Ok(format!(
+            "Slant Range: {:.2} km | Elevation: {:.2} deg | Round-Trip Delay: {:.4} ms | Above Horizon: {}",
+            r.slant_range_km, r.elevation_deg, r.round_trip_delay_ms, r.above_horizon
+        ))
+    }
+}
