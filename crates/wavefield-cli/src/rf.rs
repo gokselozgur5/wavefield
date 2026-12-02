@@ -516,4 +516,23 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_effective_aperture() {
+        let r = effective_aperture(ApertureInput {
+            freq_ghz: 10.0,
+            gain_dbi: 30.0,
+        })
+        .unwrap();
+        assert!((r.wavelength_m - 0.029_979_245_8).abs() < 1e-9);
+        assert!((r.gain_linear - 1_000.0).abs() < 1e-9);
+        assert!((r.effective_area_m2 - 0.071_520_665).abs() < 1e-8);
+        assert!((r.equivalent_diameter_m - 0.301_766_364).abs() < 1e-8);
+
+        assert!(effective_aperture(ApertureInput {
+            freq_ghz: 0.0,
+            gain_dbi: 30.0,
+        })
+        .is_err());
+    }
 }
