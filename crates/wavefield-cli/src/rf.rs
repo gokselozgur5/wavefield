@@ -735,4 +735,26 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_quarter_wave_match() {
+        let r = quarter_wave_match(QwaveInput {
+            z_source_ohm: 50.0,
+            z_load_ohm: 100.0,
+            freq_ghz: 2.4,
+            dielectric_er: 1.0,
+        })
+        .unwrap();
+        assert!((r.z_quarter_ohm - 70.710_678_119).abs() < 1e-8);
+        assert!((r.quarter_wavelength_mm - 31.228_381_042).abs() < 1e-8);
+        assert!((r.swr_1_5_bandwidth_pct - 78.365_310_406).abs() < 1e-8);
+
+        assert!(quarter_wave_match(QwaveInput {
+            z_source_ohm: 50.0,
+            z_load_ohm: 100.0,
+            freq_ghz: 2.4,
+            dielectric_er: 0.9,
+        })
+        .is_err());
+    }
 }
