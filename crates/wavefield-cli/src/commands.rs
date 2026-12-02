@@ -724,3 +724,22 @@ pub fn run_lmatch(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_g_over_t(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::g_over_t(rf::GOverTInput {
+        gain_dbi: arg(args, "--gain-dbi")?,
+        nf_db: arg(args, "--nf-db")?,
+        antenna_temp_k: opt_arg(args, "--ant-temp-k", 290.0)?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"receiver_temp_k\":{:.4},\"system_temp_k\":{:.4},\"g_over_t_db_per_k\":{:.4}}}",
+            r.receiver_temp_k, r.system_temp_k, r.g_over_t_db_per_k
+        ))
+    } else {
+        Ok(format!(
+            "Receiver Temp: {:.2} K | System Temp: {:.2} K | G/T: {:.2} dB/K",
+            r.receiver_temp_k, r.system_temp_k, r.g_over_t_db_per_k
+        ))
+    }
+}
