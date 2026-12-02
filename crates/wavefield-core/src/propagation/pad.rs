@@ -1,6 +1,6 @@
 //! Symmetrical Pi and Tee resistive RF attenuator pad resistor solver.
 
-use std::{fmt, str::FromStr};
+use std::{error::Error, fmt, str::FromStr};
 
 /// Symmetrical resistive RF attenuator pad topology.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -33,3 +33,24 @@ impl FromStr for PadTopology {
         }
     }
 }
+
+/// Validation errors for resistive RF attenuator pad calculations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PadError {
+    /// Attenuation in decibels is non-finite or not strictly positive.
+    InvalidAttenuation,
+    /// Characteristic system impedance in Ohms is non-finite or not strictly positive.
+    InvalidImpedance,
+}
+
+impl fmt::Display for PadError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let msg = match self {
+            Self::InvalidAttenuation => "attenuation must be finite and positive",
+            Self::InvalidImpedance => "characteristic impedance must be finite and positive",
+        };
+        f.write_str(msg)
+    }
+}
+
+impl Error for PadError {}
