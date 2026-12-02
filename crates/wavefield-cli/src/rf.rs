@@ -6,6 +6,17 @@ use wavefield_core::{
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LinkBudgetParams {
+    pub freq_ghz: f64,
+    pub dist_km: f64,
+    pub tx_dbm: f64,
+    pub tx_gain_dbi: f64,
+    pub rx_gain_dbi: f64,
+    pub loss_db: f64,
+    pub rx_sens_dbm: f64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LinkBudget {
     pub eirp_dbm: f64,
     pub fspl_db: f64,
@@ -27,15 +38,15 @@ pub fn fresnel_r1_m(freq_ghz: f64, dist_km: f64) -> f64 {
     0.5 * ((SPEED_OF_LIGHT / (freq_ghz * 1e9)) * dist_km * 1000.0).sqrt()
 }
 
-pub fn link_budget(freq_ghz: f64, dist_km: f64, tx_dbm: f64) -> Result<LinkBudget, String> {
+pub fn link_budget_with(p: LinkBudgetParams) -> Result<LinkBudget, String> {
     let r = propagation::link_budget(LinkBudgetInput {
-        freq_hz: freq_ghz * 1e9,
-        distance_m: dist_km * 1000.0,
-        tx_power_dbm: tx_dbm,
-        tx_gain_dbi: 0.0,
-        rx_gain_dbi: 0.0,
-        misc_loss_db: 0.0,
-        rx_sensitivity_dbm: -90.0,
+        freq_hz: p.freq_ghz * 1e9,
+        distance_m: p.dist_km * 1000.0,
+        tx_power_dbm: p.tx_dbm,
+        tx_gain_dbi: p.tx_gain_dbi,
+        rx_gain_dbi: p.rx_gain_dbi,
+        misc_loss_db: p.loss_db,
+        rx_sensitivity_dbm: p.rx_sens_dbm,
     })
     .map_err(|e| e.to_string())?;
     Ok(LinkBudget {
@@ -45,7 +56,19 @@ pub fn link_budget(freq_ghz: f64, dist_km: f64, tx_dbm: f64) -> Result<LinkBudge
         rx_power_dbm: r.rx_power_dbm,
         fade_margin_db: r.fade_margin_db,
         link_viable: r.link_viable,
-        fresnel_r1_m: fresnel_r1_m(freq_ghz, dist_km),
+        fresnel_r1_m: fresnel_r1_m(p.freq_ghz, p.dist_km),
+    })
+}
+
+pub fn link_budget(freq_ghz: f64, dist_km: f64, tx_dbm: f64) -> Result<LinkBudget, String> {
+    link_budget_with(LinkBudgetParams {
+        freq_ghz,
+        dist_km,
+        tx_dbm,
+        tx_gain_dbi: 0.0,
+        rx_gain_dbi: 0.0,
+        loss_db: 0.0,
+        rx_sens_dbm: -90.0,
     })
 }
 
