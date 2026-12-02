@@ -1,5 +1,7 @@
 //! Monostatic radar range equation solver.
 
+use std::{error::Error, fmt};
+
 /// Input parameters for monostatic radar maximum detection range calculation.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct RadarInput {
@@ -25,3 +27,33 @@ pub struct RadarResult {
     /// Maximum theoretical detection range in kilometers (`max_range_m / 1000`).
     pub max_range_km: f64,
 }
+
+/// Validation errors for monostatic radar range calculations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum RadarError {
+    /// Carrier frequency is not finite or not strictly positive.
+    InvalidFrequency,
+    /// Target radar cross-section is not finite or not strictly positive.
+    InvalidRcs,
+    /// Transmit power in dBm is non-finite.
+    NonFiniteTxPower,
+    /// Antenna gain in dBi is non-finite.
+    NonFiniteGain,
+    /// Minimum detectable received power in dBm is non-finite.
+    NonFiniteMinRxPower,
+}
+
+impl fmt::Display for RadarError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let msg = match self {
+            Self::InvalidFrequency => "frequency must be finite and positive",
+            Self::InvalidRcs => "radar cross-section must be finite and positive",
+            Self::NonFiniteTxPower => "transmit power must be finite",
+            Self::NonFiniteGain => "antenna gain must be finite",
+            Self::NonFiniteMinRxPower => "minimum detectable power must be finite",
+        };
+        f.write_str(msg)
+    }
+}
+
+impl Error for RadarError {}
