@@ -2606,3 +2606,24 @@ fn g_over_t_invalid_flags() {
         .success());
     }
 }
+
+#[test]
+fn g_over_t_missing_flags() {
+    for missing in [
+        &["g-over-t"][..],
+        &["g-over-t", "--gain-dbi"][..],
+        &["g-over-t", "--gain-dbi", "30"][..],
+        &["g-over-t", "--nf-db", "1"][..],
+        &["g-over-t", "--gain-dbi", "30", "--nf-db"][..],
+        &[
+            "g-over-t",
+            "--gain-dbi",
+            "30",
+            "--nf-db",
+            "1",
+            "--ant-temp-k",
+        ][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
