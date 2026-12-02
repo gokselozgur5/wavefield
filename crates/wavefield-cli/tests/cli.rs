@@ -1842,3 +1842,35 @@ fn coax_text_outputs() {
         "Impedance: 50.01 Ohm | Velocity Factor: 1.0000 | Delay: 3.3356 ns/m | TE11 Cutoff: 19.0093 GHz"
     ));
 }
+
+#[test]
+fn coax_invalid_and_missing_flags() {
+    for (i, o, e) in [
+        ("0", "2.95", "2.1"),
+        ("-0.9", "2.95", "2.1"),
+        ("NaN", "2.95", "2.1"),
+        ("bad", "2.95", "2.1"),
+        ("0.9", "0.9", "2.1"),
+        ("0.9", "0.5", "2.1"),
+        ("0.9", "inf", "2.1"),
+        ("0.9", "bad", "2.1"),
+        ("0.9", "2.95", "0.99"),
+        ("0.9", "2.95", "NaN"),
+        ("0.9", "2.95", "inf"),
+        ("0.9", "2.95", "bad"),
+    ] {
+        assert!(!run(&["coax", "--inner-mm", i, "--outer-mm", o, "--er", e])
+            .status
+            .success());
+    }
+    for missing in [
+        &["coax"][..],
+        &["coax", "--inner-mm"][..],
+        &["coax", "--inner-mm", "0.9"][..],
+        &["coax", "--outer-mm", "2.95"][..],
+        &["coax", "--inner-mm", "0.9", "--outer-mm"][..],
+        &["coax", "--inner-mm", "0.9", "--outer-mm", "2.95", "--er"][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
