@@ -1056,3 +1056,34 @@ fn rain_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn gas_json_outputs() {
+    let o2 = run(&["gas", "--freq-ghz", "60", "--dist-km", "2", "--json"]);
+    assert!(o2.status.success());
+    let ojs = String::from_utf8_lossy(&o2.stdout);
+    assert!(ojs.contains("\"oxygen_db_per_km\":15.000000"));
+    assert!(ojs.contains("\"water_vapor_db_per_km\":0.172853"));
+    assert!(
+        ojs.contains("\"specific_db_per_km\":15.172853")
+            && ojs.contains("\"total_loss_db\":30.3457")
+    );
+
+    let dry = run(&[
+        "gas",
+        "--freq-ghz",
+        "22.235",
+        "--dist-km",
+        "1",
+        "--vapor-g-m3",
+        "0",
+        "--json",
+    ]);
+    assert!(dry.status.success());
+    let djs = String::from_utf8_lossy(&dry.stdout);
+    assert!(djs.contains("\"oxygen_db_per_km\":0.012662"));
+    assert!(djs.contains("\"water_vapor_db_per_km\":0.000000"));
+    assert!(
+        djs.contains("\"specific_db_per_km\":0.012662") && djs.contains("\"total_loss_db\":0.0127")
+    );
+}
