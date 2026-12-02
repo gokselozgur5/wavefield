@@ -2991,3 +2991,34 @@ fn test_fresnel_zone_strict_validation() {
         FresnelZoneError::InvalidFrequency
     );
 }
+
+#[test]
+fn test_pulse_radar_physics_and_scaling() {
+    let mk = |freq_ghz, prf_hz, pulse_width_us, peak_power_w| {
+        pulse_radar(PulseRadarInput {
+            freq_ghz,
+            prf_hz,
+            pulse_width_us,
+            peak_power_w,
+        })
+        .unwrap()
+    };
+
+    let base = mk(10.0, 1000.0, 10.0, 100_000.0);
+    assert!((base.wavelength_m - 0.029_979_245_8).abs() < 1e-12);
+    assert_eq!(base.pri_us, 1000.0);
+    assert!((base.unambiguous_range_km - 149.896_229).abs() < 1e-12);
+    assert!((base.unambiguous_velocity_mps - 7.494_811_45).abs() < 1e-12);
+    assert!((base.duty_cycle - 0.01).abs() < 1e-15);
+    assert!((base.avg_power_w - 1000.0).abs() < 1e-12);
+
+    let hi_prf = mk(10.0, 2000.0, 10.0, 100_000.0);
+    assert!((hi_prf.pri_us - 0.5 * base.pri_us).abs() < 1e-12);
+    assert!((hi_prf.unambiguous_range_km - 0.5 * base.unambiguous_range_km).abs() < 1e-12);
+    assert!((hi_prf.unambiguous_velocity_mps - 2.0 * base.unambiguous_velocity_mps).abs() < 1e-12);
+    assert!((hi_prf.avg_power_w - 2.0 * base.avg_power_w).abs() < 1e-12);
+
+    let cw = mk(10.0, 1000.0, 1000.0, 500.0);
+    assert_eq!(cw.duty_cycle, 1.0);
+    assert_eq!(cw.avg_power_w, 500.0);
+}
