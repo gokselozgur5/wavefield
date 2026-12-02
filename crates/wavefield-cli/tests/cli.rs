@@ -1463,3 +1463,50 @@ fn horizon_text_outputs() {
         "Effective Radius: 12742.00 km | Tx Horizon: 27.65 km | Rx Horizon: 7.14 km | Max LOS: 34.79 km"
     ));
 }
+
+#[test]
+fn horizon_invalid_and_missing_flags() {
+    for (tx, rx, k) in [
+        ("-0.1", "2", "1.3333"),
+        ("NaN", "2", "1.3333"),
+        ("inf", "2", "1.3333"),
+        ("bad", "2", "1.3333"),
+        ("30", "-0.1", "1.3333"),
+        ("30", "NaN", "1.3333"),
+        ("30", "-inf", "1.3333"),
+        ("30", "bad", "1.3333"),
+        ("30", "2", "0"),
+        ("30", "2", "-1"),
+        ("30", "2", "NaN"),
+        ("30", "2", "inf"),
+        ("30", "2", "bad"),
+    ] {
+        assert!(!run(&[
+            "horizon",
+            "--tx-height-m",
+            tx,
+            "--rx-height-m",
+            rx,
+            "--k-factor",
+            k,
+        ])
+        .status
+        .success());
+    }
+    for missing in [
+        &["horizon"][..],
+        &["horizon", "--tx-height-m", "30"][..],
+        &["horizon", "--rx-height-m", "2"][..],
+        &["horizon", "--tx-height-m", "30", "--rx-height-m"][..],
+        &[
+            "horizon",
+            "--tx-height-m",
+            "30",
+            "--rx-height-m",
+            "2",
+            "--k-factor",
+        ][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
