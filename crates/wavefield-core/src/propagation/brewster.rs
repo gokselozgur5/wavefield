@@ -57,3 +57,24 @@ impl BrewsterInput {
         Ok(())
     }
 }
+
+/// Compute Brewster polarization angle, refractive indices, and critical TIR angle.
+pub fn brewster_angle(input: BrewsterInput) -> Result<BrewsterResult, BrewsterError> {
+    input.validate()?;
+    let refractive_index_1 = input.er1.sqrt();
+    let refractive_index_2 = input.er2.sqrt();
+    let ratio = input.er2 / input.er1;
+    let n_ratio = if ratio >= f64::MIN_POSITIVE {
+        ratio.sqrt()
+    } else {
+        refractive_index_2 / refractive_index_1
+    };
+    let brewster_deg = n_ratio.atan().to_degrees();
+    let critical_deg = (input.er1 > input.er2).then(|| n_ratio.min(1.0).asin().to_degrees());
+    Ok(BrewsterResult {
+        brewster_deg,
+        refractive_index_1,
+        refractive_index_2,
+        critical_deg,
+    })
+}
