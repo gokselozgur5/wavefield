@@ -2519,3 +2519,33 @@ fn lmatch_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn g_over_t_json_outputs() {
+    let std_rx = run(&["g-over-t", "--gain-dbi", "30", "--nf-db", "10", "--json"]);
+    assert!(std_rx.status.success());
+    let sjs = String::from_utf8_lossy(&std_rx.stdout);
+    assert!(
+        sjs.contains("\"receiver_temp_k\":2610.0000")
+            && sjs.contains("\"system_temp_k\":2900.0000")
+            && sjs.contains("\"g_over_t_db_per_k\":-4.6240")
+    );
+
+    let dish = run(&[
+        "g-over-t",
+        "--gain-dbi",
+        "40",
+        "--nf-db",
+        "1",
+        "--ant-temp-k",
+        "50",
+        "--json",
+    ]);
+    assert!(dish.status.success());
+    let djs = String::from_utf8_lossy(&dish.stdout);
+    assert!(
+        djs.contains("\"receiver_temp_k\":75.0884")
+            && djs.contains("\"system_temp_k\":125.0884")
+            && djs.contains("\"g_over_t_db_per_k\":19.0278")
+    );
+}
