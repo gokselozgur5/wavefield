@@ -376,4 +376,21 @@ mod tests {
         }])
         .is_err());
     }
+
+    #[test]
+    fn computes_polarization_loss() {
+        let aligned = polarization_loss(PolarizationInput { tilt_deg: 0.0 }).unwrap();
+        assert_eq!(aligned.plf, 1.0);
+        assert_eq!(aligned.loss_db, Some(0.0));
+
+        let tilted = polarization_loss(PolarizationInput { tilt_deg: 45.0 }).unwrap();
+        assert!((tilted.plf - 0.5).abs() < 1e-12);
+        assert!((tilted.loss_db.unwrap() - 3.010_299_957).abs() < 1e-6);
+
+        let ortho = polarization_loss(PolarizationInput { tilt_deg: 90.0 }).unwrap();
+        assert_eq!(ortho.plf, 0.0);
+        assert!(ortho.loss_db.is_none());
+
+        assert!(polarization_loss(PolarizationInput { tilt_deg: f64::NAN }).is_err());
+    }
 }
