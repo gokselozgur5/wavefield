@@ -1979,3 +1979,44 @@ fn microstrip_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn qwave_json_outputs() {
+    let air = run(&[
+        "qwave",
+        "--z-source",
+        "50",
+        "--z-load",
+        "100",
+        "--freq-ghz",
+        "2.4",
+        "--json",
+    ]);
+    assert!(air.status.success());
+    let ajs = String::from_utf8_lossy(&air.stdout);
+    assert!(
+        ajs.contains("\"z_quarter_ohm\":70.7107")
+            && ajs.contains("\"quarter_wavelength_mm\":31.2284")
+            && ajs.contains("\"swr_1_5_bandwidth_pct\":78.3653")
+    );
+
+    let diel = run(&[
+        "qwave",
+        "--z-source",
+        "50",
+        "--z-load",
+        "200",
+        "--freq-ghz",
+        "10",
+        "--er",
+        "4.0",
+        "--json",
+    ]);
+    assert!(diel.status.success());
+    let djs = String::from_utf8_lossy(&diel.stdout);
+    assert!(
+        djs.contains("\"z_quarter_ohm\":100.0000")
+            && djs.contains("\"quarter_wavelength_mm\":3.7474")
+            && djs.contains("\"swr_1_5_bandwidth_pct\":35.0959")
+    );
+}
