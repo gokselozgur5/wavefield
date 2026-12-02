@@ -205,3 +205,45 @@ fn test_two_ray_regimes_scaling_and_crossover_continuity() {
     .unwrap();
     assert!((at_dc.fspl_db - at_dc.two_ray_loss_db).abs() < 1e-6);
 }
+
+#[test]
+fn test_two_ray_rejects_invalid_and_non_finite_inputs() {
+    let mk = |f, d, th, rh, tx| TwoRayInput {
+        freq_ghz: f,
+        dist_km: d,
+        tx_height_m: th,
+        rx_height_m: rh,
+        tx_dbm: tx,
+    };
+    let cases = [
+        (mk(0.0, 1.0, 10.0, 2.0, 20.0), TwoRayError::InvalidFrequency),
+        (
+            mk(f64::NAN, 1.0, 10.0, 2.0, 20.0),
+            TwoRayError::InvalidFrequency,
+        ),
+        (mk(2.4, -1.0, 10.0, 2.0, 20.0), TwoRayError::InvalidDistance),
+        (
+            mk(2.4, f64::INFINITY, 10.0, 2.0, 20.0),
+            TwoRayError::InvalidDistance,
+        ),
+        (mk(2.4, 1.0, 0.0, 2.0, 20.0), TwoRayError::InvalidTxHeight),
+        (
+            mk(2.4, 1.0, f64::NAN, 2.0, 20.0),
+            TwoRayError::InvalidTxHeight,
+        ),
+        (mk(2.4, 1.0, 10.0, -2.0, 20.0), TwoRayError::InvalidRxHeight),
+        (
+            mk(2.4, 1.0, 10.0, f64::NEG_INFINITY, 20.0),
+            TwoRayError::InvalidRxHeight,
+        ),
+        (
+            mk(2.4, 1.0, 10.0, 2.0, f64::NAN),
+            TwoRayError::NonFinitePower,
+        ),
+    ];
+    for (input, expected) in cases {
+        let err = two_ray_path_loss(input).unwrap_err();
+        assert_eq!(err, expected);
+        assert!(!err.to_string().is_empty());
+    }
+}
