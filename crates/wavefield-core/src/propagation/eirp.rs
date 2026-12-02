@@ -2,6 +2,28 @@
 
 use std::{error::Error, fmt};
 
+/// Input parameters for transmitter EIRP and ERP power calculation.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EirpInput {
+    /// Transmitter output power in dBm (must be finite).
+    pub tx_dbm: f64,
+    /// Feedline and miscellaneous loss in dB (must be finite and non-negative).
+    pub loss_db: f64,
+    /// Transmit antenna isotropic gain in dBi (must be finite).
+    pub gain_dbi: f64,
+}
+
+/// Computed EIRP (dBm and Watts) and half-wave dipole ERP (dBm).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct EirpResult {
+    /// Effective Isotropic Radiated Power in dBm (`tx_dbm - loss_db + gain_dbi`).
+    pub eirp_dbm: f64,
+    /// Effective Isotropic Radiated Power in Watts (`10^((eirp_dbm - 30) / 10)`).
+    pub eirp_watts: f64,
+    /// Effective Radiated Power relative to a half-wave dipole in dBm (`eirp_dbm - 2.15`).
+    pub erp_dbm: f64,
+}
+
 /// Validation errors for transmitter EIRP and ERP calculations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EirpError {
@@ -25,3 +47,19 @@ impl fmt::Display for EirpError {
 }
 
 impl Error for EirpError {}
+
+impl EirpInput {
+    /// Validate finite `tx_dbm`, finite non-negative `loss_db`, and finite `gain_dbi`.
+    pub fn validate(self) -> Result<(), EirpError> {
+        if !self.tx_dbm.is_finite() {
+            return Err(EirpError::NonFiniteTxPower);
+        }
+        if !self.loss_db.is_finite() || self.loss_db < 0.0 {
+            return Err(EirpError::InvalidLoss);
+        }
+        if !self.gain_dbi.is_finite() {
+            return Err(EirpError::NonFiniteGain);
+        }
+        Ok(())
+    }
+}
