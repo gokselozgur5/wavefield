@@ -565,4 +565,25 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_radio_horizon() {
+        let r = radio_horizon(HorizonInput {
+            tx_height_m: 30.0,
+            rx_height_m: 2.0,
+            k_factor: 4.0 / 3.0,
+        })
+        .unwrap();
+        assert!((r.effective_radius_km - 8_494.666_667).abs() < 1e-5);
+        assert!((r.tx_horizon_km - 22.576_113).abs() < 1e-6);
+        assert!((r.rx_horizon_km - 5.829_123).abs() < 1e-6);
+        assert!((r.max_los_km - 28.405_236).abs() < 1e-6);
+
+        assert!(radio_horizon(HorizonInput {
+            tx_height_m: 30.0,
+            rx_height_m: 2.0,
+            k_factor: 0.0,
+        })
+        .is_err());
+    }
 }
