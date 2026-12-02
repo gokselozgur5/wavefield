@@ -1,5 +1,6 @@
 //! Pulsed radar timing, unambiguous range/Doppler, and average power solver.
 
+use crate::materials::SPEED_OF_LIGHT;
 use std::{error::Error, fmt};
 
 /// Validation errors for pulsed radar timing and power calculations.
@@ -92,4 +93,44 @@ impl PulseRadarInput {
             Err(PulseRadarError::DutyCycleExceedsUnity)
         }
     }
+}
+
+fn wavelength_m(freq_ghz: f64) -> f64 {
+    let freq_hz = freq_ghz * 1.0e9;
+    if freq_hz.is_finite() {
+        SPEED_OF_LIGHT / freq_hz
+    } else {
+        (SPEED_OF_LIGHT / freq_ghz) * 1.0e-9
+    }
+}
+
+/// Compute pulsed radar timing, unambiguous range/Doppler velocity, duty cycle, and average power.
+pub fn pulse_radar(input: PulseRadarInput) -> Result<PulseRadarResult, PulseRadarError> {
+    input.validate()?;
+    let wavelength_m = wavelength_m(input.freq_ghz);
+    let pri_us = 1.0e6 / input.prf_hz;
+    let two_prf = 2.0 * input.prf_hz;
+    let unambiguous_range_km = if two_prf.is_finite() {
+        (SPEED_OF_LIGHT / two_prf) / 1000.0
+    } else {
+        (SPEED_OF_LIGHT / 2000.0) / input.prf_hz
+    };
+    let lam_prf = wavelength_m * input.prf_hz;
+    let unambiguous_velocity_mps = if lam_prf.is_finite() && wavelength_m >= f64::MIN_POSITIVE {
+        lam_prf / 4.0
+    } else if lam_prf.is_finite() {
+        (SPEED_OF_LIGHT / 4.0) * (input.prf_hz / input.freq_ghz) * 1.0e-9
+    } else {
+        (wavelength_m / 4.0) * input.prf_hz
+    };
+    let duty_cycle = compute_duty_cycle(input.pulse_width_us, input.prf_hz);
+    let avg_power_w = input.peak_power_w * duty_cycle;
+    Ok(PulseRadarResult {
+        wavelength_m,
+        pri_us,
+        unambiguous_range_km,
+        unambiguous_velocity_mps,
+        duty_cycle,
+        avg_power_w,
+    })
 }
