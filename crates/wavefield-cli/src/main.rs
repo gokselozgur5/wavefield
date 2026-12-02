@@ -15,8 +15,9 @@ fn main() -> ExitCode {
         Some("radar") => commands::run_radar(&args, json),
         Some("beam") => commands::run_beam(&args, json),
         Some("doppler") => commands::run_doppler(&args, json),
+        Some("delay-spread") => commands::run_delay_spread(&args, json),
         _ => Err(
-            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler> [options] [--json]"
+            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread> [options] [--json]"
                 .into(),
         ),
     };
