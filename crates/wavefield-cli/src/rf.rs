@@ -710,4 +710,25 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_microstrip_line() {
+        let r = microstrip_line(MicrostripInput {
+            width_mm: 3.0,
+            height_mm: 1.6,
+            dielectric_er: 4.4,
+        })
+        .unwrap();
+        assert!((r.effective_permittivity - 3.324_932_429).abs() < 1e-8);
+        assert!((r.impedance_ohm - 50.820_626_984).abs() < 1e-8);
+        assert!((r.velocity_factor - 0.548_414_070).abs() < 1e-8);
+        assert!((r.delay_ns_per_m - 6.082_340_218).abs() < 1e-8);
+
+        assert!(microstrip_line(MicrostripInput {
+            width_mm: 3.0,
+            height_mm: 1.6,
+            dielectric_er: 0.9,
+        })
+        .is_err());
+    }
 }
