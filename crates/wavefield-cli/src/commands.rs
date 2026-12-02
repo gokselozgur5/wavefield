@@ -17,13 +17,25 @@ pub fn run_link(args: &[String], json: bool) -> Result<String, String> {
     )?;
     if json {
         Ok(format!(
-            "{{\"fspl_db\":{:.4},\"rx_power_dbm\":{:.4},\"fresnel_r1_m\":{:.4}}}",
-            r.fspl_db, r.rx_power_dbm, r.fresnel_r1_m
+            "{{\"eirp_dbm\":{:.4},\"fspl_db\":{:.4},\"total_loss_db\":{:.4},\"rx_power_dbm\":{:.4},\"fade_margin_db\":{:.4},\"link_viable\":{},\"fresnel_r1_m\":{:.4}}}",
+            r.eirp_dbm,
+            r.fspl_db,
+            r.total_loss_db,
+            r.rx_power_dbm,
+            r.fade_margin_db,
+            r.link_viable,
+            r.fresnel_r1_m
         ))
     } else {
         Ok(format!(
-            "FSPL: {:.2} dB | Rx: {:.2} dBm | Fresnel R1: {:.2} m",
-            r.fspl_db, r.rx_power_dbm, r.fresnel_r1_m
+            "EIRP: {:.2} dBm | FSPL: {:.2} dB | Total Loss: {:.2} dB | Rx: {:.2} dBm | Fade Margin: {:.2} dB | Viable: {} | Fresnel R1: {:.2} m",
+            r.eirp_dbm,
+            r.fspl_db,
+            r.total_loss_db,
+            r.rx_power_dbm,
+            r.fade_margin_db,
+            r.link_viable,
+            r.fresnel_r1_m
         ))
     }
 }
