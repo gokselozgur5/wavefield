@@ -2285,3 +2285,42 @@ fn test_snell_refraction_strict_validation() {
         SnellError::InvalidEr1
     );
 }
+
+#[test]
+fn test_attenuator_pad_physics_duality_and_network_match() {
+    let par = |a: f64, b: f64| (a * b) / (a + b);
+    let mk = |topology, attenuation_db, z0_ohm| {
+        attenuator_pad(PadInput {
+            topology,
+            attenuation_db,
+            z0_ohm,
+        })
+        .unwrap()
+    };
+
+    let pi20 = mk(PadTopology::Pi, 20.0, 50.0);
+    assert!((pi20.r_series_ohm - 247.5).abs() < 1e-12);
+    assert!((pi20.r_shunt_ohm - 550.0 / 9.0).abs() < 1e-12);
+
+    let tee20 = mk(PadTopology::Tee, 20.0, 50.0);
+    assert!((tee20.r_series_ohm - 450.0 / 11.0).abs() < 1e-12);
+    assert!((tee20.r_shunt_ohm - 1000.0 / 99.0).abs() < 1e-12);
+
+    for db in [0.5, 3.0, 6.0, 10.0, 40.0] {
+        let pi = mk(PadTopology::Pi, db, 75.0);
+        let tee = mk(PadTopology::Tee, db, 75.0);
+        let z_right = par(pi.r_shunt_ohm, 75.0);
+        let r_in_pi = par(pi.r_shunt_ohm, pi.r_series_ohm + z_right);
+        let r_in_tee = tee.r_series_ohm + par(tee.r_shunt_ohm, tee.r_series_ohm + 75.0);
+        assert!((r_in_pi - 75.0).abs() < 1e-11);
+        assert!((r_in_tee - 75.0).abs() < 1e-11);
+        assert!((20.0 * (1.0 + pi.r_series_ohm / z_right).log10() - db).abs() < 1e-11);
+        assert!((pi.r_series_ohm * tee.r_shunt_ohm - 75.0 * 75.0).abs() < 1e-9);
+        assert!((pi.r_shunt_ohm * tee.r_series_ohm - 75.0 * 75.0).abs() < 1e-9);
+    }
+
+    let tee_50 = mk(PadTopology::Tee, 6.0, 50.0);
+    let tee_100 = mk(PadTopology::Tee, 6.0, 100.0);
+    assert!((tee_100.r_series_ohm - 2.0 * tee_50.r_series_ohm).abs() < 1e-12);
+    assert!((tee_100.r_shunt_ohm - 2.0 * tee_50.r_shunt_ohm).abs() < 1e-12);
+}
