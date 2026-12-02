@@ -21,6 +21,7 @@ mod skin_depth;
 mod slant;
 mod two_ray;
 mod vswr;
+mod waveguide;
 
 pub use aperture::*;
 pub use band::*;
@@ -43,6 +44,7 @@ pub use skin_depth::*;
 pub use slant::*;
 pub use two_ray::*;
 pub use vswr::*;
+pub use waveguide::*;
 
 use crate::materials::{MaterialKind, SPEED_OF_LIGHT};
 
