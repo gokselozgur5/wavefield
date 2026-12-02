@@ -2226,3 +2226,35 @@ fn snell_json_outputs() {
             && tjs.contains("\"gamma_tm_mag\":1.000000")
     );
 }
+
+#[test]
+fn snell_text_outputs() {
+    let refract = run(&[
+        "snell",
+        "--er1",
+        "1",
+        "--er2",
+        "2.25",
+        "--incident-deg",
+        "30",
+    ]);
+    assert!(refract.status.success());
+    let rts = String::from_utf8_lossy(&refract.stdout);
+    assert!(rts.contains(
+        "Transmitted Angle: 19.4712 deg | TIR: false | |Gamma_TE|: 0.2404 | |Gamma_TM|: 0.1589"
+    ));
+
+    let tir = run(&[
+        "snell",
+        "--er1",
+        "2.25",
+        "--er2",
+        "1",
+        "--incident-deg",
+        "45",
+    ]);
+    assert!(tir.status.success());
+    let tts = String::from_utf8_lossy(&tir.stdout);
+    assert!(tts
+        .contains("Transmitted Angle: n/a | TIR: true | |Gamma_TE|: 1.0000 | |Gamma_TM|: 1.0000"));
+}
