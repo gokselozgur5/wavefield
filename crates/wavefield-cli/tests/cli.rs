@@ -1226,3 +1226,33 @@ fn slant_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn aperture_json_outputs() {
+    let dish = run(&["aperture", "--freq-ghz", "10", "--gain-dbi", "30", "--json"]);
+    assert!(dish.status.success());
+    let djs = String::from_utf8_lossy(&dish.stdout);
+    assert!(
+        djs.contains("\"wavelength_m\":0.029979") && djs.contains("\"gain_linear\":1000.000000")
+    );
+    assert!(
+        djs.contains("\"effective_area_m2\":0.071521")
+            && djs.contains("\"equivalent_diameter_m\":0.301766")
+    );
+
+    let lossy = run(&[
+        "aperture",
+        "--freq-ghz",
+        "2.4",
+        "--gain-dbi",
+        "-3",
+        "--json",
+    ]);
+    assert!(lossy.status.success());
+    let ljs = String::from_utf8_lossy(&lossy.stdout);
+    assert!(ljs.contains("\"wavelength_m\":0.124914") && ljs.contains("\"gain_linear\":0.501187"));
+    assert!(
+        ljs.contains("\"effective_area_m2\":0.000622")
+            && ljs.contains("\"equivalent_diameter_m\":0.028149")
+    );
+}
