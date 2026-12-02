@@ -66,3 +66,45 @@ impl DopplerInput {
         Ok(())
     }
 }
+
+/// Clarke/Jakes 50% time-correlation coherence time constant (`9 / (16 * pi) ~ 0.179`,
+/// or `sqrt(9 / (16 * pi)) = 0.423` geometric-mean rule of thumb).
+const COHERENCE_TIME_CONST: f64 = 0.423;
+
+fn clean_zero(v: f64) -> f64 {
+    if v == 0.0 {
+        0.0
+    } else {
+        v
+    }
+}
+
+fn cos_projection(angle_deg: f64) -> f64 {
+    let cos_theta = angle_deg.to_radians().cos();
+    if cos_theta.abs() < 1e-12 {
+        0.0
+    } else {
+        cos_theta
+    }
+}
+
+/// Compute RF Doppler shift, observed frequency, and approximate channel coherence time.
+pub fn doppler_shift(input: DopplerInput) -> Result<DopplerResult, DopplerError> {
+    input.validate()?;
+    let freq_hz = input.freq_ghz * 1e9;
+    let wavelength_m = SPEED_OF_LIGHT / freq_hz;
+    let doppler_shift_hz = clean_zero(
+        (input.velocity_mps * freq_hz / SPEED_OF_LIGHT) * cos_projection(input.angle_deg),
+    );
+    let observed_freq_ghz = input.freq_ghz + doppler_shift_hz / 1e9;
+    let coherence_time_s = (doppler_shift_hz != 0.0)
+        .then(|| COHERENCE_TIME_CONST / doppler_shift_hz.abs())
+        .filter(|t| t.is_finite());
+
+    Ok(DopplerResult {
+        wavelength_m,
+        doppler_shift_hz,
+        observed_freq_ghz,
+        coherence_time_s,
+    })
+}
