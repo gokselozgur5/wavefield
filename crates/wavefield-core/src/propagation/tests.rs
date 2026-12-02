@@ -1315,3 +1315,47 @@ fn test_dish_gain_physics_and_scaling() {
     .unwrap();
     assert!((ap.equivalent_diameter_m - 1.0).abs() < 1e-12);
 }
+
+#[test]
+fn test_dish_gain_rejects_invalid_and_non_finite_inputs() {
+    let base = DishInput {
+        diameter_m: 1.0,
+        freq_ghz: 10.0,
+        efficiency: 0.55,
+    };
+    type DishCase = (&'static [f64], fn(&mut DishInput, f64), DishError);
+    let pos_bad = &[0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let eff_bad = &[
+        0.0,
+        -0.0,
+        -0.1,
+        1.0001,
+        1.5,
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+    ];
+    let cases: &[DishCase] = &[
+        (pos_bad, |d, v| d.diameter_m = v, DishError::InvalidDiameter),
+        (pos_bad, |d, v| d.freq_ghz = v, DishError::InvalidFrequency),
+        (
+            eff_bad,
+            |d, v| d.efficiency = v,
+            DishError::InvalidEfficiency,
+        ),
+    ];
+    for (vals, set, exp) in cases {
+        for &v in *vals {
+            let mut input = base;
+            set(&mut input, v);
+            let err = dish_gain(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+    assert!(dish_gain(DishInput {
+        efficiency: 1.0,
+        ..base
+    })
+    .is_ok());
+}
