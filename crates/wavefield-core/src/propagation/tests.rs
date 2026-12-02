@@ -2666,3 +2666,39 @@ fn test_shunt_stub_match_physics_and_admittance() {
         assert!((g - 1.0).abs() < 1e-11 && (b + (tau * out.open_stub_lambda).tan()).abs() < 1e-11);
     }
 }
+
+#[test]
+fn test_shunt_stub_match_continuity_and_extreme_scales() {
+    let mk = |r, x, z| {
+        let o = shunt_stub_match(StubInput {
+            r_load_ohm: r,
+            x_load_ohm: x,
+            z0_ohm: z,
+        })
+        .unwrap();
+        assert!(
+            0.0 <= o.d_lambda
+                && o.d_lambda < 0.5
+                && 0.0 <= o.open_stub_lambda
+                && o.open_stub_lambda < 0.5
+        );
+        (o.d_lambda, o.open_stub_lambda)
+    };
+    for x in [50.0, -50.0] {
+        let (ed, el) = mk(50.0, x, 50.0);
+        for d in [-1e-12, 1e-12] {
+            let (nd, nl) = mk(50.0 + d, x, 50.0);
+            assert!((nd - ed).abs() < 1e-11 && (nl - el).abs() < 1e-11);
+        }
+    }
+    let (ud, ul) = mk(1.0, 2.0, 1.0);
+    for s in [1e-300, 1e300] {
+        let (sd, sl) = mk(s, 2.0 * s, s);
+        assert!((sd - ud).abs() < 1e-12 && (sl - ul).abs() < 1e-12);
+    }
+    assert_eq!(mk(1e308, 0.0, 1e-308), (0.25, 0.25));
+    assert_eq!(mk(1e-308, 0.0, 1e308), (0.0, 0.25));
+    assert_eq!(mk(1e-308, 1e308, 1e308), (0.375, 0.25));
+    let (nd, nl) = mk(50.0 + 1e-16, 0.0, 50.0);
+    assert!(nd < 0.5 && nl < 0.5);
+}
