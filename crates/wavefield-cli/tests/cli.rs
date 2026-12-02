@@ -2497,3 +2497,25 @@ fn lmatch_invalid_flags() {
         );
     }
 }
+
+#[test]
+fn lmatch_missing_flags() {
+    for missing in [
+        &["lmatch"][..],
+        &["lmatch", "--r-source"][..],
+        &["lmatch", "--r-source", "50"][..],
+        &["lmatch", "--r-load", "100"][..],
+        &["lmatch", "--freq-ghz", "2.4"][..],
+        &["lmatch", "--r-source", "50", "--r-load", "100"][..],
+        &[
+            "lmatch",
+            "--r-source",
+            "50",
+            "--r-load",
+            "100",
+            "--freq-ghz",
+        ][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
