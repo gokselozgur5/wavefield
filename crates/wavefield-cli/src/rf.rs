@@ -941,4 +941,29 @@ mod tests {
 
         assert!(s11_metrics(S11Input { s11_db: 0.5 }).is_err());
     }
+
+    #[test]
+    fn converts_rf_power() {
+        let r = power_convert(PowerInput {
+            dbm: 30.0,
+            z0_ohm: 50.0,
+        })
+        .unwrap();
+        assert_eq!((r.watts, r.dbw), (1.0, 0.0));
+        assert!((r.vrms - 7.071_067_812).abs() < 1e-8);
+        assert!((r.dbv.unwrap() - 16.989_700_043).abs() < 1e-8);
+
+        let under = power_convert(PowerInput {
+            dbm: -4000.0,
+            z0_ohm: 50.0,
+        })
+        .unwrap();
+        assert!(under.dbv.is_none());
+
+        assert!(power_convert(PowerInput {
+            dbm: 0.0,
+            z0_ohm: 0.0,
+        })
+        .is_err());
+    }
 }
