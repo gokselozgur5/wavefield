@@ -31,8 +31,9 @@ fn main() -> ExitCode {
         Some("band") => commands::run_band(&args, json),
         Some("noise") => commands::run_noise(&args, json),
         Some("waveguide") => commands::run_waveguide(&args, json),
+        Some("coax") => commands::run_coax(&args, json),
         _ => Err(
-            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade|polarization|skin-depth|vswr|rain|gas|slant|aperture|dish|horizon|eirp|band|noise|waveguide> [options] [--json]"
+            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade|polarization|skin-depth|vswr|rain|gas|slant|aperture|dish|horizon|eirp|band|noise|waveguide|coax> [options] [--json]"
                 .into(),
         ),
     };

@@ -568,3 +568,22 @@ pub fn run_waveguide(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_coax(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::coax_line(rf::CoaxInput {
+        inner_mm: arg(args, "--inner-mm")?,
+        outer_mm: arg(args, "--outer-mm")?,
+        dielectric_er: opt_arg(args, "--er", 2.1)?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"impedance_ohm\":{:.4},\"velocity_factor\":{:.6},\"delay_ns_per_m\":{:.4},\"te11_cutoff_ghz\":{:.4}}}",
+            r.impedance_ohm, r.velocity_factor, r.delay_ns_per_m, r.te11_cutoff_ghz
+        ))
+    } else {
+        Ok(format!(
+            "Impedance: {:.2} Ohm | Velocity Factor: {:.4} | Delay: {:.4} ns/m | TE11 Cutoff: {:.4} GHz",
+            r.impedance_ohm, r.velocity_factor, r.delay_ns_per_m, r.te11_cutoff_ghz
+        ))
+    }
+}
