@@ -60,3 +60,45 @@ impl CascadeStage {
         Ok(())
     }
 }
+
+/// IEEE standard reference physical temperature in Kelvin.
+const REF_TEMP_K: f64 = 290.0;
+
+fn clean_zero(v: f64) -> f64 {
+    if v == 0.0 {
+        0.0
+    } else {
+        v
+    }
+}
+
+/// Compute cascaded gain, linear noise factor, noise figure, and equivalent noise temperature.
+pub fn friis_cascade(stages: &[CascadeStage]) -> Result<CascadeResult, CascadeError> {
+    if stages.is_empty() {
+        return Err(CascadeError::EmptyStages);
+    }
+    for &stage in stages {
+        stage.validate()?;
+    }
+
+    let mut total_gain_db = 0.0;
+    let mut excess_noise_factor = 0.0;
+    for &stage in stages {
+        if stage.nf_db > 0.0 {
+            let stage_excess = (stage.nf_db * std::f64::consts::LN_10 / 10.0).exp_m1();
+            excess_noise_factor += stage_excess * 10.0_f64.powf(-total_gain_db / 10.0);
+        }
+        total_gain_db += stage.gain_db;
+    }
+
+    let total_noise_factor = 1.0 + excess_noise_factor;
+    let total_nf_db = clean_zero(10.0 * excess_noise_factor.ln_1p() / std::f64::consts::LN_10);
+    let equivalent_temp_k = clean_zero(REF_TEMP_K * excess_noise_factor);
+
+    Ok(CascadeResult {
+        total_gain_db: clean_zero(total_gain_db),
+        total_noise_factor,
+        total_nf_db,
+        equivalent_temp_k,
+    })
+}
