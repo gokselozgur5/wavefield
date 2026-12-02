@@ -650,3 +650,28 @@ pub fn run_brewster(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_snell(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::snell_refraction(rf::SnellInput {
+        er1: arg(args, "--er1")?,
+        er2: arg(args, "--er2")?,
+        incident_deg: arg(args, "--incident-deg")?,
+    })?;
+    if json {
+        let tx = r
+            .transmitted_deg
+            .map_or_else(|| "null".into(), |d| format!("{d:.4}"));
+        Ok(format!(
+            "{{\"transmitted_deg\":{tx},\"total_internal_reflection\":{},\"gamma_te_mag\":{:.6},\"gamma_tm_mag\":{:.6}}}",
+            r.total_internal_reflection, r.gamma_te_mag, r.gamma_tm_mag
+        ))
+    } else {
+        let tx = r
+            .transmitted_deg
+            .map_or_else(|| "n/a".into(), |d| format!("{d:.4} deg"));
+        Ok(format!(
+            "Transmitted Angle: {tx} | TIR: {} | |Gamma_TE|: {:.4} | |Gamma_TM|: {:.4}",
+            r.total_internal_reflection, r.gamma_te_mag, r.gamma_tm_mag
+        ))
+    }
+}
