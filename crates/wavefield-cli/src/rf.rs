@@ -202,4 +202,23 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_monostatic_radar_range() {
+        let base = RadarInput {
+            freq_ghz: 10.0,
+            tx_dbm: 60.0,
+            antenna_gain_dbi: 30.0,
+            rcs_m2: 1.0,
+            min_rx_dbm: -100.0,
+        };
+        let r = radar_range(base).unwrap();
+        assert!((r.wavelength_m - 0.029_979_2).abs() < 1e-6);
+        assert!((r.max_range_km - 8.203_57).abs() < 1e-4);
+        assert!(radar_range(RadarInput {
+            rcs_m2: 0.0,
+            ..base
+        })
+        .is_err());
+    }
 }
