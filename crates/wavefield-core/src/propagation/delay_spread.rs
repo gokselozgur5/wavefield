@@ -72,4 +72,53 @@ impl DelaySpreadInput<'_> {
     }
 }
 
+fn clean_zero(v: f64) -> f64 {
+    if v == 0.0 {
+        0.0
+    } else {
+        v
+    }
+}
 
+/// Compute multipath mean excess delay, RMS delay spread, and 50%/90% coherence bandwidths.
+pub fn delay_spread(input: DelaySpreadInput<'_>) -> Result<DelaySpreadResult, DelaySpreadError> {
+    input.validate()?;
+    let min_delay = input
+        .delays_ns
+        .iter()
+        .copied()
+        .fold(f64::INFINITY, f64::min);
+    let max_power_db = input
+        .powers_db
+        .iter()
+        .copied()
+        .fold(f64::NEG_INFINITY, f64::max);
+
+    let (mut total_weight, mut weighted_shift) = (0.0, 0.0);
+    for (&delay, &power_db) in input.delays_ns.iter().zip(input.powers_db) {
+        let w = 10.0_f64.powf((power_db - max_power_db) / 10.0);
+        total_weight += w;
+        weighted_shift += w * (delay - min_delay);
+    }
+
+    let mean_shift = weighted_shift / total_weight;
+    let mut weighted_sq = 0.0;
+    for (&delay, &power_db) in input.delays_ns.iter().zip(input.powers_db) {
+        let w = 10.0_f64.powf((power_db - max_power_db) / 10.0);
+        let diff = (delay - min_delay) - mean_shift;
+        weighted_sq += w * diff * diff;
+    }
+
+    let rms_delay_spread_ns = clean_zero((weighted_sq / total_weight).sqrt());
+    let coherence_bw = |factor: f64| {
+        (rms_delay_spread_ns > 0.0)
+            .then(|| 1.0e9 / (factor * rms_delay_spread_ns))
+            .filter(|bw| bw.is_finite())
+    };
+    Ok(DelaySpreadResult {
+        mean_excess_delay_ns: clean_zero(min_delay + mean_shift),
+        rms_delay_spread_ns,
+        coherence_bw_50_hz: coherence_bw(5.0),
+        coherence_bw_90_hz: coherence_bw(50.0),
+    })
+}
