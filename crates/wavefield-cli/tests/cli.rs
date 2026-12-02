@@ -141,3 +141,26 @@ fn link_budget_text_non_viable_and_invalid_flags() {
     .status
     .success());
 }
+
+#[test]
+fn two_ray_json_output() {
+    let out = run(&[
+        "two-ray",
+        "--freq-ghz",
+        "2.4",
+        "--dist-km",
+        "5.0",
+        "--tx-height-m",
+        "10",
+        "--rx-height-m",
+        "2",
+        "--tx-dbm",
+        "20",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("\"crossover_dist_m\":") && s.contains("\"fspl_db\":"));
+    assert!(s.contains("\"two_ray_loss_db\":") && s.contains("\"path_loss_db\":"));
+    assert!(s.contains("\"rx_power_dbm\":") && s.contains("\"beyond_crossover\":true"));
+}
