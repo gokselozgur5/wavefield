@@ -1,5 +1,7 @@
 //! End-to-end RF link-budget calculation types and engine.
 
+use std::{error::Error, fmt};
+
 /// Input parameters for an end-to-end RF link-budget calculation.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LinkBudgetInput {
@@ -35,3 +37,30 @@ pub struct LinkBudget {
     /// Whether the link meets or exceeds receiver sensitivity.
     pub link_viable: bool,
 }
+
+/// Validation errors for RF link-budget calculations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LinkBudgetError {
+    /// Carrier frequency is not finite or not strictly positive.
+    InvalidFrequency,
+    /// Link distance is not finite or not strictly positive.
+    InvalidDistance,
+    /// Miscellaneous system loss is negative or non-finite.
+    InvalidMiscLoss,
+    /// Power, antenna gain, or receiver sensitivity is non-finite.
+    NonFiniteLevel,
+}
+
+impl fmt::Display for LinkBudgetError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let msg = match self {
+            Self::InvalidFrequency => "frequency must be finite and positive",
+            Self::InvalidDistance => "distance must be finite and positive",
+            Self::InvalidMiscLoss => "miscellaneous loss must be finite and non-negative",
+            Self::NonFiniteLevel => "power, gain, and sensitivity values must be finite",
+        };
+        f.write_str(msg)
+    }
+}
+
+impl Error for LinkBudgetError {}
