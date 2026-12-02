@@ -5,7 +5,7 @@ use wavefield_core::{
     propagation::{self, LinkBudgetInput},
 };
 
-pub use propagation::{TwoRayInput, TwoRayResult};
+pub use propagation::{CapacityInput, CapacityResult, TwoRayInput, TwoRayResult};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LinkBudgetParams {
@@ -91,6 +91,10 @@ pub fn fresnel_clearance(
 
 pub fn two_ray(input: TwoRayInput) -> Result<TwoRayResult, String> {
     propagation::two_ray_path_loss(input).map_err(|e| e.to_string())
+}
+
+pub fn channel_capacity(input: CapacityInput) -> Result<CapacityResult, String> {
+    propagation::channel_capacity(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
