@@ -247,3 +247,32 @@ fn test_two_ray_rejects_invalid_and_non_finite_inputs() {
         assert!(!err.to_string().is_empty());
     }
 }
+
+#[test]
+fn test_channel_capacity_thermal_noise_and_shannon_scaling() {
+    let ref_1hz = channel_capacity(CapacityInput {
+        bandwidth_hz: 1.0,
+        rx_power_dbm: -173.975_186_5,
+        noise_figure_db: 0.0,
+        temp_k: 290.0,
+    })
+    .unwrap();
+    assert!((ref_1hz.thermal_noise_dbm + 173.975_186_5).abs() < 1e-4);
+    assert!((ref_1hz.total_noise_dbm - ref_1hz.thermal_noise_dbm).abs() < 1e-12);
+    assert!(ref_1hz.snr_db.abs() < 1e-4);
+    assert!((ref_1hz.snr_linear - 1.0).abs() < 1e-4);
+    assert!((ref_1hz.capacity_bps - 1.0).abs() < 1e-4);
+
+    let wide = channel_capacity(CapacityInput {
+        bandwidth_hz: 1.0e6,
+        rx_power_dbm: ref_1hz.thermal_noise_dbm + 60.0 + 5.0 + 10.0 * 3.0_f64.log10(),
+        noise_figure_db: 5.0,
+        temp_k: 290.0,
+    })
+    .unwrap();
+    assert!((wide.thermal_noise_dbm - (ref_1hz.thermal_noise_dbm + 60.0)).abs() < 1e-9);
+    assert!((wide.total_noise_dbm - (wide.thermal_noise_dbm + 5.0)).abs() < 1e-9);
+    assert!((wide.snr_linear - 3.0).abs() < 1e-4);
+    assert!((wide.capacity_bps - 2.0e6).abs() < 100.0);
+    assert!((wide.capacity_mbps - 2.0).abs() < 1e-4);
+}
