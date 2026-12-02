@@ -898,4 +898,23 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_shunt_stub_match() {
+        let r = shunt_stub_match(StubInput {
+            r_load_ohm: 60.0,
+            x_load_ohm: -80.0,
+            z0_ohm: 50.0,
+        })
+        .unwrap();
+        assert!((r.d_lambda - 0.110_423_219).abs() < 1e-8);
+        assert!((r.open_stub_lambda - 0.344_974_622).abs() < 1e-8);
+
+        assert!(shunt_stub_match(StubInput {
+            r_load_ohm: 0.0,
+            x_load_ohm: -80.0,
+            z0_ohm: 50.0,
+        })
+        .is_err());
+    }
 }
