@@ -1,6 +1,7 @@
 //! Electromagnetic skin depth and conductor surface resistance solver.
 
-use std::{error::Error, fmt};
+use crate::materials::MU_0;
+use std::{error::Error, f64::consts::PI, fmt};
 
 /// Input parameters for electromagnetic skin depth evaluation.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -63,4 +64,19 @@ impl SkinDepthInput {
         check_positive(self.conductivity_s_m, SkinDepthError::InvalidConductivity)?;
         check_positive(self.rel_permeability, SkinDepthError::InvalidPermeability)
     }
+}
+
+/// Compute electromagnetic skin depth and conductor surface resistance.
+pub fn skin_depth(input: SkinDepthInput) -> Result<SkinDepthResult, SkinDepthError> {
+    input.validate()?;
+    let freq_hz = input.freq_ghz * 1.0e9;
+    let skin_depth_m =
+        1.0 / (PI * freq_hz * MU_0 * input.rel_permeability * input.conductivity_s_m).sqrt();
+    let skin_depth_um = skin_depth_m * 1.0e6;
+    let surface_resistance_ohm = 1.0 / (input.conductivity_s_m * skin_depth_m);
+    Ok(SkinDepthResult {
+        skin_depth_m,
+        skin_depth_um,
+        surface_resistance_ohm,
+    })
 }
