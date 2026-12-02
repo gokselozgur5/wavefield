@@ -152,4 +152,24 @@ mod tests {
         assert!(c.clear_60pct);
         assert!(fresnel_clearance(2.4, 1.0, 1.0, 0.0).is_err());
     }
+
+    #[test]
+    fn computes_two_ray_path_loss() {
+        let base = TwoRayInput {
+            freq_ghz: 2.4,
+            dist_km: 5.0,
+            tx_height_m: 10.0,
+            rx_height_m: 2.0,
+            tx_dbm: 20.0,
+        };
+        let r = two_ray(base).unwrap();
+        assert!(r.beyond_crossover);
+        assert!((r.two_ray_loss_db - 121.938).abs() < 0.05);
+        assert!((r.rx_power_dbm + 101.938).abs() < 0.05);
+        assert!(two_ray(TwoRayInput {
+            freq_ghz: 0.0,
+            ..base
+        })
+        .is_err());
+    }
 }
