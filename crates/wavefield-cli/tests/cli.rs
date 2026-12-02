@@ -762,3 +762,16 @@ fn polarization_json_outputs() {
     let ojs = String::from_utf8_lossy(&ortho.stdout);
     assert!(ojs.contains("\"plf\":0.000000") && ojs.contains("\"loss_db\":null"));
 }
+
+#[test]
+fn polarization_text_outputs() {
+    let tilted = run(&["polarization", "--tilt-deg", "-60"]);
+    assert!(tilted.status.success());
+    let tts = String::from_utf8_lossy(&tilted.stdout);
+    assert!(tts.contains("PLF: 0.2500 | Polarization Loss: 6.02 dB"));
+
+    let ortho = run(&["polarization", "--tilt-deg", "270"]);
+    assert!(ortho.status.success());
+    let ots = String::from_utf8_lossy(&ortho.stdout);
+    assert!(ots.contains("PLF: 0.0000 | Polarization Loss: inf"));
+}
