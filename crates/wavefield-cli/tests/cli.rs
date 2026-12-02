@@ -2885,3 +2885,37 @@ fn fresnel_zone_text_outputs() {
     let s2 = String::from_utf8_lossy(&z4.stdout);
     assert!(s2.contains("Fresnel Radius: 31.61 m | 60% Clearance: 18.97 m | Earth Bulge: 5.89 m"));
 }
+
+#[test]
+fn fresnel_zone_invalid_flags() {
+    for (f, d1, d2, z, k) in [
+        ("0", "10", "10", "1", "1.3333"),
+        ("-1", "10", "10", "1", "1.3333"),
+        ("NaN", "10", "10", "1", "1.3333"),
+        ("bad", "10", "10", "1", "1.3333"),
+        ("6", "0", "10", "1", "1.3333"),
+        ("6", "inf", "10", "1", "1.3333"),
+        ("6", "10", "-1", "1", "1.3333"),
+        ("6", "10", "bad", "1", "1.3333"),
+        ("6", "10", "10", "0", "1.3333"),
+        ("6", "10", "10", "1.5", "1.3333"),
+        ("6", "10", "10", "1", "0"),
+        ("6", "10", "10", "1", "-inf"),
+        ("6", "10", "10", "1", "bad"),
+    ] {
+        let args = [
+            "fresnel-zone",
+            "--freq-ghz",
+            f,
+            "--d1-km",
+            d1,
+            "--d2-km",
+            d2,
+            "--zone",
+            z,
+            "--k-factor",
+            k,
+        ];
+        assert!(!run(&args).status.success());
+    }
+}
