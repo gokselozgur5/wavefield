@@ -54,3 +54,36 @@ impl fmt::Display for PadError {
 }
 
 impl Error for PadError {}
+
+/// Input parameters for symmetrical resistive RF attenuator pad design.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PadInput {
+    /// Pad topology (`Pi` or `Tee`).
+    pub topology: PadTopology,
+    /// Target attenuation in decibels (must be finite and positive).
+    pub attenuation_db: f64,
+    /// Characteristic system impedance in Ohms (must be finite and positive).
+    pub z0_ohm: f64,
+}
+
+/// Computed series and shunt resistor values in Ohms for a symmetrical attenuator pad.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PadResult {
+    /// Series resistor value in Ohms.
+    pub r_series_ohm: f64,
+    /// Shunt resistor value in Ohms (each outer leg for `Pi`, center leg for `Tee`).
+    pub r_shunt_ohm: f64,
+}
+
+impl PadInput {
+    /// Validate finite strictly positive `attenuation_db` and `z0_ohm`.
+    pub fn validate(self) -> Result<(), PadError> {
+        if !self.attenuation_db.is_finite() || self.attenuation_db <= 0.0 {
+            return Err(PadError::InvalidAttenuation);
+        }
+        if !self.z0_ohm.is_finite() || self.z0_ohm <= 0.0 {
+            return Err(PadError::InvalidImpedance);
+        }
+        Ok(())
+    }
+}
