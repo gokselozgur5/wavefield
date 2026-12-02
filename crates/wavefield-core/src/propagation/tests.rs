@@ -765,3 +765,39 @@ fn test_friis_cascade_physics_and_identities() {
     assert_eq!(ideal.equivalent_temp_k, 0.0);
     assert!(!ideal.total_gain_db.is_sign_negative() && !ideal.total_nf_db.is_sign_negative());
 }
+
+#[test]
+fn test_friis_cascade_rejects_empty_and_invalid_stages() {
+    let check = |stages: &[CascadeStage], exp: CascadeError| {
+        let err = friis_cascade(stages).unwrap_err();
+        assert_eq!(err, exp);
+        assert!(!err.to_string().is_empty());
+    };
+    let ok_stage = CascadeStage {
+        gain_db: 15.0,
+        nf_db: 1.5,
+    };
+    check(&[], CascadeError::EmptyStages);
+
+    for bad_gain in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let bad = CascadeStage {
+            gain_db: bad_gain,
+            nf_db: 1.0,
+        };
+        check(&[bad], CascadeError::NonFiniteGain);
+        check(&[ok_stage, bad], CascadeError::NonFiniteGain);
+    }
+    for bad_nf in [-0.001, -3.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let bad = CascadeStage {
+            gain_db: 10.0,
+            nf_db: bad_nf,
+        };
+        check(&[bad], CascadeError::InvalidNoiseFigure);
+        check(&[ok_stage, bad], CascadeError::InvalidNoiseFigure);
+    }
+    assert!(friis_cascade(&[CascadeStage {
+        gain_db: -10.0,
+        nf_db: 0.0,
+    }])
+    .is_ok());
+}
