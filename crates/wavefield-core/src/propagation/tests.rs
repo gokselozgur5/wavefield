@@ -2000,3 +2000,42 @@ fn test_quarter_wave_match_extreme_scales_and_continuity() {
     .unwrap();
     assert!((lo.swr_1_5_bandwidth_pct - hi.swr_1_5_bandwidth_pct).abs() < 0.05);
 }
+
+#[test]
+fn test_quarter_wave_match_strict_validation() {
+    let base = QwaveInput {
+        z_source_ohm: 50.0,
+        z_load_ohm: 100.0,
+        freq_ghz: 2.4,
+        dielectric_er: 1.0,
+    };
+    let pos_bad = &[0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    type Case = (&'static [f64], fn(&mut QwaveInput, f64), QwaveError);
+    let cases: &[Case] = &[
+        (
+            pos_bad,
+            |q, v| q.z_source_ohm = v,
+            QwaveError::InvalidSourceImpedance,
+        ),
+        (
+            pos_bad,
+            |q, v| q.z_load_ohm = v,
+            QwaveError::InvalidLoadImpedance,
+        ),
+        (pos_bad, |q, v| q.freq_ghz = v, QwaveError::InvalidFrequency),
+        (
+            &[0.999, 0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY],
+            |q, v| q.dielectric_er = v,
+            QwaveError::InvalidDielectric,
+        ),
+    ];
+    for (vals, set, exp) in cases {
+        for &v in *vals {
+            let mut input = base;
+            set(&mut input, v);
+            let err = quarter_wave_match(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+}
