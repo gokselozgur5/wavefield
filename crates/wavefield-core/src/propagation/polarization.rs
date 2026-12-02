@@ -2,6 +2,22 @@
 
 use std::{error::Error, fmt};
 
+/// Input parameters for antenna polarization mismatch loss evaluation.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PolarizationInput {
+    /// Polarization tilt mismatch angle between antennas in degrees (must be finite).
+    pub tilt_deg: f64,
+}
+
+/// Computed polarization loss factor and mismatch attenuation in decibels.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PolarizationResult {
+    /// Polarization loss factor (`cos^2(tilt_rad)`, in `0.0..=1.0`).
+    pub plf: f64,
+    /// Polarization mismatch loss in dB (`-10.0 * log10(plf)`), or `None` when orthogonal.
+    pub loss_db: Option<f64>,
+}
+
 /// Validation errors for antenna polarization mismatch loss calculations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PolarizationError {
@@ -19,3 +35,13 @@ impl fmt::Display for PolarizationError {
 }
 
 impl Error for PolarizationError {}
+
+impl PolarizationInput {
+    /// Validate finite `tilt_deg`.
+    pub fn validate(self) -> Result<(), PolarizationError> {
+        if !self.tilt_deg.is_finite() {
+            return Err(PolarizationError::NonFiniteTiltAngle);
+        }
+        Ok(())
+    }
+}
