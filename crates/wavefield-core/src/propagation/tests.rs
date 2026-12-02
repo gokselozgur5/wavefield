@@ -1844,3 +1844,36 @@ fn test_microstrip_line_physics_and_scaling() {
     assert!((air.velocity_factor - 1.0).abs() < 1e-12);
     assert!((air.delay_ns_per_m - 3.335_640_952).abs() < 1e-8);
 }
+
+#[test]
+fn test_microstrip_line_extreme_ratios_and_continuity() {
+    let base = MicrostripInput {
+        width_mm: 3.0,
+        height_mm: 1.6,
+        dielectric_er: 4.4,
+    };
+    for (width_mm, height_mm) in [(1e-300, 2e-300), (1e-308, 1e308), (1e308, 1e-308)] {
+        let r = microstrip_line(MicrostripInput {
+            width_mm,
+            height_mm,
+            ..base
+        })
+        .unwrap();
+        assert!(r.effective_permittivity >= 1.0 && r.effective_permittivity.is_finite());
+        assert!(r.impedance_ohm >= 0.0 && r.impedance_ohm.is_finite());
+        assert!(r.velocity_factor > 0.0 && r.delay_ns_per_m.is_finite());
+    }
+    let at_one = microstrip_line(MicrostripInput {
+        width_mm: 1.0,
+        height_mm: 1.0,
+        ..base
+    })
+    .unwrap();
+    let above = microstrip_line(MicrostripInput {
+        width_mm: 1.0 + 1e-12,
+        height_mm: 1.0,
+        ..base
+    })
+    .unwrap();
+    assert!((at_one.effective_permittivity - above.effective_permittivity).abs() < 1e-11);
+}
