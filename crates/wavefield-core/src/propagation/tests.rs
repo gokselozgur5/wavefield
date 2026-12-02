@@ -1613,3 +1613,40 @@ fn test_thermal_noise_physics_and_scaling() {
         (dbl_temp.thermal_noise_dbm - hz1.thermal_noise_dbm - 10.0 * 2.0_f64.log10()).abs() < 1e-12
     );
 }
+
+#[test]
+fn test_thermal_noise_boundaries_and_strict_validation() {
+    let base = NoiseInput {
+        bandwidth_hz: 1.0e6,
+        temp_k: 290.0,
+        nf_db: 3.0,
+    };
+    type NoiseCase = (&'static [f64], fn(&mut NoiseInput, f64), NoiseError);
+    let pos_bad = &[0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let nf_bad = &[-1.0e-6, -5.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let cases: &[NoiseCase] = &[
+        (
+            pos_bad,
+            |n, v| n.bandwidth_hz = v,
+            NoiseError::InvalidBandwidth,
+        ),
+        (pos_bad, |n, v| n.temp_k = v, NoiseError::InvalidTemperature),
+        (nf_bad, |n, v| n.nf_db = v, NoiseError::InvalidNoiseFigure),
+    ];
+    for (vals, set, exp) in cases {
+        for &v in *vals {
+            let mut input = base;
+            set(&mut input, v);
+            let err = thermal_noise(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+    let tiny = thermal_noise(NoiseInput {
+        bandwidth_hz: 1.0e-305,
+        temp_k: 1.0,
+        nf_db: -0.0,
+    })
+    .unwrap();
+    assert!(tiny.thermal_noise_dbm.is_finite() && tiny.effective_noise_dbm.is_finite());
+}
