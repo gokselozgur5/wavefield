@@ -1874,3 +1874,42 @@ fn coax_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn microstrip_json_outputs() {
+    let fr4 = run(&[
+        "microstrip",
+        "--width-mm",
+        "3.0",
+        "--height-mm",
+        "1.6",
+        "--json",
+    ]);
+    assert!(fr4.status.success());
+    let fjs = String::from_utf8_lossy(&fr4.stdout);
+    assert!(
+        fjs.contains("\"effective_permittivity\":3.3249")
+            && fjs.contains("\"impedance_ohm\":50.8206")
+            && fjs.contains("\"velocity_factor\":0.548414")
+            && fjs.contains("\"delay_ns_per_m\":6.0823")
+    );
+
+    let rogers = run(&[
+        "microstrip",
+        "--width-mm",
+        "0.5",
+        "--height-mm",
+        "0.762",
+        "--er",
+        "3.48",
+        "--json",
+    ]);
+    assert!(rogers.status.success());
+    let rjs = String::from_utf8_lossy(&rogers.stdout);
+    assert!(
+        rjs.contains("\"effective_permittivity\":2.5282")
+            && rjs.contains("\"impedance_ohm\":94.8714")
+            && rjs.contains("\"velocity_factor\":0.628917")
+            && rjs.contains("\"delay_ns_per_m\":5.3038")
+    );
+}
