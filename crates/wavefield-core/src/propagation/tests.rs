@@ -801,3 +801,41 @@ fn test_friis_cascade_rejects_empty_and_invalid_stages() {
     }])
     .is_ok());
 }
+
+#[test]
+fn test_polarization_loss_physics_and_identities() {
+    let mk = |tilt_deg| polarization_loss(PolarizationInput { tilt_deg }).unwrap();
+
+    for aligned in [0.0, -0.0, 180.0, -180.0, 360.0] {
+        let r = mk(aligned);
+        assert!((r.plf - 1.0).abs() < 1e-12);
+        let loss = r.loss_db.unwrap();
+        assert_eq!(loss, 0.0);
+        assert!(!loss.is_sign_negative());
+    }
+
+    let deg30 = mk(30.0);
+    assert!((deg30.plf - 0.75).abs() < 1e-12);
+    assert!((deg30.loss_db.unwrap() + 10.0 * 0.75_f64.log10()).abs() < 1e-12);
+
+    let deg45 = mk(45.0);
+    let neg45 = mk(-45.0);
+    assert!((deg45.plf - 0.5).abs() < 1e-12);
+    assert!((deg45.loss_db.unwrap() - 10.0 * 2.0_f64.log10()).abs() < 1e-12);
+    assert!((deg45.plf - neg45.plf).abs() < 1e-12);
+
+    let deg60 = mk(60.0);
+    assert!((deg60.plf - 0.25).abs() < 1e-12);
+    assert!((deg60.loss_db.unwrap() - 20.0 * 2.0_f64.log10()).abs() < 1e-12);
+
+    let near_ortho = mk(89.9);
+    assert!(near_ortho.plf > 0.0 && near_ortho.plf < 1e-5);
+    assert!(near_ortho.loss_db.unwrap() > 50.0);
+
+    for ortho in [90.0, -90.0, 270.0, 450.0] {
+        let r = mk(ortho);
+        assert_eq!(r.plf, 0.0);
+        assert!(!r.plf.is_sign_negative());
+        assert!(r.loss_db.is_none());
+    }
+}
