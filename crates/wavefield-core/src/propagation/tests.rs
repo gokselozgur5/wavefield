@@ -1278,3 +1278,40 @@ fn test_effective_aperture_rejects_invalid_and_non_finite_inputs() {
     })
     .is_ok());
 }
+
+#[test]
+fn test_dish_gain_physics_and_scaling() {
+    let mk = |diameter_m, freq_ghz, efficiency| {
+        dish_gain(DishInput {
+            diameter_m,
+            freq_ghz,
+            efficiency,
+        })
+        .unwrap()
+    };
+
+    let d1 = mk(1.0, 10.0, 0.55);
+    assert!((d1.wavelength_m - 0.029_979_245_8).abs() < 1e-12);
+    assert!((d1.gain_linear - 6_039.778_739_555).abs() < 1e-6);
+    assert!((d1.gain_dbi - 37.810_210_290).abs() < 1e-8);
+    assert!((d1.beamwidth_3db_deg - 2.098_547_206).abs() < 1e-9);
+
+    let d2 = mk(2.0, 10.0, 0.55);
+    assert!((d2.gain_linear - 4.0 * d1.gain_linear).abs() < 1e-9);
+    assert!((d2.gain_dbi - d1.gain_dbi - 6.020_599_913).abs() < 1e-8);
+    assert!((d2.beamwidth_3db_deg - 0.5 * d1.beamwidth_3db_deg).abs() < 1e-12);
+
+    let f20 = mk(1.0, 20.0, 0.55);
+    assert!((f20.gain_linear - 4.0 * d1.gain_linear).abs() < 1e-9);
+    assert!((f20.beamwidth_3db_deg - 0.5 * d1.beamwidth_3db_deg).abs() < 1e-12);
+
+    let ideal = mk(1.0, 10.0, 1.0);
+    assert!((ideal.gain_linear - d1.gain_linear / 0.55).abs() < 1e-9);
+    assert_eq!(ideal.beamwidth_3db_deg, d1.beamwidth_3db_deg);
+    let ap = effective_aperture(ApertureInput {
+        freq_ghz: 10.0,
+        gain_dbi: ideal.gain_dbi,
+    })
+    .unwrap();
+    assert!((ap.equivalent_diameter_m - 1.0).abs() < 1e-12);
+}
