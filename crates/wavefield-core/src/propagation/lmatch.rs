@@ -25,3 +25,47 @@ impl fmt::Display for LMatchError {
 }
 
 impl Error for LMatchError {}
+
+/// Input parameters for low-pass L-section impedance matching network design.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LMatchInput {
+    /// Source resistance in Ohms (must be finite and positive).
+    pub r_source_ohm: f64,
+    /// Load resistance in Ohms (must be finite and positive).
+    pub r_load_ohm: f64,
+    /// Design center frequency in GHz (must be finite and positive).
+    pub freq_ghz: f64,
+}
+
+/// Computed low-pass L-section Q factor, topology orientation, and LC element values.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LMatchResult {
+    /// Loaded network quality factor (`sqrt(r_high / r_low - 1)`, `0.0` when matched).
+    pub q_factor: f64,
+    /// Whether the shunt capacitor sits across the load (`r_load_ohm >= r_source_ohm`).
+    pub shunt_across_load: bool,
+    /// Series inductor reactance in Ohms (`q_factor * r_low`).
+    pub x_series_ohm: f64,
+    /// Shunt capacitor susceptance in Siemens (`q_factor / r_high`).
+    pub b_shunt_siemens: f64,
+    /// Series inductance in nanohenries (`(x_series_ohm / omega) * 1e9`).
+    pub series_inductance_nh: f64,
+    /// Shunt capacitance in picofarads (`(b_shunt_siemens / omega) * 1e12`).
+    pub shunt_capacitance_pf: f64,
+}
+
+impl LMatchInput {
+    /// Validate finite strictly positive `r_source_ohm`, `r_load_ohm`, and `freq_ghz`.
+    pub fn validate(self) -> Result<(), LMatchError> {
+        if !self.r_source_ohm.is_finite() || self.r_source_ohm <= 0.0 {
+            return Err(LMatchError::InvalidSourceResistance);
+        }
+        if !self.r_load_ohm.is_finite() || self.r_load_ohm <= 0.0 {
+            return Err(LMatchError::InvalidLoadResistance);
+        }
+        if !self.freq_ghz.is_finite() || self.freq_ghz <= 0.0 {
+            return Err(LMatchError::InvalidFrequency);
+        }
+        Ok(())
+    }
+}
