@@ -342,4 +342,33 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_friis_cascade() {
+        let r = friis_cascade(&[
+            CascadeStage {
+                gain_db: 20.0,
+                nf_db: 1.0,
+            },
+            CascadeStage {
+                gain_db: -3.0,
+                nf_db: 3.0,
+            },
+            CascadeStage {
+                gain_db: 10.0,
+                nf_db: 10.0,
+            },
+        ])
+        .unwrap();
+        assert!((r.total_gain_db - 27.0).abs() < 1e-12);
+        assert!((r.total_noise_factor - 1.448_451_64).abs() < 1e-8);
+        assert!((r.total_nf_db - 1.609_040).abs() < 1e-6);
+        assert!((r.equivalent_temp_k - 130.050_977).abs() < 1e-5);
+        assert!(friis_cascade(&[]).is_err());
+        assert!(friis_cascade(&[CascadeStage {
+            gain_db: 10.0,
+            nf_db: -1.0,
+        }])
+        .is_err());
+    }
 }
