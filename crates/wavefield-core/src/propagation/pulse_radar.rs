@@ -31,3 +31,33 @@ impl fmt::Display for PulseRadarError {
 }
 
 impl Error for PulseRadarError {}
+
+/// Input parameters for pulsed radar timing, ambiguity, and power calculations.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PulseRadarInput {
+    /// Carrier frequency in GHz (must be finite and positive).
+    pub freq_ghz: f64,
+    /// Pulse repetition frequency in Hz (must be finite and positive).
+    pub prf_hz: f64,
+    /// Pulse width in microseconds (must be finite and positive).
+    pub pulse_width_us: f64,
+    /// Peak transmit power in Watts (must be finite and positive).
+    pub peak_power_w: f64,
+}
+
+/// Computed pulsed radar timing, ambiguity, duty cycle, and average power metrics.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct PulseRadarResult {
+    /// Free-space carrier wavelength in meters (`c / f`).
+    pub wavelength_m: f64,
+    /// Pulse repetition interval in microseconds (`1e6 / prf_hz`).
+    pub pri_us: f64,
+    /// Maximum unambiguous slant range in kilometers (`c / (2 * prf_hz * 1000)`).
+    pub unambiguous_range_km: f64,
+    /// Maximum unambiguous radial Doppler velocity in m/s (`lambda * prf_hz / 4`).
+    pub unambiguous_velocity_mps: f64,
+    /// Transmit duty cycle ratio (`pulse_width_us * 1e-6 * prf_hz`).
+    pub duty_cycle: f64,
+    /// Average transmit power in Watts (`peak_power_w * duty_cycle`).
+    pub avg_power_w: f64,
+}
