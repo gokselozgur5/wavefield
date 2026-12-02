@@ -986,3 +986,36 @@ fn rain_json_outputs() {
             && cjs.contains("\"total_loss_db\":0.0000")
     );
 }
+
+#[test]
+fn rain_text_outputs() {
+    let ku = run(&[
+        "rain",
+        "--freq-ghz",
+        "12",
+        "--rain-mm-hr",
+        "25",
+        "--dist-km",
+        "5",
+    ]);
+    assert!(ku.status.success());
+    let kts = String::from_utf8_lossy(&ku.stdout);
+    assert!(kts.contains(
+        "k: 0.023858 | alpha: 1.1825 | Specific Attenuation: 1.0731 dB/km | Total Rain Loss: 5.37 dB"
+    ));
+
+    let ka = run(&[
+        "rain",
+        "--freq-ghz",
+        "28",
+        "--rain-mm-hr",
+        "25",
+        "--dist-km",
+        "2",
+    ]);
+    assert!(ka.status.success());
+    let ats = String::from_utf8_lossy(&ka.stdout);
+    assert!(ats.contains(
+        "k: 0.205091 | alpha: 0.9679 | Specific Attenuation: 4.6236 dB/km | Total Rain Loss: 9.25 dB"
+    ));
+}
