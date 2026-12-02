@@ -2,6 +2,7 @@
 
 mod beam;
 mod capacity;
+mod cascade;
 mod delay_spread;
 mod diffraction;
 mod doppler;
@@ -11,6 +12,7 @@ mod two_ray;
 
 pub use beam::*;
 pub use capacity::*;
+pub use cascade::*;
 pub use delay_spread::*;
 pub use diffraction::*;
 pub use doppler::*;
