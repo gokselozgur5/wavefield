@@ -540,3 +540,31 @@ pub fn run_noise(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_waveguide(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::waveguide_te10(rf::WaveguideInput {
+        width_mm: arg(args, "--width-mm")?,
+        freq_ghz: arg(args, "--freq-ghz")?,
+    })?;
+    if json {
+        let fmt_opt = |v: Option<f64>| v.map_or_else(|| "null".into(), |x| format!("{x:.4}"));
+        Ok(format!(
+            "{{\"cutoff_freq_ghz\":{:.4},\"propagating\":{},\"guide_wavelength_mm\":{},\"wave_impedance_ohm\":{}}}",
+            r.cutoff_freq_ghz,
+            r.propagating,
+            fmt_opt(r.guide_wavelength_mm),
+            fmt_opt(r.wave_impedance_ohm)
+        ))
+    } else {
+        let gw = r
+            .guide_wavelength_mm
+            .map_or_else(|| "n/a".into(), |v| format!("{v:.4} mm"));
+        let zw = r
+            .wave_impedance_ohm
+            .map_or_else(|| "n/a".into(), |v| format!("{v:.2} Ohm"));
+        Ok(format!(
+            "Cutoff: {:.4} GHz | Propagating: {} | Guide Wavelength: {gw} | Wave Impedance: {zw}",
+            r.cutoff_freq_ghz, r.propagating
+        ))
+    }
+}
