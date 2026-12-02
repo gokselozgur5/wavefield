@@ -2020,3 +2020,34 @@ fn qwave_json_outputs() {
             && djs.contains("\"swr_1_5_bandwidth_pct\":35.0959")
     );
 }
+
+#[test]
+fn qwave_text_outputs() {
+    let air = run(&[
+        "qwave",
+        "--z-source",
+        "50",
+        "--z-load",
+        "100",
+        "--freq-ghz",
+        "2.4",
+    ]);
+    assert!(air.status.success());
+    let ats = String::from_utf8_lossy(&air.stdout);
+    assert!(ats.contains("Quarter-Wave Zq: 70.71 Ohm | Length: 31.2284 mm | SWR<=1.5 BW: 78.37%"));
+
+    let matched = run(&[
+        "qwave",
+        "--z-source",
+        "50",
+        "--z-load",
+        "50",
+        "--freq-ghz",
+        "2.4",
+        "--er",
+        "2.2",
+    ]);
+    assert!(matched.status.success());
+    let mts = String::from_utf8_lossy(&matched.stdout);
+    assert!(mts.contains("Quarter-Wave Zq: 50.00 Ohm | Length: 21.0542 mm | SWR<=1.5 BW: 0.00%"));
+}
