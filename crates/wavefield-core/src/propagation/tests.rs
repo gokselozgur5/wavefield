@@ -2811,3 +2811,42 @@ fn test_s11_metrics_extremes_and_strict_validation() {
         assert!(!err.to_string().is_empty());
     }
 }
+
+#[test]
+fn test_power_convert_physics_and_impedance_scaling() {
+    let mk = |dbm, z0_ohm| power_convert(PowerInput { dbm, z0_ohm }).unwrap();
+
+    let w1 = mk(30.0, 50.0);
+    assert_eq!((w1.watts, w1.dbw), (1.0, 0.0));
+    assert!(!w1.dbw.is_sign_negative());
+    assert!((w1.vrms - 50.0_f64.sqrt()).abs() < 1e-12);
+    assert!((w1.dbv.unwrap() - 10.0 * 50.0_f64.log10()).abs() < 1e-12);
+
+    let ref_1v = mk(30.0, 1.0);
+    assert_eq!((ref_1v.watts, ref_1v.dbw, ref_1v.vrms), (1.0, 0.0, 1.0));
+    assert_eq!(ref_1v.dbv, Some(0.0));
+    assert!(!ref_1v.dbv.unwrap().is_sign_negative());
+
+    for (dbm, z0) in [
+        (-90.0, 50.0),
+        (-10.0, 75.0),
+        (0.0, 50.0),
+        (20.0, 300.0),
+        (43.0, 50.0),
+    ] {
+        let r = mk(dbm, z0);
+        let dbv = r.dbv.unwrap();
+        assert_eq!(r.dbw, dbm - 30.0);
+        assert!(((r.vrms * r.vrms / z0) - r.watts).abs() / r.watts < 1e-12);
+        assert!((10.0_f64.powf(dbv / 20.0) - r.vrms).abs() / r.vrms < 1e-12);
+        assert!(((r.dbw + 10.0 * z0.log10()) - dbv).abs() < 1e-11);
+    }
+
+    let hi = mk(2030.0, 1e200);
+    assert!(hi.vrms.is_finite() && (hi.vrms - 1e200).abs() / 1e200 < 1e-11);
+    assert!((hi.dbv.unwrap() - 4000.0).abs() < 1e-9);
+
+    let lo = mk(-2000.0, 1e-200);
+    assert!(lo.vrms > 0.0 && lo.vrms.is_finite());
+    assert!((lo.dbv.unwrap() + 4030.0).abs() < 1e-9);
+}
