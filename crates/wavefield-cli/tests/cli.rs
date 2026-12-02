@@ -2338,3 +2338,28 @@ fn pad_text_outputs() {
     let tts = String::from_utf8_lossy(&tee.stdout);
     assert!(tts.contains("Topology: tee | Series R: 61.3636 Ohm | Shunt R: 15.1515 Ohm"));
 }
+
+#[test]
+fn pad_invalid_flags() {
+    for (topo, a, z) in [
+        ("l", "20", "50"),
+        ("bad", "20", "50"),
+        ("", "20", "50"),
+        ("pi", "0", "50"),
+        ("pi", "-6", "50"),
+        ("pi", "NaN", "50"),
+        ("pi", "inf", "50"),
+        ("pi", "bad", "50"),
+        ("tee", "20", "0"),
+        ("tee", "20", "-50"),
+        ("tee", "20", "NaN"),
+        ("tee", "20", "inf"),
+        ("tee", "20", "bad"),
+    ] {
+        assert!(
+            !run(&["pad", "--topology", topo, "--atten-db", a, "--z0-ohm", z])
+                .status
+                .success()
+        );
+    }
+}
