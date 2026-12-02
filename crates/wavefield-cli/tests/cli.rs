@@ -1603,3 +1603,18 @@ fn band_json_outputs() {
     assert!(mjs.contains("\"wavelength_m\":0.004997") && mjs.contains("\"period_ns\":0.016667"));
     assert!(mjs.contains("\"ieee_band\":\"V\"") && mjs.contains("\"itu_band\":\"EHF\""));
 }
+
+#[test]
+fn band_text_outputs() {
+    let x_band = run(&["band", "--freq-ghz", "10"]);
+    assert!(x_band.status.success());
+    let xts = String::from_utf8_lossy(&x_band.stdout);
+    assert!(xts.contains("Wavelength: 0.0300 m | Period: 0.1000 ns | IEEE Band: X | ITU Band: SHF"));
+
+    let vhf = run(&["band", "--freq-ghz", "0.144"]);
+    assert!(vhf.status.success());
+    let vts = String::from_utf8_lossy(&vhf.stdout);
+    assert!(
+        vts.contains("Wavelength: 2.0819 m | Period: 6.9444 ns | IEEE Band: VHF | ITU Band: VHF")
+    );
+}
