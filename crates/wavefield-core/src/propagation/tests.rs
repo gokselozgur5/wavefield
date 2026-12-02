@@ -3056,3 +3056,52 @@ fn test_pulse_radar_extreme_scales() {
     .unwrap();
     assert!(lo_prf.pri_us.is_finite() && (lo_prf.duty_cycle - 0.1).abs() < 1e-12);
 }
+
+#[test]
+fn test_pulse_radar_strict_validation() {
+    let base = PulseRadarInput {
+        freq_ghz: 10.0,
+        prf_hz: 1000.0,
+        pulse_width_us: 10.0,
+        peak_power_w: 100_000.0,
+    };
+    let bad = &[0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    type Case = (fn(&mut PulseRadarInput, f64), PulseRadarError);
+    let cases: &[Case] = &[
+        (|i, v| i.freq_ghz = v, PulseRadarError::InvalidFrequency),
+        (|i, v| i.prf_hz = v, PulseRadarError::InvalidPrf),
+        (
+            |i, v| i.pulse_width_us = v,
+            PulseRadarError::InvalidPulseWidth,
+        ),
+        (|i, v| i.peak_power_w = v, PulseRadarError::InvalidPeakPower),
+    ];
+    for (set, exp) in cases {
+        for &v in bad {
+            let mut input = base;
+            set(&mut input, v);
+            let err = pulse_radar(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+    for (pw, prf) in [(1000.001, 1000.0), (1.0e308, 1.0e308), (2.0e-302, 1.0e308)] {
+        let err = pulse_radar(PulseRadarInput {
+            pulse_width_us: pw,
+            prf_hz: prf,
+            ..base
+        })
+        .unwrap_err();
+        assert_eq!(err, PulseRadarError::DutyCycleExceedsUnity);
+        assert!(!err.to_string().is_empty());
+    }
+    assert_eq!(
+        pulse_radar(PulseRadarInput {
+            freq_ghz: 0.0,
+            pulse_width_us: 2000.0,
+            ..base
+        })
+        .unwrap_err(),
+        PulseRadarError::InvalidFrequency
+    );
+}
