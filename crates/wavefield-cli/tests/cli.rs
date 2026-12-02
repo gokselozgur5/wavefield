@@ -539,3 +539,27 @@ fn delay_spread_text_outputs() {
     assert!(sts.contains("Mean Excess Delay: 10.00 ns | RMS Delay Spread: 0.00 ns"));
     assert!(sts.contains("Coherence BW (50%): inf | Coherence BW (90%): inf"));
 }
+
+#[test]
+fn delay_spread_invalid_and_missing_flags() {
+    for (d, p) in [
+        ("0,50", "0"),
+        ("0,-1", "0,0"),
+        ("0,NaN", "0,0"),
+        ("0,50", "0,inf"),
+        ("", "0"),
+        ("0,", "0,0"),
+        ("0,bad", "0,0"),
+    ] {
+        assert!(!run(&["delay-spread", "--delays-ns", d, "--powers-db", p])
+            .status
+            .success());
+    }
+    for missing in [
+        &["delay-spread", "--delays-ns", "0,50"][..],
+        &["delay-spread", "--powers-db", "0,-3"][..],
+        &["delay-spread", "--delays-ns", "0,50", "--powers-db"][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
