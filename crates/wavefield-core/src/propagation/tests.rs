@@ -1093,3 +1093,39 @@ fn test_gas_attenuation_physics_and_resonance_bands() {
     assert!((o2_119.oxygen_db_per_km - 1.378_992).abs() < 1e-5);
     assert!((wv_183.water_vapor_db_per_km - 28.681_136).abs() < 1e-4);
 }
+
+#[test]
+fn test_gas_attenuation_rejects_invalid_and_non_finite_inputs() {
+    let base = GasInput {
+        freq_ghz: 60.0,
+        dist_km: 1.5,
+        water_vapor_g_m3: 7.5,
+    };
+    type GasCase = (&'static [f64], fn(&mut GasInput, f64), GasError);
+    let pos_bad = &[0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let non_neg_bad = &[-0.001, -10.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let cases: &[GasCase] = &[
+        (pos_bad, |g, v| g.freq_ghz = v, GasError::InvalidFrequency),
+        (pos_bad, |g, v| g.dist_km = v, GasError::InvalidDistance),
+        (
+            non_neg_bad,
+            |g, v| g.water_vapor_g_m3 = v,
+            GasError::InvalidWaterVapor,
+        ),
+    ];
+    for (vals, set, exp) in cases {
+        for &v in *vals {
+            let mut input = base;
+            set(&mut input, v);
+            let err = gas_attenuation(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+    let high = gas_attenuation(GasInput {
+        freq_ghz: 380.0,
+        ..base
+    })
+    .unwrap();
+    assert!(high.specific_db_per_km.is_finite() && high.total_loss_db.is_finite());
+}
