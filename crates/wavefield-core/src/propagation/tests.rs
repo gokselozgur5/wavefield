@@ -2775,3 +2775,39 @@ fn test_s11_metrics_physics_and_vswr_duality() {
         assert!((sm.reflected_power_pct + sm.transmitted_power_pct - 100.0).abs() < 1e-11);
     }
 }
+
+#[test]
+fn test_s11_metrics_extremes_and_strict_validation() {
+    let tiny = s11_metrics(S11Input { s11_db: -1e-12 }).unwrap();
+    let eps = 1e-12 * std::f64::consts::LN_10 / 20.0;
+    assert!(((tiny.vswr.unwrap() - 2.0 / eps) / (2.0 / eps)).abs() < 1e-11);
+    assert!(((tiny.transmitted_power_pct - 200.0 * eps) / (200.0 * eps)).abs() < 1e-11);
+
+    let rounded_open = s11_metrics(S11Input { s11_db: -1e-20 }).unwrap();
+    assert_eq!(rounded_open.reflection_coeff, 1.0);
+    assert!(rounded_open.vswr.is_none());
+    assert_eq!(rounded_open.transmitted_power_pct, 0.0);
+
+    for deep in [-10_000.0, -f64::MAX] {
+        let matched = s11_metrics(S11Input { s11_db: deep }).unwrap();
+        assert_eq!(matched.reflection_coeff, 0.0);
+        assert_eq!(matched.vswr, Some(1.0));
+        assert_eq!(matched.reflected_power_pct, 0.0);
+        assert_eq!(matched.transmitted_power_pct, 100.0);
+        assert_eq!(matched.return_loss_db, -deep);
+    }
+
+    for bad in [
+        1e-15,
+        0.001,
+        1.0,
+        f64::MAX,
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+    ] {
+        let err = s11_metrics(S11Input { s11_db: bad }).unwrap_err();
+        assert_eq!(err, S11Error::InvalidS11Db);
+        assert!(!err.to_string().is_empty());
+    }
+}
