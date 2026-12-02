@@ -397,4 +397,24 @@ mod tests {
 
         assert!(polarization_loss(PolarizationInput { tilt_deg: f64::NAN }).is_err());
     }
+
+    #[test]
+    fn computes_skin_depth() {
+        let cu = skin_depth(SkinDepthInput {
+            freq_ghz: 1.0,
+            conductivity_s_m: 5.96e7,
+            rel_permeability: 1.0,
+        })
+        .unwrap();
+        assert!((cu.skin_depth_m - 2.061_565e-6).abs() < 1e-12);
+        assert!((cu.skin_depth_um - 2.061_565).abs() < 1e-6);
+        assert!((cu.surface_resistance_ohm - 0.008_139).abs() < 1e-6);
+
+        assert!(skin_depth(SkinDepthInput {
+            freq_ghz: 0.0,
+            conductivity_s_m: 5.96e7,
+            rel_permeability: 1.0,
+        })
+        .is_err());
+    }
 }
