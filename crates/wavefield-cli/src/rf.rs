@@ -10,9 +10,10 @@ pub use propagation::{
     CapacityResult, CascadeResult, CascadeStage, CoaxInput, CoaxResult, DelaySpreadInput,
     DelaySpreadResult, DiffractionInput, DiffractionResult, DishInput, DishResult, DopplerInput,
     DopplerResult, EirpInput, EirpResult, GasInput, GasResult, HorizonInput, HorizonResult,
-    NoiseInput, NoiseResult, PolarizationInput, PolarizationResult, RadarInput, RadarResult,
-    RainInput, RainResult, SkinDepthInput, SkinDepthResult, SlantInput, SlantResult, TwoRayInput,
-    TwoRayResult, VswrInput, VswrResult, WaveguideInput, WaveguideResult,
+    MicrostripInput, MicrostripResult, NoiseInput, NoiseResult, PolarizationInput,
+    PolarizationResult, RadarInput, RadarResult, RainInput, RainResult, SkinDepthInput,
+    SkinDepthResult, SlantInput, SlantResult, TwoRayInput, TwoRayResult, VswrInput, VswrResult,
+    WaveguideInput, WaveguideResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -183,6 +184,10 @@ pub fn waveguide_te10(input: WaveguideInput) -> Result<WaveguideResult, String> 
 
 pub fn coax_line(input: CoaxInput) -> Result<CoaxResult, String> {
     propagation::coax_line(input).map_err(|e| e.to_string())
+}
+
+pub fn microstrip_line(input: MicrostripInput) -> Result<MicrostripResult, String> {
+    propagation::microstrip_line(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
