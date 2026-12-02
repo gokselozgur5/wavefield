@@ -493,4 +493,23 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_slant_range() {
+        let r = slant_range(SlantInput {
+            altitude_km: 550.0,
+            ground_range_km: 1000.0,
+        })
+        .unwrap();
+        assert!((r.slant_range_km - 1_177.539_893).abs() < 1e-6);
+        assert!((r.elevation_deg - 23.254_899).abs() < 1e-6);
+        assert!((r.round_trip_delay_ms - 7.855_701).abs() < 1e-6);
+        assert!(r.above_horizon);
+
+        assert!(slant_range(SlantInput {
+            altitude_km: 0.0,
+            ground_range_km: 100.0,
+        })
+        .is_err());
+    }
 }
