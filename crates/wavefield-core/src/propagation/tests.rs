@@ -2124,3 +2124,48 @@ fn test_brewster_angle_strict_validation() {
         BrewsterError::InvalidEr1
     );
 }
+
+#[test]
+fn test_snell_refraction_physics_reciprocity_and_brewster() {
+    let mk = |er1, er2, incident_deg| {
+        snell_refraction(SnellInput {
+            er1,
+            er2,
+            incident_deg,
+        })
+        .unwrap()
+    };
+
+    let normal = mk(1.0, 2.25, 0.0);
+    assert_eq!(normal.transmitted_deg, Some(0.0));
+    assert!(!normal.total_internal_reflection);
+    assert!((normal.gamma_te_mag - 0.2).abs() < 1e-12);
+    assert!((normal.gamma_tm_mag - 0.2).abs() < 1e-12);
+
+    let oblique = mk(1.0, 2.25, 30.0);
+    let tx = oblique.transmitted_deg.unwrap();
+    assert!((tx - (1.0 / 3.0_f64).asin().to_degrees()).abs() < 1e-12);
+    assert!(oblique.gamma_te_mag >= oblique.gamma_tm_mag);
+
+    let rev = mk(2.25, 1.0, tx);
+    assert!((rev.transmitted_deg.unwrap() - 30.0).abs() < 1e-11);
+    assert!((rev.gamma_te_mag - oblique.gamma_te_mag).abs() < 1e-12);
+    assert!((rev.gamma_tm_mag - oblique.gamma_tm_mag).abs() < 1e-12);
+
+    let theta_b = brewster_angle(BrewsterInput {
+        er1: 1.0,
+        er2: 2.25,
+    })
+    .unwrap()
+    .brewster_deg;
+    let brew = mk(1.0, 2.25, theta_b);
+    assert!(brew.gamma_tm_mag < 1e-12);
+    assert!((brew.gamma_te_mag - 5.0 / 13.0).abs() < 1e-12);
+    assert!((brew.transmitted_deg.unwrap() + theta_b - 90.0).abs() < 1e-11);
+
+    let matched = mk(4.4, 4.4, 60.0);
+    assert_eq!(matched.transmitted_deg, Some(60.0));
+    assert!(!matched.total_internal_reflection);
+    assert_eq!(matched.gamma_te_mag, 0.0);
+    assert_eq!(matched.gamma_tm_mag, 0.0);
+}
