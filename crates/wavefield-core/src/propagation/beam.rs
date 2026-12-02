@@ -58,3 +58,25 @@ impl fmt::Display for BeamError {
 }
 
 impl Error for BeamError {}
+
+fn check_angle(angle_deg: f64, err: BeamError) -> Result<(), BeamError> {
+    if angle_deg.is_finite() && (-90.0..=90.0).contains(&angle_deg) {
+        Ok(())
+    } else {
+        Err(err)
+    }
+}
+
+impl BeamInput {
+    /// Validate element count, positive spacing, and finite `-90..=90` angles.
+    pub fn validate(self) -> Result<(), BeamError> {
+        if self.elements == 0 {
+            return Err(BeamError::InvalidElements);
+        }
+        if !self.spacing_lambda.is_finite() || self.spacing_lambda <= 0.0 {
+            return Err(BeamError::InvalidSpacing);
+        }
+        check_angle(self.steer_deg, BeamError::InvalidSteerAngle)?;
+        check_angle(self.eval_deg, BeamError::InvalidEvalAngle)
+    }
+}
