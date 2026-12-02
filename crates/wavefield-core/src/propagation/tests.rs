@@ -839,3 +839,14 @@ fn test_polarization_loss_physics_and_identities() {
         assert!(r.loss_db.is_none());
     }
 }
+
+#[test]
+fn test_polarization_loss_rejects_non_finite_tilt() {
+    for bad_tilt in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let err = polarization_loss(PolarizationInput { tilt_deg: bad_tilt }).unwrap_err();
+        assert_eq!(err, PolarizationError::NonFiniteTiltAngle);
+        assert!(!err.to_string().is_empty());
+    }
+    let finite_bounds = polarization_loss(PolarizationInput { tilt_deg: -720.0 }).unwrap();
+    assert!((0.0..=1.0).contains(&finite_bounds.plf));
+}
