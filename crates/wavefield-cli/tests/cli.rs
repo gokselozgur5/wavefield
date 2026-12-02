@@ -1180,3 +1180,20 @@ fn slant_json_outputs() {
         ojs.contains("\"round_trip_delay_ms\":3.338068") && ojs.contains("\"above_horizon\":false")
     );
 }
+
+#[test]
+fn slant_text_outputs() {
+    let zenith = run(&["slant", "--altitude-km", "550", "--ground-km", "0"]);
+    assert!(zenith.status.success());
+    let zts = String::from_utf8_lossy(&zenith.stdout);
+    assert!(zts.contains(
+        "Slant Range: 550.00 km | Elevation: 90.00 deg | Round-Trip Delay: 3.6692 ms | Above Horizon: true"
+    ));
+
+    let occ = run(&["slant", "--altitude-km", "10", "--ground-km", "500"]);
+    assert!(occ.status.success());
+    let ots = String::from_utf8_lossy(&occ.stdout);
+    assert!(ots.contains(
+        "Slant Range: 500.36 km | Elevation: -1.10 deg | Round-Trip Delay: 3.3381 ms | Above Horizon: false"
+    ));
+}
