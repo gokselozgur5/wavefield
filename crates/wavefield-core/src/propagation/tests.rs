@@ -2065,3 +2065,36 @@ fn test_brewster_angle_physics_and_complementarity() {
     assert_eq!(matched.refractive_index_1, matched.refractive_index_2);
     assert_eq!(matched.critical_deg, None);
 }
+
+#[test]
+fn test_brewster_angle_extreme_scales_and_boundaries() {
+    let mk = |er1, er2| brewster_angle(BrewsterInput { er1, er2 }).unwrap();
+
+    let hi_to_lo = mk(1.0e308, 1.0);
+    assert!(hi_to_lo.refractive_index_1.is_finite() && hi_to_lo.brewster_deg > 0.0);
+    assert!(hi_to_lo
+        .critical_deg
+        .is_some_and(|c| c.is_finite() && c > 0.0));
+
+    let lo_to_hi = mk(1.0, 1.0e308);
+    assert!((lo_to_hi.brewster_deg - 90.0).abs() < 1e-12);
+    assert_eq!(lo_to_hi.critical_deg, None);
+
+    let big_eq = mk(1.0e308, 1.0e308);
+    assert!((big_eq.brewster_deg - 45.0).abs() < 1e-12);
+    assert_eq!(big_eq.critical_deg, None);
+
+    let eps_above = mk(1.0 + f64::EPSILON, 1.0);
+    assert!(eps_above
+        .critical_deg
+        .is_some_and(|c| c.is_finite() && c <= 90.0 && c > 89.99));
+
+    let just_above = mk(1.0 + 1.0e-9, 1.0);
+    assert!(just_above
+        .critical_deg
+        .is_some_and(|c| c > 89.99 && c < 90.0));
+
+    let just_below = mk(1.0, 1.0 + 1.0e-9);
+    assert_eq!(just_below.critical_deg, None);
+    assert!((just_below.brewster_deg - 45.0).abs() < 1e-6);
+}
