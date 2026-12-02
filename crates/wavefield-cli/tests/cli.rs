@@ -1273,3 +1273,31 @@ fn aperture_text_outputs() {
         "Wavelength: 0.2998 m | Gain: 1.0000 linear | Effective Area: 0.007152 m^2 | Equivalent Diameter: 0.0954 m"
     ));
 }
+
+#[test]
+fn aperture_invalid_and_missing_flags() {
+    for (f, g) in [
+        ("0", "30"),
+        ("-1", "30"),
+        ("NaN", "30"),
+        ("inf", "30"),
+        ("bad", "30"),
+        ("10", "NaN"),
+        ("10", "inf"),
+        ("10", "-inf"),
+        ("10", "bad"),
+    ] {
+        assert!(!run(&["aperture", "--freq-ghz", f, "--gain-dbi", g])
+            .status
+            .success());
+    }
+    for missing in [
+        &["aperture"][..],
+        &["aperture", "--freq-ghz", "10"][..],
+        &["aperture", "--gain-dbi", "30"][..],
+        &["aperture", "--freq-ghz", "10", "--gain-dbi"][..],
+        &["aperture", "--gain-dbi", "30", "--freq-ghz"][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
