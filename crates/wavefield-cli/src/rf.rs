@@ -5,7 +5,9 @@ use wavefield_core::{
     propagation::{self, LinkBudgetInput},
 };
 
-pub use propagation::{CapacityInput, CapacityResult, TwoRayInput, TwoRayResult};
+pub use propagation::{
+    CapacityInput, CapacityResult, RadarInput, RadarResult, TwoRayInput, TwoRayResult,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct LinkBudgetParams {
@@ -95,6 +97,10 @@ pub fn two_ray(input: TwoRayInput) -> Result<TwoRayResult, String> {
 
 pub fn channel_capacity(input: CapacityInput) -> Result<CapacityResult, String> {
     propagation::channel_capacity(input).map_err(|e| e.to_string())
+}
+
+pub fn radar_range(input: RadarInput) -> Result<RadarResult, String> {
+    propagation::radar_range(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

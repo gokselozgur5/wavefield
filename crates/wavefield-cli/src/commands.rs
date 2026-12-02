@@ -158,3 +158,24 @@ pub fn run_capacity(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_radar(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::radar_range(rf::RadarInput {
+        freq_ghz: arg(args, "--freq-ghz")?,
+        tx_dbm: arg(args, "--tx-dbm")?,
+        antenna_gain_dbi: arg(args, "--gain-dbi")?,
+        rcs_m2: arg(args, "--rcs-m2")?,
+        min_rx_dbm: arg(args, "--min-rx-dbm")?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"wavelength_m\":{:.6},\"max_range_m\":{:.4},\"max_range_km\":{:.4}}}",
+            r.wavelength_m, r.max_range_m, r.max_range_km
+        ))
+    } else {
+        Ok(format!(
+            "Wavelength: {:.4} m | Max Range: {:.2} km ({:.2} m)",
+            r.wavelength_m, r.max_range_km, r.max_range_m
+        ))
+    }
+}
