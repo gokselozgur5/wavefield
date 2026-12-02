@@ -1,5 +1,6 @@
 //! RF Doppler frequency shift and channel coherence time solver.
 
+use crate::materials::SPEED_OF_LIGHT;
 use std::{error::Error, fmt};
 
 /// Input parameters for RF Doppler frequency shift evaluation.
@@ -49,3 +50,19 @@ impl fmt::Display for DopplerError {
 }
 
 impl Error for DopplerError {}
+
+impl DopplerInput {
+    /// Validate positive frequency, subluminal velocity (`|v| < c`), and finite angle.
+    pub fn validate(self) -> Result<(), DopplerError> {
+        if !self.freq_ghz.is_finite() || self.freq_ghz <= 0.0 {
+            return Err(DopplerError::InvalidFrequency);
+        }
+        if !self.velocity_mps.is_finite() || self.velocity_mps.abs() >= SPEED_OF_LIGHT {
+            return Err(DopplerError::InvalidVelocity);
+        }
+        if !self.angle_deg.is_finite() {
+            return Err(DopplerError::NonFiniteAngle);
+        }
+        Ok(())
+    }
+}
