@@ -938,3 +938,13 @@ fn vswr_text_outputs() {
         "|Gamma|: 0.5000 | Reflected Power: 0.2500 | Transmitted Power: 0.7500 | Return Loss: 6.02 dB | Mismatch Loss: 1.25 dB"
     ));
 }
+
+#[test]
+fn vswr_invalid_and_missing_flags() {
+    for bad in ["0.99", "0", "-1", "NaN", "inf", "-inf", "bad", ""] {
+        assert!(!run(&["vswr", "--vswr", bad]).status.success());
+    }
+    for missing in [&["vswr"][..], &["vswr", "--vswr"][..]] {
+        assert!(!run(missing).status.success());
+    }
+}
