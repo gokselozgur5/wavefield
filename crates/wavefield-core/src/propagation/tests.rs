@@ -2619,3 +2619,50 @@ fn test_g_over_t_strict_validation() {
         GOverTError::NonFiniteGain
     );
 }
+
+#[test]
+fn test_shunt_stub_match_physics_and_admittance() {
+    let mk = |r_load_ohm, x_load_ohm, z0_ohm| {
+        let out = shunt_stub_match(StubInput {
+            r_load_ohm,
+            x_load_ohm,
+            z0_ohm,
+        })
+        .unwrap();
+        assert!(
+            0.0 <= out.d_lambda
+                && out.d_lambda < 0.5
+                && 0.0 <= out.open_stub_lambda
+                && out.open_stub_lambda < 0.5
+        );
+        out
+    };
+    let pozar = mk(60.0, -80.0, 50.0);
+    assert!(
+        (pozar.d_lambda - 0.110_423_218_638).abs() < 1e-11
+            && (pozar.open_stub_lambda - 0.344_974_621_636).abs() < 1e-11
+    );
+    let g_pos = mk(25.0, 25.0, 50.0);
+    assert_eq!((g_pos.d_lambda, g_pos.open_stub_lambda), (0.0, 0.125));
+    let g_neg = mk(25.0, -25.0, 50.0);
+    assert_eq!((g_neg.d_lambda, g_neg.open_stub_lambda), (0.0, 0.375));
+    let matched = mk(50.0, -0.0, 50.0);
+    assert_eq!((matched.d_lambda, matched.open_stub_lambda), (0.0, 0.0));
+    assert!(matched.d_lambda.is_sign_positive() && matched.open_stub_lambda.is_sign_positive());
+    let tau = std::f64::consts::TAU;
+    for (rl, xl, z0) in [
+        (60.0, -80.0, 50.0),
+        (100.0, 0.0, 50.0),
+        (25.0, 0.0, 50.0),
+        (12.5, -37.5, 50.0),
+        (300.0, 400.0, 50.0),
+        (150.0, 75.0, 75.0),
+    ] {
+        let out = mk(rl, xl, z0);
+        let (r, x, t) = (rl / z0, xl / z0, (tau * out.d_lambda).tan());
+        let den = r * r + (x + t) * (x + t);
+        let g = (r * (1.0 - x * t) + (x + t) * (r * t)) / den;
+        let b = (r * (r * t) - (x + t) * (1.0 - x * t)) / den;
+        assert!((g - 1.0).abs() < 1e-11 && (b + (tau * out.open_stub_lambda).tan()).abs() < 1e-11);
+    }
+}
