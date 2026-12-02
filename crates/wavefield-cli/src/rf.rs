@@ -6,11 +6,11 @@ use wavefield_core::{
 };
 
 pub use propagation::{
-    BeamInput, BeamResult, CapacityInput, CapacityResult, CascadeResult, CascadeStage,
-    DelaySpreadInput, DelaySpreadResult, DiffractionInput, DiffractionResult, DopplerInput,
-    DopplerResult, GasInput, GasResult, PolarizationInput, PolarizationResult, RadarInput,
-    RadarResult, RainInput, RainResult, SkinDepthInput, SkinDepthResult, SlantInput, SlantResult,
-    TwoRayInput, TwoRayResult, VswrInput, VswrResult,
+    ApertureInput, ApertureResult, BeamInput, BeamResult, CapacityInput, CapacityResult,
+    CascadeResult, CascadeStage, DelaySpreadInput, DelaySpreadResult, DiffractionInput,
+    DiffractionResult, DopplerInput, DopplerResult, GasInput, GasResult, PolarizationInput,
+    PolarizationResult, RadarInput, RadarResult, RainInput, RainResult, SkinDepthInput,
+    SkinDepthResult, SlantInput, SlantResult, TwoRayInput, TwoRayResult, VswrInput, VswrResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -149,6 +149,10 @@ pub fn gas_attenuation(input: GasInput) -> Result<GasResult, String> {
 
 pub fn slant_range(input: SlantInput) -> Result<SlantResult, String> {
     propagation::slant_range(input).map_err(|e| e.to_string())
+}
+
+pub fn effective_aperture(input: ApertureInput) -> Result<ApertureResult, String> {
+    propagation::effective_aperture(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
