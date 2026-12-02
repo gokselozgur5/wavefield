@@ -1628,3 +1628,26 @@ fn band_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn noise_json_outputs() {
+    let ref_hz = run(&["noise", "--bw-hz", "1", "--json"]);
+    assert!(ref_hz.status.success());
+    let rjs = String::from_utf8_lossy(&ref_hz.stdout);
+    assert!(
+        rjs.contains("\"thermal_noise_watts\":4.003882e-21")
+            && rjs.contains("\"thermal_noise_dbm\":-173.9752")
+            && rjs.contains("\"effective_noise_dbm\":-173.9752")
+    );
+
+    let rx = run(&[
+        "noise", "--bw-hz", "1e6", "--temp-k", "300", "--nf-db", "3", "--json",
+    ]);
+    assert!(rx.status.success());
+    let xjs = String::from_utf8_lossy(&rx.stdout);
+    assert!(
+        xjs.contains("\"thermal_noise_watts\":4.141947e-15")
+            && xjs.contains("\"thermal_noise_dbm\":-113.8280")
+            && xjs.contains("\"effective_noise_dbm\":-110.8280")
+    );
+}
