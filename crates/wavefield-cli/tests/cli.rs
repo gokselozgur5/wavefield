@@ -1534,3 +1534,24 @@ fn eirp_json_outputs() {
     assert!(wjs.contains("\"eirp_dbm\":24.0000") && wjs.contains("\"eirp_watts\":0.251189"));
     assert!(wjs.contains("\"erp_dbm\":21.8500"));
 }
+
+#[test]
+fn eirp_text_outputs() {
+    let one_watt = run(&["eirp", "--tx-dbm", "20", "--gain-dbi", "10"]);
+    assert!(one_watt.status.success());
+    let ots = String::from_utf8_lossy(&one_watt.stdout);
+    assert!(ots.contains("EIRP: 30.00 dBm (1.0000 W) | ERP: 27.85 dBm"));
+
+    let low_power = run(&[
+        "eirp",
+        "--tx-dbm",
+        "10",
+        "--loss-db",
+        "3",
+        "--gain-dbi",
+        "-2",
+    ]);
+    assert!(low_power.status.success());
+    let lts = String::from_utf8_lossy(&low_power.stdout);
+    assert!(lts.contains("EIRP: 5.00 dBm (0.0032 W) | ERP: 2.85 dBm"));
+}
