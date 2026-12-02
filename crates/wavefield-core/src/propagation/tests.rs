@@ -3022,3 +3022,37 @@ fn test_pulse_radar_physics_and_scaling() {
     assert_eq!(cw.duty_cycle, 1.0);
     assert_eq!(cw.avg_power_w, 500.0);
 }
+
+#[test]
+fn test_pulse_radar_extreme_scales() {
+    let hi = pulse_radar(PulseRadarInput {
+        freq_ghz: 1.0e308,
+        prf_hz: 1.0e308,
+        pulse_width_us: 1.0e-305,
+        peak_power_w: 1.0e3,
+    })
+    .unwrap();
+    assert!(hi.wavelength_m > 0.0 && hi.unambiguous_range_km > 0.0);
+    assert!((hi.unambiguous_velocity_mps - 0.074_948_114_5).abs() < 1e-10);
+    assert!((hi.duty_cycle - 1.0e-3).abs() < 1e-15);
+    assert!((hi.avg_power_w - 1.0).abs() < 1e-12);
+
+    let lo_f = pulse_radar(PulseRadarInput {
+        freq_ghz: 1.0e-200,
+        prf_hz: 1.0e109,
+        pulse_width_us: 1.0e-104,
+        peak_power_w: 1.0e200,
+    })
+    .unwrap();
+    assert!(lo_f.unambiguous_velocity_mps.is_finite() && lo_f.unambiguous_velocity_mps > 0.0);
+    assert!((lo_f.avg_power_w - 1.0e199).abs() / 1.0e199 < 1e-12);
+
+    let lo_prf = pulse_radar(PulseRadarInput {
+        freq_ghz: 10.0,
+        prf_hz: 1.0e-300,
+        pulse_width_us: 1.0e305,
+        peak_power_w: 1.0,
+    })
+    .unwrap();
+    assert!(lo_prf.pri_us.is_finite() && (lo_prf.duty_cycle - 0.1).abs() < 1e-12);
+}
