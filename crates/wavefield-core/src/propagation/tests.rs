@@ -157,3 +157,51 @@ fn test_link_budget_rejects_invalid_distance_loss_and_levels() {
         LinkBudgetError::NonFiniteLevel
     );
 }
+
+#[test]
+fn test_two_ray_regimes_scaling_and_crossover_continuity() {
+    let near = two_ray_path_loss(TwoRayInput {
+        freq_ghz: 2.4,
+        dist_km: 0.5,
+        tx_height_m: 10.0,
+        rx_height_m: 2.0,
+        tx_dbm: 20.0,
+    })
+    .unwrap();
+    assert!((near.crossover_dist_m - 2012.01).abs() < 0.1);
+    assert!(!near.beyond_crossover);
+    assert!((near.path_loss_db - near.fspl_db).abs() < 1e-9);
+    assert!((near.rx_power_dbm - (20.0 - near.fspl_db)).abs() < 1e-9);
+
+    let far = two_ray_path_loss(TwoRayInput {
+        freq_ghz: 2.4,
+        dist_km: 5.0,
+        tx_height_m: 10.0,
+        rx_height_m: 2.0,
+        tx_dbm: 20.0,
+    })
+    .unwrap();
+    assert!(far.beyond_crossover);
+    assert!((far.path_loss_db - far.two_ray_loss_db).abs() < 1e-9);
+    assert!(far.two_ray_loss_db > far.fspl_db);
+
+    let doubled = two_ray_path_loss(TwoRayInput {
+        freq_ghz: 2.4,
+        dist_km: 10.0,
+        tx_height_m: 10.0,
+        rx_height_m: 2.0,
+        tx_dbm: 20.0,
+    })
+    .unwrap();
+    assert!((doubled.two_ray_loss_db - far.two_ray_loss_db - 12.0412).abs() < 1e-3);
+
+    let at_dc = two_ray_path_loss(TwoRayInput {
+        freq_ghz: 2.4,
+        dist_km: near.crossover_dist_m / 1000.0,
+        tx_height_m: 10.0,
+        rx_height_m: 2.0,
+        tx_dbm: 20.0,
+    })
+    .unwrap();
+    assert!((at_dc.fspl_db - at_dc.two_ray_loss_db).abs() < 1e-6);
+}
