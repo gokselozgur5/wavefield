@@ -629,3 +629,34 @@ fn test_delay_spread_physics_invariance_and_zero_spread() {
         assert!(zero.coherence_bw_50_hz.is_none() && zero.coherence_bw_90_hz.is_none());
     }
 }
+
+#[test]
+fn test_delay_spread_rejects_empty_mismatched_and_invalid_inputs() {
+    fn check(delays_ns: &[f64], powers_db: &[f64], exp: DelaySpreadError) {
+        let err = delay_spread(DelaySpreadInput {
+            delays_ns,
+            powers_db,
+        })
+        .unwrap_err();
+        assert_eq!(err, exp);
+        assert!(!err.to_string().is_empty());
+    }
+    check(&[], &[], DelaySpreadError::EmptyTaps);
+    for (d, p) in [
+        (&[0.0][..], &[][..]),
+        (&[][..], &[0.0][..]),
+        (&[0.0, 10.0][..], &[0.0][..]),
+    ] {
+        check(d, p, DelaySpreadError::LengthMismatch);
+    }
+    for bad_d in [-0.001, -10.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        check(&[0.0, bad_d], &[0.0, -3.0], DelaySpreadError::InvalidDelay);
+    }
+    for bad_p in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        check(
+            &[0.0, 10.0],
+            &[0.0, bad_p],
+            DelaySpreadError::NonFinitePower,
+        );
+    }
+}
