@@ -2549,3 +2549,29 @@ fn g_over_t_json_outputs() {
             && djs.contains("\"g_over_t_db_per_k\":19.0278")
     );
 }
+
+#[test]
+fn g_over_t_text_outputs() {
+    let std_rx = run(&["g-over-t", "--gain-dbi", "30", "--nf-db", "10"]);
+    assert!(std_rx.status.success());
+    let sts = String::from_utf8_lossy(&std_rx.stdout);
+    assert!(sts.contains("Receiver Temp: 2610.00 K | System Temp: 2900.00 K | G/T: -4.62 dB/K"));
+
+    let dish = run(&[
+        "g-over-t",
+        "--gain-dbi",
+        "40",
+        "--nf-db",
+        "1",
+        "--ant-temp-k",
+        "50",
+    ]);
+    assert!(dish.status.success());
+    let dts = String::from_utf8_lossy(&dish.stdout);
+    assert!(dts.contains("Receiver Temp: 75.09 K | System Temp: 125.09 K | G/T: 19.03 dB/K"));
+
+    let ideal = run(&["g-over-t", "--gain-dbi", "20", "--nf-db", "0"]);
+    assert!(ideal.status.success());
+    let its = String::from_utf8_lossy(&ideal.stdout);
+    assert!(its.contains("Receiver Temp: 0.00 K | System Temp: 290.00 K | G/T: -4.62 dB/K"));
+}
