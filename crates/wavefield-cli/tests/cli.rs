@@ -3007,3 +3007,40 @@ fn pulse_radar_json_outputs() {
             && ss.contains("\"avg_power_w\":250.0000")
     );
 }
+
+#[test]
+fn pulse_radar_text_outputs() {
+    let xband = run(&[
+        "pulse-radar",
+        "--freq-ghz",
+        "10",
+        "--prf-hz",
+        "1000",
+        "--pulse-us",
+        "10",
+        "--peak-w",
+        "100000",
+    ]);
+    assert!(xband.status.success());
+    let xs = String::from_utf8_lossy(&xband.stdout);
+    assert!(xs.contains(
+        "Wavelength: 0.0300 m | PRI: 1000.00 us | Unambiguous Range: 149.90 km | Unambiguous Velocity: 7.49 m/s | Duty Cycle: 0.0100 | Avg Power: 1000.00 W"
+    ));
+
+    let sband = run(&[
+        "pulse-radar",
+        "--freq-ghz",
+        "3",
+        "--prf-hz",
+        "2500",
+        "--pulse-us",
+        "2",
+        "--peak-w",
+        "50000",
+    ]);
+    assert!(sband.status.success());
+    let ss = String::from_utf8_lossy(&sband.stdout);
+    assert!(ss.contains(
+        "Wavelength: 0.0999 m | PRI: 400.00 us | Unambiguous Range: 59.96 km | Unambiguous Velocity: 62.46 m/s | Duty Cycle: 0.0050 | Avg Power: 250.00 W"
+    ));
+}
