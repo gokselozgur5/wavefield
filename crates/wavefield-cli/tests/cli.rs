@@ -1143,3 +1143,40 @@ fn gas_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn slant_json_outputs() {
+    let leo = run(&[
+        "slant",
+        "--altitude-km",
+        "550",
+        "--ground-km",
+        "1000",
+        "--json",
+    ]);
+    assert!(leo.status.success());
+    let ljs = String::from_utf8_lossy(&leo.stdout);
+    assert!(
+        ljs.contains("\"slant_range_km\":1177.5399") && ljs.contains("\"elevation_deg\":23.2549")
+    );
+    assert!(
+        ljs.contains("\"round_trip_delay_ms\":7.855701") && ljs.contains("\"above_horizon\":true")
+    );
+
+    let occ = run(&[
+        "slant",
+        "--altitude-km",
+        "10",
+        "--ground-km",
+        "500",
+        "--json",
+    ]);
+    assert!(occ.status.success());
+    let ojs = String::from_utf8_lossy(&occ.stdout);
+    assert!(
+        ojs.contains("\"slant_range_km\":500.3638") && ojs.contains("\"elevation_deg\":-1.1040")
+    );
+    assert!(
+        ojs.contains("\"round_trip_delay_ms\":3.338068") && ojs.contains("\"above_horizon\":false")
+    );
+}
