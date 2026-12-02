@@ -2172,3 +2172,16 @@ fn brewster_invalid_flags() {
             .success());
     }
 }
+
+#[test]
+fn brewster_missing_flags() {
+    for missing in [
+        &["brewster"][..],
+        &["brewster", "--er1"][..],
+        &["brewster", "--er1", "1.0"][..],
+        &["brewster", "--er2", "2.25"][..],
+        &["brewster", "--er1", "1.0", "--er2"][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
