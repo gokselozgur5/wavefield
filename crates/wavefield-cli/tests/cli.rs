@@ -948,3 +948,41 @@ fn vswr_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn rain_json_outputs() {
+    let ka = run(&[
+        "rain",
+        "--freq-ghz",
+        "28",
+        "--rain-mm-hr",
+        "25",
+        "--dist-km",
+        "2",
+        "--json",
+    ]);
+    assert!(ka.status.success());
+    let kjs = String::from_utf8_lossy(&ka.stdout);
+    assert!(kjs.contains("\"k\":0.205091") && kjs.contains("\"alpha\":0.9679"));
+    assert!(
+        kjs.contains("\"specific_attenuation_db_per_km\":4.6236")
+            && kjs.contains("\"total_loss_db\":9.2472")
+    );
+
+    let clear = run(&[
+        "rain",
+        "--freq-ghz",
+        "28",
+        "--rain-mm-hr",
+        "0",
+        "--dist-km",
+        "2",
+        "--json",
+    ]);
+    assert!(clear.status.success());
+    let cjs = String::from_utf8_lossy(&clear.stdout);
+    assert!(
+        cjs.contains("\"specific_attenuation_db_per_km\":0.0000")
+            && cjs.contains("\"total_loss_db\":0.0000")
+    );
+}
