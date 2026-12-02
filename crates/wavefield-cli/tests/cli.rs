@@ -563,3 +563,39 @@ fn delay_spread_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn diffraction_json_outputs() {
+    let blocked = run(&[
+        "diffraction",
+        "--freq-ghz",
+        "2.4",
+        "--d1-km",
+        "1",
+        "--d2-km",
+        "1",
+        "--height-m",
+        "5",
+        "--json",
+    ]);
+    assert!(blocked.status.success());
+    let bjs = String::from_utf8_lossy(&blocked.stdout);
+    assert!(bjs.contains("\"wavelength_m\":0.124914"));
+    assert!(bjs.contains("\"fresnel_v\":0.8947") && bjs.contains("\"loss_db\":13.2281"));
+
+    let clear = run(&[
+        "diffraction",
+        "--freq-ghz",
+        "2.4",
+        "--d1-km",
+        "1",
+        "--d2-km",
+        "1",
+        "--height-m",
+        "-5",
+        "--json",
+    ]);
+    assert!(clear.status.success());
+    let cjs = String::from_utf8_lossy(&clear.stdout);
+    assert!(cjs.contains("\"fresnel_v\":-0.8947") && cjs.contains("\"loss_db\":0.0000"));
+}
