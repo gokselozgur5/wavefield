@@ -6,9 +6,9 @@ use wavefield_core::{
 };
 
 pub use propagation::{
-    BeamInput, BeamResult, CapacityInput, CapacityResult, DelaySpreadInput, DelaySpreadResult,
-    DiffractionInput, DiffractionResult, DopplerInput, DopplerResult, RadarInput, RadarResult,
-    TwoRayInput, TwoRayResult,
+    BeamInput, BeamResult, CapacityInput, CapacityResult, CascadeResult, CascadeStage,
+    DelaySpreadInput, DelaySpreadResult, DiffractionInput, DiffractionResult, DopplerInput,
+    DopplerResult, RadarInput, RadarResult, TwoRayInput, TwoRayResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -119,6 +119,10 @@ pub fn delay_spread(input: DelaySpreadInput<'_>) -> Result<DelaySpreadResult, St
 
 pub fn diffraction_loss(input: DiffractionInput) -> Result<DiffractionResult, String> {
     propagation::diffraction_loss(input).map_err(|e| e.to_string())
+}
+
+pub fn friis_cascade(stages: &[CascadeStage]) -> Result<CascadeResult, String> {
+    propagation::friis_cascade(stages).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

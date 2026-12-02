@@ -17,8 +17,9 @@ fn main() -> ExitCode {
         Some("doppler") => commands::run_doppler(&args, json),
         Some("delay-spread") => commands::run_delay_spread(&args, json),
         Some("diffraction") => commands::run_diffraction(&args, json),
+        Some("cascade") => commands::run_cascade(&args, json),
         _ => Err(
-            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction> [options] [--json]"
+            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade> [options] [--json]"
                 .into(),
         ),
     };
