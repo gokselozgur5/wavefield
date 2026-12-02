@@ -2642,3 +2642,21 @@ fn stub_json_outputs() {
     let zjs = String::from_utf8_lossy(&z75.stdout);
     assert!(zjs.contains("\"d_lambda\":0.198792") && zjs.contains("\"open_stub_lambda\":0.375000"));
 }
+
+#[test]
+fn stub_text_outputs() {
+    let pozar = run(&["stub", "--r-load", "60", "--x-load", "-80"]);
+    assert!(pozar.status.success());
+    let pts = String::from_utf8_lossy(&pozar.stdout);
+    assert!(pts.contains("Stub Distance: 0.1104 lambda | Open Stub Length: 0.3450 lambda"));
+
+    let g1 = run(&["stub", "--r-load", "25", "--x-load", "25"]);
+    assert!(g1.status.success());
+    let gts = String::from_utf8_lossy(&g1.stdout);
+    assert!(gts.contains("Stub Distance: 0.0000 lambda | Open Stub Length: 0.1250 lambda"));
+
+    let matched = run(&["stub", "--r-load", "75", "--x-load", "0", "--z0-ohm", "75"]);
+    assert!(matched.status.success());
+    let mts = String::from_utf8_lossy(&matched.stdout);
+    assert!(mts.contains("Stub Distance: 0.0000 lambda | Open Stub Length: 0.0000 lambda"));
+}
