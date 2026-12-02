@@ -2358,3 +2358,44 @@ fn test_attenuator_pad_extreme_scales_and_continuity() {
     let hi_tee = mk(PadTopology::Tee, 7000.0, 1.0e300);
     assert!(hi_tee.r_shunt_ohm > 0.0 && hi_tee.r_shunt_ohm.is_finite());
 }
+
+#[test]
+fn test_attenuator_pad_strict_validation_and_topology_parsing() {
+    let bad = &[0.0, -0.0, -5.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    for &v in bad {
+        for topo in [PadTopology::Pi, PadTopology::Tee] {
+            let ea = attenuator_pad(PadInput {
+                topology: topo,
+                attenuation_db: v,
+                z0_ohm: 50.0,
+            })
+            .unwrap_err();
+            assert_eq!(ea, PadError::InvalidAttenuation);
+            assert!(!ea.to_string().is_empty());
+
+            let ez = attenuator_pad(PadInput {
+                topology: topo,
+                attenuation_db: 6.0,
+                z0_ohm: v,
+            })
+            .unwrap_err();
+            assert_eq!(ez, PadError::InvalidImpedance);
+            assert!(!ez.to_string().is_empty());
+        }
+    }
+    assert_eq!(
+        attenuator_pad(PadInput {
+            topology: PadTopology::Pi,
+            attenuation_db: 0.0,
+            z0_ohm: 0.0,
+        })
+        .unwrap_err(),
+        PadError::InvalidAttenuation
+    );
+    assert_eq!("pi".parse(), Ok(PadTopology::Pi));
+    assert_eq!("TEE".parse(), Ok(PadTopology::Tee));
+    assert_eq!(PadTopology::Pi.to_string(), "pi");
+    assert_eq!(PadTopology::Tee.to_string(), "tee");
+    assert!("bridge".parse::<PadTopology>().is_err());
+    assert!("".parse::<PadTopology>().is_err());
+}
