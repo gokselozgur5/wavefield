@@ -212,3 +212,25 @@ fn two_ray_invalid_and_missing_flags() {
         .status
         .success());
 }
+
+#[test]
+fn capacity_json_output() {
+    let out = run(&[
+        "capacity", "--bw-mhz", "20", "--rx-dbm", "-80", "--nf-db", "5", "--temp-k", "290",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("\"thermal_noise_dbm\":") && s.contains("\"total_noise_dbm\":"));
+    assert!(s.contains("\"snr_db\":") && s.contains("\"snr_linear\":"));
+    assert!(s.contains("\"capacity_bps\":") && s.contains("\"capacity_mbps\":"));
+}
+
+#[test]
+fn capacity_text_with_defaults() {
+    let out = run(&["capacity", "--bw-mhz", "10", "--rx-dbm", "-90"]);
+    assert!(out.status.success());
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("Thermal Noise:") && s.contains("Total Noise:"));
+    assert!(s.contains("SNR:") && s.contains("Capacity:") && s.contains("Mbps"));
+}
