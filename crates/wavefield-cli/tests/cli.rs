@@ -73,3 +73,29 @@ fn fresnel_json_and_invalid_obstacle() {
     ]);
     assert!(!bad.status.success());
 }
+
+#[test]
+fn link_budget_gains_loss_and_fade_margin_json() {
+    let out = run(&[
+        "link-budget",
+        "--freq-ghz",
+        "2.4",
+        "--dist-km",
+        "1.0",
+        "--tx-dbm",
+        "20.0",
+        "--tx-gain-dbi",
+        "6.0",
+        "--rx-gain-dbi",
+        "4.0",
+        "--loss-db",
+        "2.0",
+        "--rx-sens-dbm",
+        "-95.0",
+        "--json",
+    ]);
+    assert!(out.status.success());
+    let s = String::from_utf8_lossy(&out.stdout);
+    assert!(s.contains("\"eirp_dbm\":26.0000") && s.contains("\"total_loss_db\":"));
+    assert!(s.contains("\"fade_margin_db\":") && s.contains("\"link_viable\":true"));
+}
