@@ -269,3 +269,23 @@ pub fn run_delay_spread(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_diffraction(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::diffraction_loss(rf::DiffractionInput {
+        freq_ghz: arg(args, "--freq-ghz")?,
+        d1_km: arg(args, "--d1-km")?,
+        d2_km: arg(args, "--d2-km")?,
+        obstacle_height_m: arg(args, "--height-m")?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"wavelength_m\":{:.6},\"fresnel_v\":{:.4},\"loss_db\":{:.4}}}",
+            r.wavelength_m, r.fresnel_v, r.loss_db
+        ))
+    } else {
+        Ok(format!(
+            "Wavelength: {:.4} m | Fresnel v: {:.4} | Diffraction Loss: {:.2} dB",
+            r.wavelength_m, r.fresnel_v, r.loss_db
+        ))
+    }
+}
