@@ -632,3 +632,47 @@ fn diffraction_text_outputs() {
     let gts = String::from_utf8_lossy(&grazing.stdout);
     assert!(gts.contains("Fresnel v: 0.0000 | Diffraction Loss: 6.03 dB"));
 }
+
+#[test]
+fn diffraction_invalid_and_missing_flags() {
+    for (f, d1, d2, h) in [
+        ("0", "1", "1", "5"),
+        ("2.4", "0", "1", "5"),
+        ("2.4", "1", "-1", "5"),
+        ("2.4", "1", "1", "NaN"),
+        ("2.4", "1", "1", "inf"),
+        ("bad", "1", "1", "5"),
+    ] {
+        let args = [
+            "diffraction",
+            "--freq-ghz",
+            f,
+            "--d1-km",
+            d1,
+            "--d2-km",
+            d2,
+            "--height-m",
+            h,
+        ];
+        assert!(!run(&args).status.success());
+    }
+    let base = [
+        "diffraction",
+        "--freq-ghz",
+        "2.4",
+        "--d1-km",
+        "1",
+        "--d2-km",
+        "1",
+    ];
+    for extra in [&[][..], &["--height-m"][..]] {
+        let mut args = base.to_vec();
+        args.extend_from_slice(extra);
+        assert!(!run(&args).status.success());
+    }
+    assert!(
+        !run(&["diffraction", "--freq-ghz", "2.4", "--height-m", "5"])
+            .status
+            .success()
+    );
+}
