@@ -1573,3 +1573,43 @@ fn test_band_info_boundaries_and_strict_validation() {
         assert!(!err.to_string().is_empty());
     }
 }
+
+#[test]
+fn test_thermal_noise_physics_and_scaling() {
+    let mk = |bandwidth_hz, temp_k, nf_db| {
+        thermal_noise(NoiseInput {
+            bandwidth_hz,
+            temp_k,
+            nf_db,
+        })
+        .unwrap()
+    };
+
+    let hz1 = mk(1.0, 290.0, 0.0);
+    assert!((hz1.thermal_noise_watts - 4.003_882_1e-21).abs() < 1e-32);
+    assert!((hz1.thermal_noise_dbm + 173.975_187_194).abs() < 1e-9);
+    assert_eq!(hz1.effective_noise_dbm, hz1.thermal_noise_dbm);
+
+    let wifi = mk(20.0e6, 290.0, 5.0);
+    let cap = channel_capacity(CapacityInput {
+        bandwidth_hz: 20.0e6,
+        rx_power_dbm: -80.0,
+        noise_figure_db: 5.0,
+        temp_k: 290.0,
+    })
+    .unwrap();
+    assert!((wifi.thermal_noise_watts - 8.007_764_2e-14).abs() < 1e-24);
+    assert!((wifi.thermal_noise_dbm - cap.thermal_noise_dbm).abs() < 1e-12);
+    assert!((wifi.effective_noise_dbm - cap.total_noise_dbm).abs() < 1e-12);
+
+    let dbl_bw = mk(2.0, 290.0, 0.0);
+    let dbl_temp = mk(1.0, 580.0, 0.0);
+    assert!((dbl_bw.thermal_noise_watts - 2.0 * hz1.thermal_noise_watts).abs() < 1e-32);
+    assert!((dbl_temp.thermal_noise_watts - 2.0 * hz1.thermal_noise_watts).abs() < 1e-32);
+    assert!(
+        (dbl_bw.thermal_noise_dbm - hz1.thermal_noise_dbm - 10.0 * 2.0_f64.log10()).abs() < 1e-12
+    );
+    assert!(
+        (dbl_temp.thermal_noise_dbm - hz1.thermal_noise_dbm - 10.0 * 2.0_f64.log10()).abs() < 1e-12
+    );
+}
