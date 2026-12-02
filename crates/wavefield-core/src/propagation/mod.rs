@@ -11,6 +11,7 @@ mod polarization;
 mod radar;
 mod skin_depth;
 mod two_ray;
+mod vswr;
 
 pub use beam::*;
 pub use capacity::*;
@@ -23,6 +24,7 @@ pub use polarization::*;
 pub use radar::*;
 pub use skin_depth::*;
 pub use two_ray::*;
+pub use vswr::*;
 
 use crate::materials::{MaterialKind, SPEED_OF_LIGHT};
 
