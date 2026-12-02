@@ -743,3 +743,22 @@ pub fn run_g_over_t(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_stub(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::shunt_stub_match(rf::StubInput {
+        r_load_ohm: arg(args, "--r-load")?,
+        x_load_ohm: arg(args, "--x-load")?,
+        z0_ohm: opt_arg(args, "--z0-ohm", 50.0)?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"d_lambda\":{:.6},\"open_stub_lambda\":{:.6}}}",
+            r.d_lambda, r.open_stub_lambda
+        ))
+    } else {
+        Ok(format!(
+            "Stub Distance: {:.4} lambda | Open Stub Length: {:.4} lambda",
+            r.d_lambda, r.open_stub_lambda
+        ))
+    }
+}

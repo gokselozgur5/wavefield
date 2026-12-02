@@ -14,7 +14,8 @@ pub use propagation::{
     MicrostripInput, MicrostripResult, NoiseInput, NoiseResult, PadInput, PadResult, PadTopology,
     PolarizationInput, PolarizationResult, QwaveInput, QwaveResult, RadarInput, RadarResult,
     RainInput, RainResult, SkinDepthInput, SkinDepthResult, SlantInput, SlantResult, SnellInput,
-    SnellResult, TwoRayInput, TwoRayResult, VswrInput, VswrResult, WaveguideInput, WaveguideResult,
+    SnellResult, StubInput, StubResult, TwoRayInput, TwoRayResult, VswrInput, VswrResult,
+    WaveguideInput, WaveguideResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -213,6 +214,10 @@ pub fn l_match(input: LMatchInput) -> Result<LMatchResult, String> {
 
 pub fn g_over_t(input: GOverTInput) -> Result<GOverTResult, String> {
     propagation::g_over_t(input).map_err(|e| e.to_string())
+}
+
+pub fn shunt_stub_match(input: StubInput) -> Result<StubResult, String> {
+    propagation::shunt_stub_match(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
