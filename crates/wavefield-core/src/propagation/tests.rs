@@ -1050,3 +1050,46 @@ fn test_rain_attenuation_rejects_invalid_and_non_finite_inputs() {
     })
     .is_ok());
 }
+
+#[test]
+fn test_gas_attenuation_physics_and_resonance_bands() {
+    let mk = |freq_ghz, dist_km, water_vapor_g_m3| {
+        gas_attenuation(GasInput {
+            freq_ghz,
+            dist_km,
+            water_vapor_g_m3,
+        })
+        .unwrap()
+    };
+
+    let dry = mk(22.235, 3.0, -0.0);
+    assert_eq!(dry.water_vapor_db_per_km, 0.0);
+    assert!(!dry.water_vapor_db_per_km.is_sign_negative());
+    assert!((dry.specific_db_per_km - dry.oxygen_db_per_km).abs() < 1e-12);
+    assert!((dry.total_loss_db - 3.0 * dry.specific_db_per_km).abs() < 1e-12);
+
+    let x_band = mk(10.0, 1.0, 7.5);
+    let h2o_peak = mk(22.235, 2.0, 7.5);
+    let ka_win = mk(35.0, 1.0, 7.5);
+    assert!((h2o_peak.water_vapor_db_per_km - 0.178_881).abs() < 1e-5);
+    assert!(h2o_peak.water_vapor_db_per_km > x_band.water_vapor_db_per_km);
+    assert!(h2o_peak.water_vapor_db_per_km > ka_win.water_vapor_db_per_km);
+    assert!((h2o_peak.total_loss_db - 2.0 * h2o_peak.specific_db_per_km).abs() < 1e-12);
+
+    let humid = mk(22.235, 1.0, 15.0);
+    assert!((humid.oxygen_db_per_km - h2o_peak.oxygen_db_per_km).abs() < 1e-12);
+    assert!(humid.water_vapor_db_per_km > h2o_peak.water_vapor_db_per_km);
+
+    let o2_54 = mk(54.0, 1.0, 7.5);
+    let o2_60 = mk(60.0, 2.0, 7.5);
+    let o2_62 = mk(62.0, 1.0, 7.5);
+    let o2_66 = mk(66.0, 1.0, 7.5);
+    let o2_119 = mk(118.75, 1.0, 7.5);
+    let wv_183 = mk(183.31, 1.0, 7.5);
+    assert!((o2_60.oxygen_db_per_km - 15.0).abs() < 1e-9);
+    assert!(o2_60.oxygen_db_per_km > o2_54.oxygen_db_per_km);
+    assert!(o2_60.oxygen_db_per_km > o2_62.oxygen_db_per_km);
+    assert!(o2_62.oxygen_db_per_km > o2_66.oxygen_db_per_km);
+    assert!((o2_119.oxygen_db_per_km - 1.378_992).abs() < 1e-5);
+    assert!((wv_183.water_vapor_db_per_km - 28.681_136).abs() < 1e-4);
+}
