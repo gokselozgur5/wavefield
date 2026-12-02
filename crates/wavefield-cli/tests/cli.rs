@@ -1301,3 +1301,31 @@ fn aperture_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn dish_json_outputs() {
+    let xband = run(&["dish", "--diameter-m", "1", "--freq-ghz", "10", "--json"]);
+    assert!(xband.status.success());
+    let xjs = String::from_utf8_lossy(&xband.stdout);
+    assert!(
+        xjs.contains("\"wavelength_m\":0.029979") && xjs.contains("\"gain_linear\":6039.778740")
+    );
+    assert!(xjs.contains("\"gain_dbi\":37.8102") && xjs.contains("\"beamwidth_3db_deg\":2.0985"));
+
+    let sband = run(&[
+        "dish",
+        "--diameter-m",
+        "2.4",
+        "--freq-ghz",
+        "2.4",
+        "--efficiency",
+        "0.65",
+        "--json",
+    ]);
+    assert!(sband.status.success());
+    let sjs = String::from_utf8_lossy(&sband.stdout);
+    assert!(
+        sjs.contains("\"wavelength_m\":0.124914") && sjs.contains("\"gain_linear\":2368.190655")
+    );
+    assert!(sjs.contains("\"gain_dbi\":33.7442") && sjs.contains("\"beamwidth_3db_deg\":3.6433"));
+}
