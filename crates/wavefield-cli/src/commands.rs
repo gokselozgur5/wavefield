@@ -209,3 +209,28 @@ pub fn run_beam(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_doppler(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::doppler_shift(rf::DopplerInput {
+        freq_ghz: arg(args, "--freq-ghz")?,
+        velocity_mps: arg(args, "--velocity-mps")?,
+        angle_deg: opt_arg(args, "--angle-deg", 0.0)?,
+    })?;
+    if json {
+        let tc = r
+            .coherence_time_s
+            .map_or_else(|| "null".to_string(), |t| format!("{t:.6}"));
+        Ok(format!(
+            "{{\"wavelength_m\":{:.6},\"doppler_shift_hz\":{:.4},\"observed_freq_ghz\":{:.9},\"coherence_time_s\":{tc}}}",
+            r.wavelength_m, r.doppler_shift_hz, r.observed_freq_ghz
+        ))
+    } else {
+        let tc = r
+            .coherence_time_s
+            .map_or_else(|| "inf".to_string(), |t| format!("{t:.6} s"));
+        Ok(format!(
+            "Wavelength: {:.4} m | Doppler Shift: {:.2} Hz | Observed Freq: {:.9} GHz | Coherence Time: {tc}",
+            r.wavelength_m, r.doppler_shift_hz, r.observed_freq_ghz
+        ))
+    }
+}
