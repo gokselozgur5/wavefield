@@ -1197,3 +1197,32 @@ fn slant_text_outputs() {
         "Slant Range: 500.36 km | Elevation: -1.10 deg | Round-Trip Delay: 3.3381 ms | Above Horizon: false"
     ));
 }
+
+#[test]
+fn slant_invalid_and_missing_flags() {
+    for (a, g) in [
+        ("0", "100"),
+        ("-1", "100"),
+        ("NaN", "100"),
+        ("inf", "100"),
+        ("bad", "100"),
+        ("550", "-0.1"),
+        ("550", "-10"),
+        ("550", "NaN"),
+        ("550", "inf"),
+        ("550", "bad"),
+    ] {
+        assert!(!run(&["slant", "--altitude-km", a, "--ground-km", g])
+            .status
+            .success());
+    }
+    for missing in [
+        &["slant"][..],
+        &["slant", "--altitude-km", "550"][..],
+        &["slant", "--ground-km", "100"][..],
+        &["slant", "--altitude-km", "550", "--ground-km"][..],
+        &["slant", "--ground-km", "100", "--altitude-km"][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
