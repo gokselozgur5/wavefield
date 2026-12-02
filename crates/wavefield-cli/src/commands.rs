@@ -429,3 +429,21 @@ pub fn run_slant(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_aperture(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::effective_aperture(rf::ApertureInput {
+        freq_ghz: arg(args, "--freq-ghz")?,
+        gain_dbi: arg(args, "--gain-dbi")?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"wavelength_m\":{:.6},\"gain_linear\":{:.6},\"effective_area_m2\":{:.6},\"equivalent_diameter_m\":{:.6}}}",
+            r.wavelength_m, r.gain_linear, r.effective_area_m2, r.equivalent_diameter_m
+        ))
+    } else {
+        Ok(format!(
+            "Wavelength: {:.4} m | Gain: {:.4} linear | Effective Area: {:.6} m^2 | Equivalent Diameter: {:.4} m",
+            r.wavelength_m, r.gain_linear, r.effective_area_m2, r.equivalent_diameter_m
+        ))
+    }
+}
