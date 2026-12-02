@@ -57,3 +57,37 @@ impl PowerInput {
         Ok(())
     }
 }
+
+fn clean_zero(v: f64) -> f64 {
+    if v == 0.0 {
+        0.0
+    } else {
+        v
+    }
+}
+
+/// Convert RF power in dBm to Watts, dBW, RMS voltage, and dBV for a system impedance `z0_ohm`.
+pub fn power_convert(input: PowerInput) -> Result<PowerResult, PowerError> {
+    input.validate()?;
+    let dbw = clean_zero(input.dbm - 30.0);
+    let watts = 10.0_f64.powf(dbw / 10.0);
+    let prod = watts * input.z0_ohm;
+    let vrms = if prod.is_finite() && prod >= f64::MIN_POSITIVE {
+        prod.sqrt()
+    } else {
+        watts.sqrt() * input.z0_ohm.sqrt()
+    };
+    let dbv = if vrms == 0.0 {
+        None
+    } else if vrms.is_finite() {
+        Some(clean_zero(20.0 * vrms.log10()))
+    } else {
+        Some(clean_zero(dbw + 10.0 * input.z0_ohm.log10()))
+    };
+    Ok(PowerResult {
+        watts,
+        dbw,
+        vrms,
+        dbv,
+    })
+}
