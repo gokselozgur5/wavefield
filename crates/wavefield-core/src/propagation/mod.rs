@@ -7,6 +7,7 @@ mod delay_spread;
 mod diffraction;
 mod doppler;
 mod link_budget;
+mod polarization;
 mod radar;
 mod two_ray;
 
@@ -17,6 +18,7 @@ pub use delay_spread::*;
 pub use diffraction::*;
 pub use doppler::*;
 pub use link_budget::*;
+pub use polarization::*;
 pub use radar::*;
 pub use two_ray::*;
 
