@@ -484,3 +484,37 @@ fn doppler_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn delay_spread_json_outputs() {
+    let json_out = run(&[
+        "delay-spread",
+        "--delays-ns",
+        "0,100",
+        "--powers-db",
+        "0,0",
+        "--json",
+    ]);
+    assert!(json_out.status.success());
+    let js = String::from_utf8_lossy(&json_out.stdout);
+    assert!(js.contains("\"mean_excess_delay_ns\":50.0000"));
+    assert!(js.contains("\"rms_delay_spread_ns\":50.0000"));
+    assert!(js.contains("\"coherence_bw_50_hz\":4000000.0000"));
+    assert!(js.contains("\"coherence_bw_90_hz\":400000.0000"));
+
+    let single_json = run(&[
+        "delay-spread",
+        "--delays-ns",
+        "10",
+        "--powers-db",
+        "-5",
+        "--json",
+    ]);
+    assert!(single_json.status.success());
+    let sjs = String::from_utf8_lossy(&single_json.stdout);
+    assert!(sjs.contains("\"mean_excess_delay_ns\":10.0000"));
+    assert!(sjs.contains("\"rms_delay_spread_ns\":0.0000"));
+    assert!(
+        sjs.contains("\"coherence_bw_50_hz\":null") && sjs.contains("\"coherence_bw_90_hz\":null")
+    );
+}
