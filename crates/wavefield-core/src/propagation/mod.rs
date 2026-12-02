@@ -3,6 +3,7 @@
 mod aperture;
 mod band;
 mod beam;
+mod brewster;
 mod capacity;
 mod cascade;
 mod coax;
@@ -29,6 +30,7 @@ mod waveguide;
 pub use aperture::*;
 pub use band::*;
 pub use beam::*;
+pub use brewster::*;
 pub use capacity::*;
 pub use cascade::*;
 pub use coax::*;
