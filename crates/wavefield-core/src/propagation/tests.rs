@@ -660,3 +660,38 @@ fn test_delay_spread_rejects_empty_mismatched_and_invalid_inputs() {
         );
     }
 }
+
+#[test]
+fn test_diffraction_loss_physics_symmetry_and_clearance() {
+    let mk = |d1_km, d2_km, h| {
+        diffraction_loss(DiffractionInput {
+            freq_ghz: 2.4,
+            d1_km,
+            d2_km,
+            obstacle_height_m: h,
+        })
+        .unwrap()
+    };
+    let grazing = mk(1.0, 1.0, -0.0);
+    assert!((grazing.wavelength_m - SPEED_OF_LIGHT / 2.4e9).abs() < 1e-12);
+    assert_eq!(grazing.fresnel_v, 0.0);
+    assert!(!grazing.fresnel_v.is_sign_negative());
+    assert!((grazing.loss_db - 6.032_852_209).abs() < 1e-8);
+
+    let blocked = mk(1.0, 1.0, 5.0);
+    assert!((blocked.fresnel_v - 0.894_736_737).abs() < 1e-8);
+    assert!((blocked.loss_db - 13.228_131_476).abs() < 1e-8);
+
+    let swap_a = mk(1.0, 3.0, 4.0);
+    let swap_b = mk(3.0, 1.0, 4.0);
+    assert!((swap_a.fresnel_v - swap_b.fresnel_v).abs() < 1e-12);
+    assert!((swap_a.loss_db - swap_b.loss_db).abs() < 1e-12);
+
+    let partial_clear = mk(1.0, 1.0, -2.0);
+    assert!(partial_clear.fresnel_v > -0.78 && partial_clear.fresnel_v < 0.0);
+    assert!(partial_clear.loss_db > 0.0 && partial_clear.loss_db < grazing.loss_db);
+
+    let deep_clear = mk(1.0, 1.0, -5.0);
+    assert!(deep_clear.fresnel_v <= -0.78);
+    assert_eq!(deep_clear.loss_db, 0.0);
+}
