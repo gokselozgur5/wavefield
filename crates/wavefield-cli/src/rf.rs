@@ -654,4 +654,30 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_waveguide_te10() {
+        let r = waveguide_te10(WaveguideInput {
+            width_mm: 22.86,
+            freq_ghz: 10.0,
+        })
+        .unwrap();
+        assert!(r.propagating);
+        assert!((r.cutoff_freq_ghz - 6.557_140_376).abs() < 1e-8);
+        assert!((r.guide_wavelength_mm.unwrap() - 39.707_119_211).abs() < 1e-8);
+        assert!((r.wave_impedance_ohm.unwrap() - 498.974_376_309).abs() < 1e-8);
+
+        let cut = waveguide_te10(WaveguideInput {
+            width_mm: 22.86,
+            freq_ghz: 5.0,
+        })
+        .unwrap();
+        assert!(!cut.propagating && cut.guide_wavelength_mm.is_none());
+
+        assert!(waveguide_te10(WaveguideInput {
+            width_mm: 0.0,
+            freq_ghz: 10.0,
+        })
+        .is_err());
+    }
 }
