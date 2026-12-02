@@ -1213,3 +1213,31 @@ fn test_slant_range_rejects_invalid_and_non_finite_inputs() {
     assert!((geo.round_trip_delay_ms - 238.738_494_215).abs() < 1e-7);
     assert!(geo.above_horizon);
 }
+
+#[test]
+fn test_effective_aperture_physics_and_scaling() {
+    let mk = |freq_ghz, gain_dbi| effective_aperture(ApertureInput { freq_ghz, gain_dbi }).unwrap();
+
+    let iso_1g = mk(1.0, -0.0);
+    assert!((iso_1g.wavelength_m - 0.299_792_458).abs() < 1e-12);
+    assert_eq!(iso_1g.gain_linear, 1.0);
+    assert!((iso_1g.effective_area_m2 - 0.007_152_066_466).abs() < 1e-11);
+    assert!((iso_1g.equivalent_diameter_m - 0.095_426_903_185).abs() < 1e-11);
+
+    let iso_2g = mk(2.0, 0.0);
+    assert!((iso_2g.effective_area_m2 - 0.25 * iso_1g.effective_area_m2).abs() < 1e-12);
+    assert!((iso_2g.equivalent_diameter_m - 0.5 * iso_1g.equivalent_diameter_m).abs() < 1e-12);
+
+    let dish = mk(10.0, 30.0);
+    assert!((dish.wavelength_m - 0.029_979_245_8).abs() < 1e-12);
+    assert!((dish.gain_linear - 1_000.0).abs() < 1e-9);
+    assert!((dish.effective_area_m2 - 0.071_520_664_663).abs() < 1e-11);
+    assert!((dish.equivalent_diameter_m - 0.301_766_364_120).abs() < 1e-11);
+    let area_from_diam = std::f64::consts::PI * (0.5 * dish.equivalent_diameter_m).powi(2);
+    assert!((area_from_diam - dish.effective_area_m2).abs() < 1e-14);
+
+    let lossy = mk(2.4, -3.0);
+    assert!((lossy.gain_linear - 0.501_187_233_627).abs() < 1e-11);
+    assert!((lossy.effective_area_m2 - 0.000_622_313_265).abs() < 1e-11);
+    assert!((lossy.equivalent_diameter_m - 0.028_148_780_761).abs() < 1e-11);
+}
