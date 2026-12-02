@@ -9,9 +9,10 @@ pub use propagation::{
     ApertureInput, ApertureResult, BandInput, BandResult, BeamInput, BeamResult, CapacityInput,
     CapacityResult, CascadeResult, CascadeStage, DelaySpreadInput, DelaySpreadResult,
     DiffractionInput, DiffractionResult, DishInput, DishResult, DopplerInput, DopplerResult,
-    EirpInput, EirpResult, GasInput, GasResult, HorizonInput, HorizonResult, PolarizationInput,
-    PolarizationResult, RadarInput, RadarResult, RainInput, RainResult, SkinDepthInput,
-    SkinDepthResult, SlantInput, SlantResult, TwoRayInput, TwoRayResult, VswrInput, VswrResult,
+    EirpInput, EirpResult, GasInput, GasResult, HorizonInput, HorizonResult, NoiseInput,
+    NoiseResult, PolarizationInput, PolarizationResult, RadarInput, RadarResult, RainInput,
+    RainResult, SkinDepthInput, SkinDepthResult, SlantInput, SlantResult, TwoRayInput,
+    TwoRayResult, VswrInput, VswrResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -170,6 +171,10 @@ pub fn eirp_power(input: EirpInput) -> Result<EirpResult, String> {
 
 pub fn band_info(input: BandInput) -> Result<BandResult, String> {
     propagation::band_info(input).map_err(|e| e.to_string())
+}
+
+pub fn thermal_noise(input: NoiseInput) -> Result<NoiseResult, String> {
+    propagation::thermal_noise(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
