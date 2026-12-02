@@ -1019,3 +1019,40 @@ fn rain_text_outputs() {
         "k: 0.205091 | alpha: 0.9679 | Specific Attenuation: 4.6236 dB/km | Total Rain Loss: 9.25 dB"
     ));
 }
+
+#[test]
+fn rain_invalid_and_missing_flags() {
+    for (f, r, d) in [
+        ("0", "25", "2"),
+        ("-1", "25", "2"),
+        ("NaN", "25", "2"),
+        ("28", "-0.1", "2"),
+        ("28", "inf", "2"),
+        ("28", "25", "0"),
+        ("28", "25", "-2"),
+        ("28", "25", "NaN"),
+        ("bad", "25", "2"),
+    ] {
+        assert!(
+            !run(&["rain", "--freq-ghz", f, "--rain-mm-hr", r, "--dist-km", d,])
+                .status
+                .success()
+        );
+    }
+    for missing in [
+        &["rain"][..],
+        &["rain", "--freq-ghz", "28", "--rain-mm-hr", "25"][..],
+        &["rain", "--freq-ghz", "28", "--dist-km", "2"][..],
+        &["rain", "--rain-mm-hr", "25", "--dist-km", "2"][..],
+        &[
+            "rain",
+            "--freq-ghz",
+            "28",
+            "--rain-mm-hr",
+            "25",
+            "--dist-km",
+        ][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
