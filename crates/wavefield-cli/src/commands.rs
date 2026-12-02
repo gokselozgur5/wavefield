@@ -289,3 +289,28 @@ pub fn run_diffraction(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_cascade(args: &[String], json: bool) -> Result<String, String> {
+    let gains_db = csv_f64_arg(args, "--gains-db")?;
+    let nfs_db = csv_f64_arg(args, "--nfs-db")?;
+    if gains_db.len() != nfs_db.len() {
+        return Err("gains and noise figures must have equal lengths".into());
+    }
+    let stages: Vec<rf::CascadeStage> = gains_db
+        .into_iter()
+        .zip(nfs_db)
+        .map(|(gain_db, nf_db)| rf::CascadeStage { gain_db, nf_db })
+        .collect();
+    let r = rf::friis_cascade(&stages)?;
+    if json {
+        Ok(format!(
+            "{{\"total_gain_db\":{:.4},\"total_noise_factor\":{:.6},\"total_nf_db\":{:.4},\"equivalent_temp_k\":{:.4}}}",
+            r.total_gain_db, r.total_noise_factor, r.total_nf_db, r.equivalent_temp_k
+        ))
+    } else {
+        Ok(format!(
+            "Total Gain: {:.2} dB | Total NF: {:.2} dB ({:.4} linear) | Equivalent Noise Temp: {:.2} K",
+            r.total_gain_db, r.total_nf_db, r.total_noise_factor, r.equivalent_temp_k
+        ))
+    }
+}
