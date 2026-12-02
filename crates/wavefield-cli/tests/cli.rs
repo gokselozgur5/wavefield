@@ -853,3 +853,46 @@ fn skin_depth_text_outputs() {
         sts.contains("Skin Depth: 0.5033 um (5.032921e-7 m) | Surface Resistance: 0.198692 Ohm")
     );
 }
+
+#[test]
+fn skin_depth_invalid_and_missing_flags() {
+    for (f, s, m) in [
+        ("0", "5.96e7", "1"),
+        ("-1", "5.96e7", "1"),
+        ("NaN", "5.96e7", "1"),
+        ("1", "0", "1"),
+        ("1", "-5.96e7", "1"),
+        ("1", "inf", "1"),
+        ("1", "5.96e7", "0"),
+        ("1", "5.96e7", "-2"),
+        ("1", "5.96e7", "bad"),
+        ("bad", "5.96e7", "1"),
+    ] {
+        assert!(!run(&[
+            "skin-depth",
+            "--freq-ghz",
+            f,
+            "--conductivity",
+            s,
+            "--mu-r",
+            m,
+        ])
+        .status
+        .success());
+    }
+    for missing in [
+        &["skin-depth"][..],
+        &["skin-depth", "--freq-ghz", "1"][..],
+        &["skin-depth", "--conductivity", "5.96e7"][..],
+        &[
+            "skin-depth",
+            "--freq-ghz",
+            "1",
+            "--conductivity",
+            "5.96e7",
+            "--mu-r",
+        ][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
