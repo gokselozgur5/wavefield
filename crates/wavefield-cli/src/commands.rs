@@ -504,3 +504,20 @@ pub fn run_eirp(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_band(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::band_info(rf::BandInput {
+        freq_ghz: arg(args, "--freq-ghz")?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"wavelength_m\":{:.6},\"period_ns\":{:.6},\"ieee_band\":\"{}\",\"itu_band\":\"{}\"}}",
+            r.wavelength_m, r.period_ns, r.ieee_band, r.itu_band
+        ))
+    } else {
+        Ok(format!(
+            "Wavelength: {:.4} m | Period: {:.4} ns | IEEE Band: {} | ITU Band: {}",
+            r.wavelength_m, r.period_ns, r.ieee_band, r.itu_band
+        ))
+    }
+}
