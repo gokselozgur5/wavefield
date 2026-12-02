@@ -99,3 +99,45 @@ fn link_budget_gains_loss_and_fade_margin_json() {
     assert!(s.contains("\"eirp_dbm\":26.0000") && s.contains("\"total_loss_db\":"));
     assert!(s.contains("\"fade_margin_db\":") && s.contains("\"link_viable\":true"));
 }
+
+#[test]
+fn link_budget_text_non_viable_and_invalid_flags() {
+    let weak = run(&[
+        "link-budget",
+        "--freq-ghz",
+        "5.8",
+        "--dist-km",
+        "50.0",
+        "--tx-dbm",
+        "10.0",
+    ]);
+    assert!(weak.status.success());
+    let s = String::from_utf8_lossy(&weak.stdout);
+    assert!(s.contains("EIRP:") && s.contains("Fade Margin:") && s.contains("Viable: false"));
+    assert!(!run(&[
+        "link-budget",
+        "--freq-ghz",
+        "2.4",
+        "--dist-km",
+        "1.0",
+        "--tx-dbm",
+        "20",
+        "--loss-db",
+        "-1"
+    ])
+    .status
+    .success());
+    assert!(!run(&[
+        "link-budget",
+        "--freq-ghz",
+        "2.4",
+        "--dist-km",
+        "1.0",
+        "--tx-dbm",
+        "20",
+        "--rx-sens-dbm",
+        "bad"
+    ])
+    .status
+    .success());
+}
