@@ -3075,3 +3075,33 @@ fn pulse_radar_invalid_flags() {
         assert!(!run(&args).status.success());
     }
 }
+
+#[test]
+fn pulse_radar_missing_flags() {
+    for missing in [
+        &["pulse-radar"][..],
+        &["pulse-radar", "--freq-ghz", "10"][..],
+        &["pulse-radar", "--freq-ghz", "10", "--prf-hz", "1000"][..],
+        &[
+            "pulse-radar",
+            "--freq-ghz",
+            "10",
+            "--prf-hz",
+            "1000",
+            "--pulse-us",
+            "10",
+        ][..],
+        &[
+            "pulse-radar",
+            "--freq-ghz",
+            "10",
+            "--prf-hz",
+            "1000",
+            "--pulse-us",
+            "10",
+            "--peak-w",
+        ][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
