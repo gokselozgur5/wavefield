@@ -2,12 +2,14 @@
 
 mod beam;
 mod capacity;
+mod doppler;
 mod link_budget;
 mod radar;
 mod two_ray;
 
 pub use beam::*;
 pub use capacity::*;
+pub use doppler::*;
 pub use link_budget::*;
 pub use radar::*;
 pub use two_ray::*;
