@@ -1817,3 +1817,28 @@ fn coax_json_outputs() {
             && ajs.contains("\"te11_cutoff_ghz\":19.0093")
     );
 }
+
+#[test]
+fn coax_text_outputs() {
+    let ptfe = run(&["coax", "--inner-mm", "0.9", "--outer-mm", "2.95"]);
+    assert!(ptfe.status.success());
+    let pts = String::from_utf8_lossy(&ptfe.stdout);
+    assert!(pts.contains(
+        "Impedance: 49.12 Ohm | Velocity Factor: 0.6901 | Delay: 4.8338 ns/m | TE11 Cutoff: 34.2082 GHz"
+    ));
+
+    let air = run(&[
+        "coax",
+        "--inner-mm",
+        "3.04",
+        "--outer-mm",
+        "7.0",
+        "--er",
+        "1.0",
+    ]);
+    assert!(air.status.success());
+    let ats = String::from_utf8_lossy(&air.stdout);
+    assert!(ats.contains(
+        "Impedance: 50.01 Ohm | Velocity Factor: 1.0000 | Delay: 3.3356 ns/m | TE11 Cutoff: 19.0093 GHz"
+    ));
+}
