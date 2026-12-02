@@ -1438,3 +1438,28 @@ fn horizon_json_outputs() {
     );
     assert!(gjs.contains("\"rx_horizon_km\":35.6961") && gjs.contains("\"max_los_km\":71.3922"));
 }
+
+#[test]
+fn horizon_text_outputs() {
+    let std = run(&["horizon", "--tx-height-m", "50", "--rx-height-m", "10"]);
+    assert!(std.status.success());
+    let sts = String::from_utf8_lossy(&std.stdout);
+    assert!(sts.contains(
+        "Effective Radius: 8494.67 km | Tx Horizon: 29.15 km | Rx Horizon: 13.03 km | Max LOS: 42.18 km"
+    ));
+
+    let super_ref = run(&[
+        "horizon",
+        "--tx-height-m",
+        "30",
+        "--rx-height-m",
+        "2",
+        "--k-factor",
+        "2",
+    ]);
+    assert!(super_ref.status.success());
+    let rts = String::from_utf8_lossy(&super_ref.stdout);
+    assert!(rts.contains(
+        "Effective Radius: 12742.00 km | Tx Horizon: 27.65 km | Rx Horizon: 7.14 km | Max LOS: 34.79 km"
+    ));
+}
