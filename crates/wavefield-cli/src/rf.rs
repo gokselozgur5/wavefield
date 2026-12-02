@@ -780,4 +780,25 @@ mod tests {
 
         assert!(brewster_angle(BrewsterInput { er1: 0.9, er2: 1.0 }).is_err());
     }
+
+    #[test]
+    fn computes_snell_refraction() {
+        let r = snell_refraction(SnellInput {
+            er1: 1.0,
+            er2: 2.25,
+            incident_deg: 30.0,
+        })
+        .unwrap();
+        assert!(!r.total_internal_reflection);
+        assert!((r.transmitted_deg.unwrap() - 19.471_220_634).abs() < 1e-8);
+        assert!((r.gamma_te_mag - 0.240_408_206).abs() < 1e-8);
+        assert!((r.gamma_tm_mag - 0.158_899_800).abs() < 1e-8);
+
+        assert!(snell_refraction(SnellInput {
+            er1: 1.0,
+            er2: 2.25,
+            incident_deg: 95.0,
+        })
+        .is_err());
+    }
 }
