@@ -2238,3 +2238,50 @@ fn test_snell_refraction_extreme_scales_and_signed_zero() {
         .unwrap()
         .is_sign_positive());
 }
+
+#[test]
+fn test_snell_refraction_strict_validation() {
+    let base = SnellInput {
+        er1: 1.0,
+        er2: 2.25,
+        incident_deg: 30.0,
+    };
+    let er_bad = &[
+        0.999,
+        0.0,
+        -0.0,
+        -1.0,
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+    ];
+    let ang_bad = &[-0.001, 90.001, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    type Case = (&'static [f64], fn(&mut SnellInput, f64), SnellError);
+    let cases: &[Case] = &[
+        (er_bad, |s, v| s.er1 = v, SnellError::InvalidEr1),
+        (er_bad, |s, v| s.er2 = v, SnellError::InvalidEr2),
+        (
+            ang_bad,
+            |s, v| s.incident_deg = v,
+            SnellError::InvalidIncidentDeg,
+        ),
+    ];
+    for (vals, set, exp) in cases {
+        for &v in *vals {
+            let mut input = base;
+            set(&mut input, v);
+            let err = snell_refraction(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+    assert_eq!(
+        snell_refraction(SnellInput {
+            er1: 0.5,
+            er2: 0.5,
+            incident_deg: -5.0
+        })
+        .unwrap_err(),
+        SnellError::InvalidEr1
+    );
+}
