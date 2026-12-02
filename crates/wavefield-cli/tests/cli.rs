@@ -1702,3 +1702,40 @@ fn noise_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn waveguide_json_outputs() {
+    let prop = run(&[
+        "waveguide",
+        "--width-mm",
+        "22.86",
+        "--freq-ghz",
+        "10",
+        "--json",
+    ]);
+    assert!(prop.status.success());
+    let pjs = String::from_utf8_lossy(&prop.stdout);
+    assert!(
+        pjs.contains("\"cutoff_freq_ghz\":6.5571")
+            && pjs.contains("\"propagating\":true")
+            && pjs.contains("\"guide_wavelength_mm\":39.7071")
+            && pjs.contains("\"wave_impedance_ohm\":498.9744")
+    );
+
+    let cut = run(&[
+        "waveguide",
+        "--width-mm",
+        "22.86",
+        "--freq-ghz",
+        "5",
+        "--json",
+    ]);
+    assert!(cut.status.success());
+    let cjs = String::from_utf8_lossy(&cut.stdout);
+    assert!(
+        cjs.contains("\"cutoff_freq_ghz\":6.5571")
+            && cjs.contains("\"propagating\":false")
+            && cjs.contains("\"guide_wavelength_mm\":null")
+            && cjs.contains("\"wave_impedance_ohm\":null")
+    );
+}
