@@ -1,5 +1,6 @@
 //! End-to-end RF link-budget calculation types and engine.
 
+use super::fspl_db;
 use std::{error::Error, fmt};
 
 /// Input parameters for an end-to-end RF link-budget calculation.
@@ -64,3 +65,42 @@ impl fmt::Display for LinkBudgetError {
 }
 
 impl Error for LinkBudgetError {}
+
+/// Compute end-to-end RF link budget including EIRP, FSPL, losses, and fade margin.
+pub fn link_budget(input: LinkBudgetInput) -> Result<LinkBudget, LinkBudgetError> {
+    if !input.freq_hz.is_finite() || input.freq_hz <= 0.0 {
+        return Err(LinkBudgetError::InvalidFrequency);
+    }
+    if !input.distance_m.is_finite() || input.distance_m <= 0.0 {
+        return Err(LinkBudgetError::InvalidDistance);
+    }
+    if !input.misc_loss_db.is_finite() || input.misc_loss_db < 0.0 {
+        return Err(LinkBudgetError::InvalidMiscLoss);
+    }
+    if ![
+        input.tx_power_dbm,
+        input.tx_gain_dbi,
+        input.rx_gain_dbi,
+        input.rx_sensitivity_dbm,
+    ]
+    .iter()
+    .all(|v| v.is_finite())
+    {
+        return Err(LinkBudgetError::NonFiniteLevel);
+    }
+
+    let eirp_dbm = input.tx_power_dbm + input.tx_gain_dbi;
+    let fspl_db = fspl_db(input.distance_m, input.freq_hz);
+    let total_loss_db = fspl_db + input.misc_loss_db;
+    let rx_power_dbm = eirp_dbm + input.rx_gain_dbi - total_loss_db;
+    let fade_margin_db = rx_power_dbm - input.rx_sensitivity_dbm;
+
+    Ok(LinkBudget {
+        eirp_dbm,
+        fspl_db,
+        total_loss_db,
+        rx_power_dbm,
+        fade_margin_db,
+        link_viable: fade_margin_db >= 0.0,
+    })
+}
