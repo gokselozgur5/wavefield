@@ -1785,3 +1785,35 @@ fn waveguide_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn coax_json_outputs() {
+    let ptfe = run(&["coax", "--inner-mm", "0.9", "--outer-mm", "2.95", "--json"]);
+    assert!(ptfe.status.success());
+    let pjs = String::from_utf8_lossy(&ptfe.stdout);
+    assert!(
+        pjs.contains("\"impedance_ohm\":49.1193")
+            && pjs.contains("\"velocity_factor\":0.690066")
+            && pjs.contains("\"delay_ns_per_m\":4.8338")
+            && pjs.contains("\"te11_cutoff_ghz\":34.2082")
+    );
+
+    let air = run(&[
+        "coax",
+        "--inner-mm",
+        "3.04",
+        "--outer-mm",
+        "7.0",
+        "--er",
+        "1.0",
+        "--json",
+    ]);
+    assert!(air.status.success());
+    let ajs = String::from_utf8_lossy(&air.stdout);
+    assert!(
+        ajs.contains("\"impedance_ohm\":50.0085")
+            && ajs.contains("\"velocity_factor\":1.000000")
+            && ajs.contains("\"delay_ns_per_m\":3.3356")
+            && ajs.contains("\"te11_cutoff_ghz\":19.0093")
+    );
+}
