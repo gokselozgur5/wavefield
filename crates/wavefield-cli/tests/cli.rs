@@ -2185,3 +2185,44 @@ fn brewster_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn snell_json_outputs() {
+    let refract = run(&[
+        "snell",
+        "--er1",
+        "1",
+        "--er2",
+        "2.25",
+        "--incident-deg",
+        "30",
+        "--json",
+    ]);
+    assert!(refract.status.success());
+    let rjs = String::from_utf8_lossy(&refract.stdout);
+    assert!(
+        rjs.contains("\"transmitted_deg\":19.4712")
+            && rjs.contains("\"total_internal_reflection\":false")
+            && rjs.contains("\"gamma_te_mag\":0.240408")
+            && rjs.contains("\"gamma_tm_mag\":0.158900")
+    );
+
+    let tir = run(&[
+        "snell",
+        "--er1",
+        "2.25",
+        "--er2",
+        "1",
+        "--incident-deg",
+        "45",
+        "--json",
+    ]);
+    assert!(tir.status.success());
+    let tjs = String::from_utf8_lossy(&tir.stdout);
+    assert!(
+        tjs.contains("\"transmitted_deg\":null")
+            && tjs.contains("\"total_internal_reflection\":true")
+            && tjs.contains("\"gamma_te_mag\":1.000000")
+            && tjs.contains("\"gamma_tm_mag\":1.000000")
+    );
+}
