@@ -350,3 +350,26 @@ pub fn run_skin_depth(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_vswr(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::vswr_mismatch(rf::VswrInput {
+        vswr: arg(args, "--vswr")?,
+    })?;
+    if json {
+        let rl = r
+            .return_loss_db
+            .map_or_else(|| "null".into(), |db| format!("{db:.4}"));
+        Ok(format!(
+            "{{\"reflection_coeff\":{:.6},\"reflected_power_ratio\":{:.6},\"transmitted_power_ratio\":{:.6},\"return_loss_db\":{rl},\"mismatch_loss_db\":{:.4}}}",
+            r.reflection_coeff, r.reflected_power_ratio, r.transmitted_power_ratio, r.mismatch_loss_db
+        ))
+    } else {
+        let rl = r
+            .return_loss_db
+            .map_or_else(|| "inf".into(), |db| format!("{db:.2} dB"));
+        Ok(format!(
+            "|Gamma|: {:.4} | Reflected Power: {:.4} | Transmitted Power: {:.4} | Return Loss: {rl} | Mismatch Loss: {:.2} dB",
+            r.reflection_coeff, r.reflected_power_ratio, r.transmitted_power_ratio, r.mismatch_loss_db
+        ))
+    }
+}

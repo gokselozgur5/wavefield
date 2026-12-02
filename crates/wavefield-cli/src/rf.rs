@@ -9,7 +9,7 @@ pub use propagation::{
     BeamInput, BeamResult, CapacityInput, CapacityResult, CascadeResult, CascadeStage,
     DelaySpreadInput, DelaySpreadResult, DiffractionInput, DiffractionResult, DopplerInput,
     DopplerResult, PolarizationInput, PolarizationResult, RadarInput, RadarResult, SkinDepthInput,
-    SkinDepthResult, TwoRayInput, TwoRayResult,
+    SkinDepthResult, TwoRayInput, TwoRayResult, VswrInput, VswrResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -132,6 +132,10 @@ pub fn polarization_loss(input: PolarizationInput) -> Result<PolarizationResult,
 
 pub fn skin_depth(input: SkinDepthInput) -> Result<SkinDepthResult, String> {
     propagation::skin_depth(input).map_err(|e| e.to_string())
+}
+
+pub fn vswr_mismatch(input: VswrInput) -> Result<VswrResult, String> {
+    propagation::vswr_mismatch(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
