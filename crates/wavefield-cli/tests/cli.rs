@@ -1112,3 +1112,34 @@ fn gas_text_outputs() {
         "Oxygen: 15.0000 dB/km | Water Vapor: 0.4239 dB/km | Specific Attenuation: 15.4239 dB/km | Total Gas Loss: 30.85 dB"
     ));
 }
+
+#[test]
+fn gas_invalid_and_missing_flags() {
+    for (f, d, w) in [
+        ("0", "2", "7.5"),
+        ("-1", "2", "7.5"),
+        ("NaN", "2", "7.5"),
+        ("bad", "2", "7.5"),
+        ("60", "0", "7.5"),
+        ("60", "-2", "7.5"),
+        ("60", "NaN", "7.5"),
+        ("60", "2", "-0.1"),
+        ("60", "2", "inf"),
+        ("60", "2", "bad"),
+    ] {
+        assert!(
+            !run(&["gas", "--freq-ghz", f, "--dist-km", d, "--vapor-g-m3", w])
+                .status
+                .success()
+        );
+    }
+    for missing in [
+        &["gas"][..],
+        &["gas", "--freq-ghz", "60"][..],
+        &["gas", "--dist-km", "2"][..],
+        &["gas", "--freq-ghz", "60", "--dist-km"][..],
+        &["gas", "--freq-ghz", "60", "--dist-km", "2", "--vapor-g-m3"][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
