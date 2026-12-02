@@ -30,8 +30,9 @@ fn main() -> ExitCode {
         Some("eirp") => commands::run_eirp(&args, json),
         Some("band") => commands::run_band(&args, json),
         Some("noise") => commands::run_noise(&args, json),
+        Some("waveguide") => commands::run_waveguide(&args, json),
         _ => Err(
-            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade|polarization|skin-depth|vswr|rain|gas|slant|aperture|dish|horizon|eirp|band|noise> [options] [--json]"
+            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade|polarization|skin-depth|vswr|rain|gas|slant|aperture|dish|horizon|eirp|band|noise|waveguide> [options] [--json]"
                 .into(),
         ),
     };

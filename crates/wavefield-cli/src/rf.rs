@@ -12,7 +12,7 @@ pub use propagation::{
     EirpInput, EirpResult, GasInput, GasResult, HorizonInput, HorizonResult, NoiseInput,
     NoiseResult, PolarizationInput, PolarizationResult, RadarInput, RadarResult, RainInput,
     RainResult, SkinDepthInput, SkinDepthResult, SlantInput, SlantResult, TwoRayInput,
-    TwoRayResult, VswrInput, VswrResult,
+    TwoRayResult, VswrInput, VswrResult, WaveguideInput, WaveguideResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -175,6 +175,10 @@ pub fn band_info(input: BandInput) -> Result<BandResult, String> {
 
 pub fn thermal_noise(input: NoiseInput) -> Result<NoiseResult, String> {
     propagation::thermal_noise(input).map_err(|e| e.to_string())
+}
+
+pub fn waveguide_te10(input: WaveguideInput) -> Result<WaveguideResult, String> {
+    propagation::waveguide_te10(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
