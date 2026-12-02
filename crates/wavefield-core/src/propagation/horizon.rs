@@ -2,6 +2,30 @@
 
 use std::{error::Error, fmt};
 
+/// Input parameters for terrestrial radio-horizon and LOS range calculation.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct HorizonInput {
+    /// Transmitter antenna height above local ground in meters (must be finite and non-negative).
+    pub tx_height_m: f64,
+    /// Receiver antenna height above local ground in meters (must be finite and non-negative).
+    pub rx_height_m: f64,
+    /// Effective Earth radius factor (must be finite and positive; standard 4/3-Earth is `4.0 / 3.0`).
+    pub k_factor: f64,
+}
+
+/// Computed effective Earth radius, individual radio horizons, and total LOS range.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct HorizonResult {
+    /// Effective Earth radius accounting for atmospheric refraction in kilometers.
+    pub effective_radius_km: f64,
+    /// Transmitter radio horizon distance in kilometers.
+    pub tx_horizon_km: f64,
+    /// Receiver radio horizon distance in kilometers.
+    pub rx_horizon_km: f64,
+    /// Maximum terrestrial line-of-sight range in kilometers (`tx_horizon_km + rx_horizon_km`).
+    pub max_los_km: f64,
+}
+
 /// Validation errors for terrestrial radio-horizon calculations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum HorizonError {
@@ -25,3 +49,19 @@ impl fmt::Display for HorizonError {
 }
 
 impl Error for HorizonError {}
+
+impl HorizonInput {
+    /// Validate finite non-negative heights and finite positive `k_factor`.
+    pub fn validate(self) -> Result<(), HorizonError> {
+        if !self.tx_height_m.is_finite() || self.tx_height_m < 0.0 {
+            return Err(HorizonError::InvalidTxHeight);
+        }
+        if !self.rx_height_m.is_finite() || self.rx_height_m < 0.0 {
+            return Err(HorizonError::InvalidRxHeight);
+        }
+        if !self.k_factor.is_finite() || self.k_factor <= 0.0 {
+            return Err(HorizonError::InvalidKFactor);
+        }
+        Ok(())
+    }
+}
