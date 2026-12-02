@@ -1015,3 +1015,38 @@ fn test_rain_attenuation_physics_and_itu_bands() {
     assert!(ka.specific_attenuation_db_per_km < v_band.specific_attenuation_db_per_km);
     assert!(v_band.specific_attenuation_db_per_km < w_band.specific_attenuation_db_per_km);
 }
+
+#[test]
+fn test_rain_attenuation_rejects_invalid_and_non_finite_inputs() {
+    let base = RainInput {
+        freq_ghz: 28.0,
+        rain_rate_mm_hr: 25.0,
+        dist_km: 2.0,
+    };
+    type RainCase = (&'static [f64], fn(&mut RainInput, f64), RainError);
+    let pos_bad = &[0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let non_neg_bad = &[-0.001, -10.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let cases: &[RainCase] = &[
+        (pos_bad, |r, v| r.freq_ghz = v, RainError::InvalidFrequency),
+        (
+            non_neg_bad,
+            |r, v| r.rain_rate_mm_hr = v,
+            RainError::InvalidRainRate,
+        ),
+        (pos_bad, |r, v| r.dist_km = v, RainError::InvalidDistance),
+    ];
+    for (vals, set, exp) in cases {
+        for &v in *vals {
+            let mut input = base;
+            set(&mut input, v);
+            let err = rain_attenuation(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+    assert!(rain_attenuation(RainInput {
+        rain_rate_mm_hr: 0.0,
+        ..base
+    })
+    .is_ok());
+}
