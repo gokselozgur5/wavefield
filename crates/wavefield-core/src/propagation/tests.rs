@@ -695,3 +695,42 @@ fn test_diffraction_loss_physics_symmetry_and_clearance() {
     assert!(deep_clear.fresnel_v <= -0.78);
     assert_eq!(deep_clear.loss_db, 0.0);
 }
+
+#[test]
+fn test_diffraction_loss_rejects_invalid_and_non_finite_inputs() {
+    let base = DiffractionInput {
+        freq_ghz: 2.4,
+        d1_km: 1.0,
+        d2_km: 1.0,
+        obstacle_height_m: 5.0,
+    };
+    type DiffCase = (
+        &'static [f64],
+        fn(&mut DiffractionInput, f64),
+        DiffractionError,
+    );
+    let pos_bad = &[0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let cases: &[DiffCase] = &[
+        (
+            pos_bad,
+            |d, v| d.freq_ghz = v,
+            DiffractionError::InvalidFrequency,
+        ),
+        (pos_bad, |d, v| d.d1_km = v, DiffractionError::InvalidD1),
+        (pos_bad, |d, v| d.d2_km = v, DiffractionError::InvalidD2),
+        (
+            &[f64::NAN, f64::INFINITY, f64::NEG_INFINITY],
+            |d, v| d.obstacle_height_m = v,
+            DiffractionError::NonFiniteHeight,
+        ),
+    ];
+    for (vals, set, exp) in cases {
+        for &v in *vals {
+            let mut input = base;
+            set(&mut input, v);
+            let err = diffraction_loss(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+}
