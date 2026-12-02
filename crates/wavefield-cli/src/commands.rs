@@ -762,3 +762,22 @@ pub fn run_stub(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_s11(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::s11_metrics(rf::S11Input {
+        s11_db: arg(args, "--s11-db")?,
+    })?;
+    if json {
+        let vswr = r.vswr.map_or_else(|| "null".into(), |v| format!("{v:.4}"));
+        Ok(format!(
+            "{{\"reflection_coeff\":{:.6},\"vswr\":{vswr},\"reflected_power_pct\":{:.4},\"transmitted_power_pct\":{:.4},\"return_loss_db\":{:.4}}}",
+            r.reflection_coeff, r.reflected_power_pct, r.transmitted_power_pct, r.return_loss_db
+        ))
+    } else {
+        let vswr = r.vswr.map_or_else(|| "inf".into(), |v| format!("{v:.4}"));
+        Ok(format!(
+            "|Gamma|: {:.4} | VSWR: {vswr} | Reflected Power: {:.2}% | Transmitted Power: {:.2}% | Return Loss: {:.2} dB",
+            r.reflection_coeff, r.reflected_power_pct, r.transmitted_power_pct, r.return_loss_db
+        ))
+    }
+}
