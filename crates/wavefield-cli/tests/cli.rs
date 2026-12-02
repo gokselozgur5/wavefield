@@ -188,3 +188,27 @@ fn two_ray_text_pre_crossover() {
             && s.contains("Beyond Crossover: false")
     );
 }
+
+#[test]
+fn two_ray_invalid_and_missing_flags() {
+    for (h1, h2) in [("0", "2"), ("10", "-1"), ("bad", "2")] {
+        assert!(!run(&[
+            "two-ray",
+            "--freq-ghz",
+            "2.4",
+            "--dist-km",
+            "1",
+            "--tx-height-m",
+            h1,
+            "--rx-height-m",
+            h2,
+            "--tx-dbm",
+            "20",
+        ])
+        .status
+        .success());
+    }
+    assert!(!run(&["two-ray", "--freq-ghz", "2.4", "--dist-km", "1"])
+        .status
+        .success());
+}
