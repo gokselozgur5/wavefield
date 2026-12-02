@@ -26,8 +26,9 @@ fn main() -> ExitCode {
         Some("slant") => commands::run_slant(&args, json),
         Some("aperture") => commands::run_aperture(&args, json),
         Some("dish") => commands::run_dish(&args, json),
+        Some("horizon") => commands::run_horizon(&args, json),
         _ => Err(
-            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade|polarization|skin-depth|vswr|rain|gas|slant|aperture|dish> [options] [--json]"
+            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar|beam|doppler|delay-spread|diffraction|cascade|polarization|skin-depth|vswr|rain|gas|slant|aperture|dish|horizon> [options] [--json]"
                 .into(),
         ),
     };

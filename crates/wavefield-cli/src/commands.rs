@@ -466,3 +466,22 @@ pub fn run_dish(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_horizon(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::radio_horizon(rf::HorizonInput {
+        tx_height_m: arg(args, "--tx-height-m")?,
+        rx_height_m: arg(args, "--rx-height-m")?,
+        k_factor: opt_arg(args, "--k-factor", 4.0 / 3.0)?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"effective_radius_km\":{:.4},\"tx_horizon_km\":{:.4},\"rx_horizon_km\":{:.4},\"max_los_km\":{:.4}}}",
+            r.effective_radius_km, r.tx_horizon_km, r.rx_horizon_km, r.max_los_km
+        ))
+    } else {
+        Ok(format!(
+            "Effective Radius: {:.2} km | Tx Horizon: {:.2} km | Rx Horizon: {:.2} km | Max LOS: {:.2} km",
+            r.effective_radius_km, r.tx_horizon_km, r.rx_horizon_km, r.max_los_km
+        ))
+    }
+}
