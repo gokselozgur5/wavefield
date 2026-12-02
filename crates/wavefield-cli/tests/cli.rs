@@ -1256,3 +1256,20 @@ fn aperture_json_outputs() {
             && ljs.contains("\"equivalent_diameter_m\":0.028149")
     );
 }
+
+#[test]
+fn aperture_text_outputs() {
+    let dish = run(&["aperture", "--freq-ghz", "10", "--gain-dbi", "30"]);
+    assert!(dish.status.success());
+    let dts = String::from_utf8_lossy(&dish.stdout);
+    assert!(dts.contains(
+        "Wavelength: 0.0300 m | Gain: 1000.0000 linear | Effective Area: 0.071521 m^2 | Equivalent Diameter: 0.3018 m"
+    ));
+
+    let iso = run(&["aperture", "--freq-ghz", "1", "--gain-dbi", "0"]);
+    assert!(iso.status.success());
+    let its = String::from_utf8_lossy(&iso.stdout);
+    assert!(its.contains(
+        "Wavelength: 0.2998 m | Gain: 1.0000 linear | Effective Area: 0.007152 m^2 | Equivalent Diameter: 0.0954 m"
+    ));
+}
