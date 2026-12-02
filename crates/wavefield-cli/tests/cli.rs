@@ -1087,3 +1087,28 @@ fn gas_json_outputs() {
         djs.contains("\"specific_db_per_km\":0.012662") && djs.contains("\"total_loss_db\":0.0127")
     );
 }
+
+#[test]
+fn gas_text_outputs() {
+    let wv = run(&["gas", "--freq-ghz", "22.235", "--dist-km", "10"]);
+    assert!(wv.status.success());
+    let wts = String::from_utf8_lossy(&wv.stdout);
+    assert!(wts.contains(
+        "Oxygen: 0.0127 dB/km | Water Vapor: 0.1789 dB/km | Specific Attenuation: 0.1915 dB/km | Total Gas Loss: 1.92 dB"
+    ));
+
+    let o2 = run(&[
+        "gas",
+        "--freq-ghz",
+        "60",
+        "--dist-km",
+        "2",
+        "--vapor-g-m3",
+        "15",
+    ]);
+    assert!(o2.status.success());
+    let ots = String::from_utf8_lossy(&o2.stdout);
+    assert!(ots.contains(
+        "Oxygen: 15.0000 dB/km | Water Vapor: 0.4239 dB/km | Specific Attenuation: 15.4239 dB/km | Total Gas Loss: 30.85 dB"
+    ));
+}
