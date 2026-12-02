@@ -447,3 +447,22 @@ pub fn run_aperture(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_dish(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::dish_gain(rf::DishInput {
+        diameter_m: arg(args, "--diameter-m")?,
+        freq_ghz: arg(args, "--freq-ghz")?,
+        efficiency: opt_arg(args, "--efficiency", 0.55)?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"wavelength_m\":{:.6},\"gain_linear\":{:.6},\"gain_dbi\":{:.4},\"beamwidth_3db_deg\":{:.4}}}",
+            r.wavelength_m, r.gain_linear, r.gain_dbi, r.beamwidth_3db_deg
+        ))
+    } else {
+        Ok(format!(
+            "Wavelength: {:.4} m | Gain: {:.2} dBi ({:.4} linear) | 3dB Beamwidth: {:.2} deg",
+            r.wavelength_m, r.gain_dbi, r.gain_linear, r.beamwidth_3db_deg
+        ))
+    }
+}
