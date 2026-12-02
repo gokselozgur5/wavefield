@@ -518,3 +518,24 @@ fn delay_spread_json_outputs() {
         sjs.contains("\"coherence_bw_50_hz\":null") && sjs.contains("\"coherence_bw_90_hz\":null")
     );
 }
+
+#[test]
+fn delay_spread_text_outputs() {
+    let text_out = run(&[
+        "delay-spread",
+        "--delays-ns",
+        "0,50,150",
+        "--powers-db",
+        "0,-3,-10",
+    ]);
+    assert!(text_out.status.success());
+    let ts = String::from_utf8_lossy(&text_out.stdout);
+    assert!(ts.contains("Mean Excess Delay: 25.02 ns | RMS Delay Spread: 39.52 ns"));
+    assert!(ts.contains("Coherence BW (50%): 5060770.66 Hz | Coherence BW (90%): 506077.07 Hz"));
+
+    let single_text = run(&["delay-spread", "--delays-ns", "10", "--powers-db", "0"]);
+    assert!(single_text.status.success());
+    let sts = String::from_utf8_lossy(&single_text.stdout);
+    assert!(sts.contains("Mean Excess Delay: 10.00 ns | RMS Delay Spread: 0.00 ns"));
+    assert!(sts.contains("Coherence BW (50%): inf | Coherence BW (90%): inf"));
+}
