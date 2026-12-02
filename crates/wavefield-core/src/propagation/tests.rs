@@ -2202,3 +2202,39 @@ fn test_snell_refraction_tir_and_grazing_boundaries() {
 
     assert!(mk(2.25, 1.0, 90.0).total_internal_reflection);
 }
+
+#[test]
+fn test_snell_refraction_extreme_scales_and_signed_zero() {
+    let mk = |er1, er2, incident_deg| {
+        snell_refraction(SnellInput {
+            er1,
+            er2,
+            incident_deg,
+        })
+        .unwrap()
+    };
+
+    let eps_tir = mk(1.0 + f64::EPSILON, 1.0, 90.0);
+    assert!(eps_tir.total_internal_reflection && eps_tir.transmitted_deg.is_none());
+    let eps_rd = mk(1.0, 1.0 + f64::EPSILON, 90.0);
+    assert!(!eps_rd.total_internal_reflection && eps_rd.transmitted_deg.is_some());
+
+    let hi_norm = mk(1.0e308, 1.0, 0.0);
+    assert!(!hi_norm.total_internal_reflection && hi_norm.transmitted_deg == Some(0.0));
+    assert!(mk(1.0e308, 1.0, 1.0e-10).total_internal_reflection);
+
+    let lo_hi = mk(1.0, 1.0e308, 90.0);
+    assert!(lo_hi
+        .transmitted_deg
+        .is_some_and(|d| d.is_finite() && d > 0.0));
+    assert_eq!((lo_hi.gamma_te_mag, lo_hi.gamma_tm_mag), (1.0, 1.0));
+
+    assert!(mk(1.0, 2.25, -0.0)
+        .transmitted_deg
+        .unwrap()
+        .is_sign_positive());
+    assert!(mk(2.25, 2.25, -0.0)
+        .transmitted_deg
+        .unwrap()
+        .is_sign_positive());
+}
