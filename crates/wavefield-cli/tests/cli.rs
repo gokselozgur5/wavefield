@@ -319,3 +319,41 @@ fn radar_invalid_and_missing_flags() {
         .status
         .success());
 }
+
+#[test]
+fn beam_json_and_text_outputs() {
+    let json_out = run(&[
+        "beam",
+        "--elements",
+        "8",
+        "--spacing",
+        "0.5",
+        "--steer-deg",
+        "30",
+        "--eval-deg",
+        "30",
+        "--json",
+    ]);
+    assert!(json_out.status.success());
+    let js = String::from_utf8_lossy(&json_out.stdout);
+    assert!(js.contains("\"phase_shift_rad\":-1.570796"));
+    assert!(js.contains("\"array_factor\":1.000000") && js.contains("\"array_factor_db\":0.0000"));
+    assert!(js.contains("\"directivity_dbi\":9.0309") && js.contains("\"gain_dbi\":9.0309"));
+    assert!(js.contains("\"hpbw_deg\":14.7341"));
+
+    let text_out = run(&[
+        "beam",
+        "--elements",
+        "8",
+        "--spacing",
+        "0.5",
+        "--steer-deg",
+        "0",
+        "--eval-deg",
+        "0",
+    ]);
+    assert!(text_out.status.success());
+    let ts = String::from_utf8_lossy(&text_out.stdout);
+    assert!(ts.contains("Phase Shift: 0.0000 rad | AF: 1.0000 (0.00 dB)"));
+    assert!(ts.contains("Directivity: 9.03 dBi | Gain: 9.03 dBi | HPBW: 12.72 deg"));
+}
