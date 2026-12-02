@@ -8,8 +8,8 @@ use wavefield_core::{
 pub use propagation::{
     BeamInput, BeamResult, CapacityInput, CapacityResult, CascadeResult, CascadeStage,
     DelaySpreadInput, DelaySpreadResult, DiffractionInput, DiffractionResult, DopplerInput,
-    DopplerResult, PolarizationInput, PolarizationResult, RadarInput, RadarResult, TwoRayInput,
-    TwoRayResult,
+    DopplerResult, PolarizationInput, PolarizationResult, RadarInput, RadarResult, SkinDepthInput,
+    SkinDepthResult, TwoRayInput, TwoRayResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -128,6 +128,10 @@ pub fn friis_cascade(stages: &[CascadeStage]) -> Result<CascadeResult, String> {
 
 pub fn polarization_loss(input: PolarizationInput) -> Result<PolarizationResult, String> {
     propagation::polarization_loss(input).map_err(|e| e.to_string())
+}
+
+pub fn skin_depth(input: SkinDepthInput) -> Result<SkinDepthResult, String> {
+    propagation::skin_depth(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]

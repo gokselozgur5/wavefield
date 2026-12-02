@@ -331,3 +331,22 @@ pub fn run_polarization(args: &[String], json: bool) -> Result<String, String> {
         Ok(format!("PLF: {:.4} | Polarization Loss: {loss_db}", r.plf))
     }
 }
+
+pub fn run_skin_depth(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::skin_depth(rf::SkinDepthInput {
+        freq_ghz: arg(args, "--freq-ghz")?,
+        conductivity_s_m: arg(args, "--conductivity")?,
+        rel_permeability: opt_arg(args, "--mu-r", 1.0)?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"skin_depth_m\":{:.6e},\"skin_depth_um\":{:.4},\"surface_resistance_ohm\":{:.6}}}",
+            r.skin_depth_m, r.skin_depth_um, r.surface_resistance_ohm
+        ))
+    } else {
+        Ok(format!(
+            "Skin Depth: {:.4} um ({:.6e} m) | Surface Resistance: {:.6} Ohm",
+            r.skin_depth_um, r.skin_depth_m, r.surface_resistance_ohm
+        ))
+    }
+}
