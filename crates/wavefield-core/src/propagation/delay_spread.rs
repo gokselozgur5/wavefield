@@ -53,3 +53,23 @@ impl fmt::Display for DelaySpreadError {
 
 impl Error for DelaySpreadError {}
 
+impl DelaySpreadInput<'_> {
+    /// Validate non-empty equal-length slices, finite non-negative delays, and finite powers.
+    pub fn validate(self) -> Result<(), DelaySpreadError> {
+        if self.delays_ns.len() != self.powers_db.len() {
+            return Err(DelaySpreadError::LengthMismatch);
+        }
+        if self.delays_ns.is_empty() {
+            return Err(DelaySpreadError::EmptyTaps);
+        }
+        if self.delays_ns.iter().any(|&d| !d.is_finite() || d < 0.0) {
+            return Err(DelaySpreadError::InvalidDelay);
+        }
+        if self.powers_db.iter().any(|&p| !p.is_finite()) {
+            return Err(DelaySpreadError::NonFinitePower);
+        }
+        Ok(())
+    }
+}
+
+
