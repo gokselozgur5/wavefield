@@ -1,5 +1,6 @@
 //! Monostatic radar range equation solver.
 
+use crate::materials::SPEED_OF_LIGHT;
 use std::{error::Error, fmt};
 
 /// Input parameters for monostatic radar maximum detection range calculation.
@@ -57,3 +58,42 @@ impl fmt::Display for RadarError {
 }
 
 impl Error for RadarError {}
+
+fn check_positive(v: f64, err: RadarError) -> Result<(), RadarError> {
+    if v.is_finite() && v > 0.0 {
+        Ok(())
+    } else {
+        Err(err)
+    }
+}
+
+fn check_finite(v: f64, err: RadarError) -> Result<(), RadarError> {
+    if v.is_finite() {
+        Ok(())
+    } else {
+        Err(err)
+    }
+}
+
+/// Compute wavelength and monostatic radar maximum detection range.
+pub fn radar_range(input: RadarInput) -> Result<RadarResult, RadarError> {
+    check_positive(input.freq_ghz, RadarError::InvalidFrequency)?;
+    check_positive(input.rcs_m2, RadarError::InvalidRcs)?;
+    check_finite(input.tx_dbm, RadarError::NonFiniteTxPower)?;
+    check_finite(input.antenna_gain_dbi, RadarError::NonFiniteGain)?;
+    check_finite(input.min_rx_dbm, RadarError::NonFiniteMinRxPower)?;
+
+    let wavelength_m = SPEED_OF_LIGHT / (input.freq_ghz * 1e9);
+    // R_max = ((P_t * G^2 * lambda^2 * sigma) / ((4 * pi)^3 * P_min))^(1/4)
+    let power_gain_factor =
+        10.0_f64.powf((input.tx_dbm - input.min_rx_dbm + 2.0 * input.antenna_gain_dbi) / 40.0);
+    let geom_factor =
+        wavelength_m.sqrt() * (input.rcs_m2 / (4.0 * std::f64::consts::PI).powi(3)).powf(0.25);
+    let max_range_m = power_gain_factor * geom_factor;
+
+    Ok(RadarResult {
+        wavelength_m,
+        max_range_m,
+        max_range_km: max_range_m / 1000.0,
+    })
+}
