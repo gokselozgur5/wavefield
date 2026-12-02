@@ -2363,3 +2363,17 @@ fn pad_invalid_flags() {
         );
     }
 }
+
+#[test]
+fn pad_missing_flags() {
+    for missing in [
+        &["pad"][..],
+        &["pad", "--topology"][..],
+        &["pad", "--topology", "pi"][..],
+        &["pad", "--atten-db", "20"][..],
+        &["pad", "--topology", "pi", "--atten-db"][..],
+        &["pad", "--topology", "pi", "--atten-db", "20", "--z0-ohm"][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
