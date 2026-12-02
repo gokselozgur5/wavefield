@@ -52,3 +52,38 @@ impl S11Input {
         }
     }
 }
+
+fn clean_zero(v: f64) -> f64 {
+    if v == 0.0 {
+        0.0
+    } else {
+        v
+    }
+}
+
+/// Compute reflection coefficient, VSWR, power percentages, and return loss from S11 in dB.
+pub fn s11_metrics(input: S11Input) -> Result<S11Result, S11Error> {
+    input.validate()?;
+    let reflection_coeff = 10.0_f64.powf(input.s11_db / 20.0);
+    let gamma_sq = reflection_coeff * reflection_coeff;
+    let reflected_power_pct = 100.0 * gamma_sq;
+    let (vswr, transmitted_power_pct) = if reflection_coeff < 1.0 {
+        let one_minus_gamma = -(input.s11_db * (std::f64::consts::LN_10 / 20.0)).exp_m1();
+        let vswr = (1.0 + reflection_coeff) / one_minus_gamma;
+        let tx = if reflection_coeff <= 0.5 {
+            100.0 * (1.0 - gamma_sq)
+        } else {
+            (100.0 * one_minus_gamma * (1.0 + reflection_coeff)).clamp(0.0, 100.0)
+        };
+        (Some(vswr), tx)
+    } else {
+        (None, 0.0)
+    };
+    Ok(S11Result {
+        reflection_coeff,
+        vswr,
+        reflected_power_pct,
+        transmitted_power_pct,
+        return_loss_db: clean_zero(-input.s11_db),
+    })
+}
