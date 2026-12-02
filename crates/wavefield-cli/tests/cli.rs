@@ -1555,3 +1555,36 @@ fn eirp_text_outputs() {
     let lts = String::from_utf8_lossy(&low_power.stdout);
     assert!(lts.contains("EIRP: 5.00 dBm (0.0032 W) | ERP: 2.85 dBm"));
 }
+
+#[test]
+fn eirp_invalid_and_missing_flags() {
+    for (p, l, g) in [
+        ("NaN", "0", "10"),
+        ("inf", "0", "10"),
+        ("-inf", "0", "10"),
+        ("bad", "0", "10"),
+        ("20", "-0.1", "10"),
+        ("20", "NaN", "10"),
+        ("20", "inf", "10"),
+        ("20", "bad", "10"),
+        ("20", "0", "NaN"),
+        ("20", "0", "inf"),
+        ("20", "0", "-inf"),
+        ("20", "0", "bad"),
+    ] {
+        assert!(
+            !run(&["eirp", "--tx-dbm", p, "--loss-db", l, "--gain-dbi", g])
+                .status
+                .success()
+        );
+    }
+    for missing in [
+        &["eirp"][..],
+        &["eirp", "--tx-dbm", "20"][..],
+        &["eirp", "--gain-dbi", "10"][..],
+        &["eirp", "--tx-dbm", "20", "--gain-dbi"][..],
+        &["eirp", "--tx-dbm", "20", "--gain-dbi", "10", "--loss-db"][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
