@@ -422,3 +422,25 @@ fn doppler_json_outputs() {
         zjs.contains("\"doppler_shift_hz\":0.0000") && zjs.contains("\"coherence_time_s\":null")
     );
 }
+
+#[test]
+fn doppler_text_outputs() {
+    let text_out = run(&[
+        "doppler",
+        "--freq-ghz",
+        "10",
+        "--velocity-mps",
+        "-150",
+        "--angle-deg",
+        "60",
+    ]);
+    assert!(text_out.status.success());
+    let ts = String::from_utf8_lossy(&text_out.stdout);
+    assert!(ts.contains("Wavelength: 0.0300 m | Doppler Shift: -2501.73 Hz"));
+    assert!(ts.contains("Observed Freq: 9.999997498 GHz | Coherence Time: 0.000169 s"));
+
+    let zero_text = run(&["doppler", "--freq-ghz", "2.4", "--velocity-mps", "0"]);
+    assert!(zero_text.status.success());
+    let zts = String::from_utf8_lossy(&zero_text.stdout);
+    assert!(zts.contains("Doppler Shift: 0.00 Hz") && zts.contains("Coherence Time: inf"));
+}
