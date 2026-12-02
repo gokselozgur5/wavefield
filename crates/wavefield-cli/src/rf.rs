@@ -442,4 +442,25 @@ mod tests {
 
         assert!(vswr_mismatch(VswrInput { vswr: 0.9 }).is_err());
     }
+
+    #[test]
+    fn computes_rain_attenuation() {
+        let r = rain_attenuation(RainInput {
+            freq_ghz: 28.0,
+            rain_rate_mm_hr: 25.0,
+            dist_km: 2.0,
+        })
+        .unwrap();
+        assert!((r.k - 0.205_091).abs() < 1e-6);
+        assert!((r.alpha - 0.9679).abs() < 1e-4);
+        assert!((r.specific_attenuation_db_per_km - 4.6236).abs() < 1e-3);
+        assert!((r.total_loss_db - 9.2472).abs() < 2e-3);
+
+        assert!(rain_attenuation(RainInput {
+            freq_ghz: 28.0,
+            rain_rate_mm_hr: -1.0,
+            dist_km: 2.0,
+        })
+        .is_err());
+    }
 }
