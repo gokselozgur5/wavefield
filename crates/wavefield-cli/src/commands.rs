@@ -127,3 +127,34 @@ pub fn run_two_ray(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_capacity(args: &[String], json: bool) -> Result<String, String> {
+    let bw_mhz: f64 = arg(args, "--bw-mhz")?;
+    let r = rf::channel_capacity(rf::CapacityInput {
+        bandwidth_hz: bw_mhz * 1e6,
+        rx_power_dbm: arg(args, "--rx-dbm")?,
+        noise_figure_db: opt_arg(args, "--nf-db", 0.0)?,
+        temp_k: opt_arg(args, "--temp-k", 290.0)?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"thermal_noise_dbm\":{:.4},\"total_noise_dbm\":{:.4},\"snr_db\":{:.4},\"snr_linear\":{:.6},\"capacity_bps\":{:.4},\"capacity_mbps\":{:.4}}}",
+            r.thermal_noise_dbm,
+            r.total_noise_dbm,
+            r.snr_db,
+            r.snr_linear,
+            r.capacity_bps,
+            r.capacity_mbps
+        ))
+    } else {
+        Ok(format!(
+            "Thermal Noise: {:.2} dBm | Total Noise: {:.2} dBm | SNR: {:.2} dB ({:.4} linear) | Capacity: {:.2} Mbps ({:.0} bps)",
+            r.thermal_noise_dbm,
+            r.total_noise_dbm,
+            r.snr_db,
+            r.snr_linear,
+            r.capacity_mbps,
+            r.capacity_bps
+        ))
+    }
+}

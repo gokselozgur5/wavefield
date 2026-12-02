@@ -11,7 +11,11 @@ fn main() -> ExitCode {
         Some("array") => commands::run_array(&args, json),
         Some("fresnel") => commands::run_fresnel(&args, json),
         Some("two-ray") => commands::run_two_ray(&args, json),
-        _ => Err("usage: wavefield <link-budget|array|fresnel|two-ray> [options] [--json]".into()),
+        Some("capacity") => commands::run_capacity(&args, json),
+        _ => Err(
+            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity> [options] [--json]"
+                .into(),
+        ),
     };
     match res {
         Ok(s) => {
