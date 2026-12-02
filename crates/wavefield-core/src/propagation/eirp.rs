@@ -63,3 +63,27 @@ impl EirpInput {
         Ok(())
     }
 }
+
+const HALF_WAVE_DIPOLE_GAIN_DBI: f64 = 2.15;
+
+fn clean_zero(v: f64) -> f64 {
+    if v == 0.0 {
+        0.0
+    } else {
+        v
+    }
+}
+
+/// Compute transmitter EIRP (dBm and Watts) and half-wave dipole ERP (dBm).
+pub fn eirp_power(input: EirpInput) -> Result<EirpResult, EirpError> {
+    input.validate()?;
+    let eirp_dbm = clean_zero(input.tx_dbm - input.loss_db + input.gain_dbi);
+    let eirp_watts = 10.0_f64.powf((eirp_dbm - 30.0) / 10.0);
+    let erp_dbm = clean_zero(eirp_dbm - HALF_WAVE_DIPOLE_GAIN_DBI);
+
+    Ok(EirpResult {
+        eirp_dbm,
+        eirp_watts,
+        erp_dbm,
+    })
+}
