@@ -2,10 +2,12 @@
 
 mod capacity;
 mod link_budget;
+mod radar;
 mod two_ray;
 
 pub use capacity::*;
 pub use link_budget::*;
+pub use radar::*;
 pub use two_ray::*;
 
 use crate::materials::{MaterialKind, SPEED_OF_LIGHT};
