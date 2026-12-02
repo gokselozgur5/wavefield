@@ -2086,3 +2086,27 @@ fn qwave_invalid_flags() {
         assert!(!out.status.success());
     }
 }
+
+#[test]
+fn qwave_missing_flags() {
+    for missing in [
+        &["qwave"][..],
+        &["qwave", "--z-source", "50"][..],
+        &["qwave", "--z-load", "100"][..],
+        &["qwave", "--freq-ghz", "2.4"][..],
+        &["qwave", "--z-source", "50", "--z-load", "100"][..],
+        &["qwave", "--z-source", "50", "--z-load", "100", "--freq-ghz"][..],
+        &[
+            "qwave",
+            "--z-source",
+            "50",
+            "--z-load",
+            "100",
+            "--freq-ghz",
+            "2.4",
+            "--er",
+        ][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
