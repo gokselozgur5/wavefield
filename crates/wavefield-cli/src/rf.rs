@@ -614,4 +614,15 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_band_info() {
+        let r = band_info(BandInput { freq_ghz: 10.0 }).unwrap();
+        assert!((r.wavelength_m - 0.029_979_245_8).abs() < 1e-9);
+        assert!((r.period_ns - 0.1).abs() < 1e-12);
+        assert_eq!(r.ieee_band, "X");
+        assert_eq!(r.itu_band, "SHF");
+
+        assert!(band_info(BandInput { freq_ghz: 0.0 }).is_err());
+    }
 }
