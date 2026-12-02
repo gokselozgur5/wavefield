@@ -1174,3 +1174,42 @@ fn test_slant_range_geometry_and_horizon() {
     assert!((antipode.elevation_deg + 90.0).abs() < 1e-9);
     assert!(!antipode.above_horizon);
 }
+
+#[test]
+fn test_slant_range_rejects_invalid_and_non_finite_inputs() {
+    let base = SlantInput {
+        altitude_km: 550.0,
+        ground_range_km: 100.0,
+    };
+    type SlantCase = (&'static [f64], fn(&mut SlantInput, f64), SlantError);
+    let pos_bad = &[0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let non_neg_bad = &[-0.001, -10.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let cases: &[SlantCase] = &[
+        (
+            pos_bad,
+            |s, v| s.altitude_km = v,
+            SlantError::InvalidAltitude,
+        ),
+        (
+            non_neg_bad,
+            |s, v| s.ground_range_km = v,
+            SlantError::InvalidGroundRange,
+        ),
+    ];
+    for (vals, set, exp) in cases {
+        for &v in *vals {
+            let mut input = base;
+            set(&mut input, v);
+            let err = slant_range(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+    let geo = slant_range(SlantInput {
+        altitude_km: 35_786.0,
+        ground_range_km: 0.0,
+    })
+    .unwrap();
+    assert!((geo.round_trip_delay_ms - 238.738_494_215).abs() < 1e-7);
+    assert!(geo.above_horizon);
+}
