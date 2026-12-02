@@ -2,6 +2,28 @@
 
 use std::{error::Error, fmt};
 
+/// Input parameters for thermal noise floor and effective noise power calculation.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct NoiseInput {
+    /// Channel bandwidth in Hertz (must be finite and positive).
+    pub bandwidth_hz: f64,
+    /// Physical temperature in Kelvin (must be finite and positive).
+    pub temp_k: f64,
+    /// Receiver noise figure in dB (must be finite and non-negative).
+    pub nf_db: f64,
+}
+
+/// Computed thermal noise power in Watts and dBm, and effective noise floor in dBm.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct NoiseResult {
+    /// Ideal thermal noise power in Watts (`K_B * temp_k * bandwidth_hz`).
+    pub thermal_noise_watts: f64,
+    /// Ideal thermal noise floor in dBm (`10 * log10(thermal_noise_watts) + 30.0`).
+    pub thermal_noise_dbm: f64,
+    /// Effective receiver noise floor in dBm (`thermal_noise_dbm + nf_db`).
+    pub effective_noise_dbm: f64,
+}
+
 /// Validation errors for thermal noise floor calculations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NoiseError {
@@ -25,3 +47,19 @@ impl fmt::Display for NoiseError {
 }
 
 impl Error for NoiseError {}
+
+impl NoiseInput {
+    /// Validate finite positive `bandwidth_hz` and `temp_k`, and finite non-negative `nf_db`.
+    pub fn validate(self) -> Result<(), NoiseError> {
+        if !self.bandwidth_hz.is_finite() || self.bandwidth_hz <= 0.0 {
+            return Err(NoiseError::InvalidBandwidth);
+        }
+        if !self.temp_k.is_finite() || self.temp_k <= 0.0 {
+            return Err(NoiseError::InvalidTemperature);
+        }
+        if !self.nf_db.is_finite() || self.nf_db < 0.0 {
+            return Err(NoiseError::InvalidNoiseFigure);
+        }
+        Ok(())
+    }
+}
