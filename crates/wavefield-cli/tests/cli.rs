@@ -744,3 +744,21 @@ fn cascade_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn polarization_json_outputs() {
+    let tilted = run(&["polarization", "--tilt-deg", "45", "--json"]);
+    assert!(tilted.status.success());
+    let tjs = String::from_utf8_lossy(&tilted.stdout);
+    assert!(tjs.contains("\"plf\":0.500000") && tjs.contains("\"loss_db\":3.0103"));
+
+    let aligned = run(&["polarization", "--tilt-deg", "-0", "--json"]);
+    assert!(aligned.status.success());
+    let ajs = String::from_utf8_lossy(&aligned.stdout);
+    assert!(ajs.contains("\"plf\":1.000000") && ajs.contains("\"loss_db\":0.0000"));
+
+    let ortho = run(&["polarization", "--tilt-deg", "90", "--json"]);
+    assert!(ortho.status.success());
+    let ojs = String::from_utf8_lossy(&ortho.stdout);
+    assert!(ojs.contains("\"plf\":0.000000") && ojs.contains("\"loss_db\":null"));
+}
