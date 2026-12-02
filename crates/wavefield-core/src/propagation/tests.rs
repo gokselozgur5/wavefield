@@ -2449,3 +2449,39 @@ fn test_l_match_physics_symmetry_and_network_match() {
     assert_eq!((m.x_series_ohm, m.b_shunt_siemens), (0.0, 0.0));
     assert_eq!((m.series_inductance_nh, m.shunt_capacitance_pf), (0.0, 0.0));
 }
+
+#[test]
+fn test_l_match_extreme_scales_and_continuity() {
+    let mk = |rs, rl, f| {
+        l_match(LMatchInput {
+            r_source_ohm: rs,
+            r_load_ohm: rl,
+            freq_ghz: f,
+        })
+        .unwrap()
+    };
+
+    let tiny = mk(1.0e-300, 2.0e-300, 2.4);
+    assert!((tiny.q_factor - 1.0).abs() < 1e-12);
+    assert!(tiny.series_inductance_nh > 0.0 && tiny.shunt_capacitance_pf.is_finite());
+
+    let wide = mk(1.0e200, 1.0e-200, 1.0e10);
+    assert!((wide.q_factor - 1.0e200).abs() / 1.0e200 < 1e-12);
+    assert!((wide.x_series_ohm - 1.0).abs() < 1e-12 && (wide.b_shunt_siemens - 1.0).abs() < 1e-12);
+
+    let max_span = mk(1.0e308, 1.0e-308, 1.0);
+    assert!((max_span.x_series_ohm - 1.0).abs() < 1e-12);
+    assert!((max_span.b_shunt_siemens - 1.0).abs() < 1e-12);
+    assert!(max_span.series_inductance_nh.is_finite() && max_span.shunt_capacitance_pf.is_finite());
+
+    let hi_f = mk(50.0, 100.0, 1.0e308);
+    assert!(hi_f.series_inductance_nh > 0.0 && hi_f.series_inductance_nh.is_finite());
+    assert!(hi_f.shunt_capacitance_pf > 0.0 && hi_f.shunt_capacitance_pf.is_finite());
+
+    let eps = 2.0_f64.powi(-40);
+    let above = mk(50.0, 50.0 + eps, 2.4);
+    let below = mk(50.0, 50.0 - eps, 2.4);
+    assert!(above.shunt_across_load && !below.shunt_across_load);
+    assert!((above.q_factor - (eps / 50.0).sqrt()).abs() < 1e-15);
+    assert!((below.q_factor - above.q_factor).abs() < 1e-15);
+}
