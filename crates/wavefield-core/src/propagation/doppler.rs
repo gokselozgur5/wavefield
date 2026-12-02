@@ -1,5 +1,7 @@
 //! RF Doppler frequency shift and channel coherence time solver.
 
+use std::{error::Error, fmt};
+
 /// Input parameters for RF Doppler frequency shift evaluation.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DopplerInput {
@@ -23,3 +25,27 @@ pub struct DopplerResult {
     /// Approximate channel coherence time in seconds (`0.423 / |f_d|`), or `None` when `f_d == 0`.
     pub coherence_time_s: Option<f64>,
 }
+
+/// Validation errors for RF Doppler shift calculations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DopplerError {
+    /// Carrier frequency is non-finite or not strictly positive.
+    InvalidFrequency,
+    /// Relative velocity is non-finite or not strictly below the speed of light.
+    InvalidVelocity,
+    /// Angle between velocity vector and line-of-sight is non-finite.
+    NonFiniteAngle,
+}
+
+impl fmt::Display for DopplerError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let msg = match self {
+            Self::InvalidFrequency => "frequency must be finite and positive",
+            Self::InvalidVelocity => "velocity must be finite and strictly below speed of light",
+            Self::NonFiniteAngle => "angle must be finite",
+        };
+        f.write_str(msg)
+    }
+}
+
+impl Error for DopplerError {}
