@@ -3044,3 +3044,34 @@ fn pulse_radar_text_outputs() {
         "Wavelength: 0.0999 m | PRI: 400.00 us | Unambiguous Range: 59.96 km | Unambiguous Velocity: 62.46 m/s | Duty Cycle: 0.0050 | Avg Power: 250.00 W"
     ));
 }
+
+#[test]
+fn pulse_radar_invalid_flags() {
+    for (f, p, w, pw) in [
+        ("0", "1000", "10", "100000"),
+        ("-10", "1000", "10", "100000"),
+        ("NaN", "1000", "10", "100000"),
+        ("bad", "1000", "10", "100000"),
+        ("10", "0", "10", "100000"),
+        ("10", "inf", "10", "100000"),
+        ("10", "1000", "0", "100000"),
+        ("10", "1000", "-1", "100000"),
+        ("10", "1000", "10", "0"),
+        ("10", "1000", "10", "-inf"),
+        ("10", "1000", "1001", "100000"),
+        ("10", "1000", "10", "bad"),
+    ] {
+        let args = [
+            "pulse-radar",
+            "--freq-ghz",
+            f,
+            "--prf-hz",
+            p,
+            "--pulse-us",
+            w,
+            "--peak-w",
+            pw,
+        ];
+        assert!(!run(&args).status.success());
+    }
+}
