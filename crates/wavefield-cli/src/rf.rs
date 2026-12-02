@@ -121,6 +121,24 @@ mod tests {
     }
 
     #[test]
+    fn computes_budget_with_gains_loss_and_sensitivity() {
+        let r = link_budget(LinkBudgetParams {
+            freq_ghz: 2.4,
+            dist_km: 1.0,
+            tx_dbm: 20.0,
+            tx_gain_dbi: 6.0,
+            rx_gain_dbi: 3.0,
+            loss_db: 2.0,
+            rx_sens_dbm: -95.0,
+        })
+        .unwrap();
+        assert!((r.eirp_dbm - 26.0).abs() < 1e-6);
+        assert!((r.total_loss_db - (r.fspl_db + 2.0)).abs() < 1e-6);
+        assert!((r.fade_margin_db - 21.948).abs() < 0.05);
+        assert!(r.link_viable);
+    }
+
+    #[test]
     fn computes_fresnel_clearance_midpoint() {
         let c = fresnel_clearance(2.4, 1.0, 0.5, 1.0).unwrap();
         assert!((c.r1_m - 5.59).abs() < 0.05);
