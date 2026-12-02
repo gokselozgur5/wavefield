@@ -67,38 +67,48 @@ impl StubInput {
 /// Compute single shunt open-stub matching distance and stub length in wavelengths.
 pub fn shunt_stub_match(input: StubInput) -> Result<StubResult, StubError> {
     input.validate()?;
-    let r = input.r_load_ohm / input.z0_ohm;
-    let x = input.x_load_ohm / input.z0_ohm;
-    let (diff, dist) = (r - 1.0, (r - 1.0).hypot(x));
+    let wrap = |w: f64| match w.rem_euclid(0.5) {
+        v if v >= 0.5 || v == 0.0 => 0.0,
+        v => v,
+    };
+    let to_d = |t: f64| t.atan() / TAU + if t < 0.0 { 0.5 } else { 0.0 };
+    let m = input
+        .r_load_ohm
+        .max(input.x_load_ohm.abs())
+        .max(input.z0_ohm);
+    let (rt, xt, zt) = (input.r_load_ohm / m, input.x_load_ohm / m, input.z0_ohm / m);
+    let (diff, dist) = (rt - zt, (rt - zt).hypot(xt));
     if dist == 0.0 {
         return Ok(StubResult {
             d_lambda: 0.0,
             open_stub_lambda: 0.0,
         });
     }
-    let wrap = |w: f64| match w.rem_euclid(0.5) {
-        v if v >= 0.5 || v == 0.0 => 0.0,
-        v => v,
-    };
-    let to_d = |t: f64| t.atan() / TAU + if t < 0.0 { 0.5 } else { 0.0 };
-    let (s, b_mag) = (r.sqrt() * dist, dist / r.sqrt());
-    let (dp, dm) = if diff == 0.0 {
-        let d2 = to_d(-0.5 * x);
-        if x > 0.0 {
+    let denom_sqrt = rt.sqrt() * zt.sqrt();
+    let b_mag = dist / denom_sqrt;
+    let (a, c) = (zt * diff, rt * (-diff) - xt * xt);
+    let (dp, dm) = if a == 0.0 {
+        let d2 = to_d(-xt / (2.0 * zt));
+        if xt > 0.0 {
             (0.25, d2)
         } else {
             (d2, 0.25)
         }
     } else {
-        let (k, c) = (if x >= 0.0 { x + s } else { x - s }, r * (-diff) - x * x);
-        let (tp, tm) = if x >= 0.0 {
-            (k / diff, c / k)
+        let s = denom_sqrt * dist;
+        let k = if xt >= 0.0 { xt * zt + s } else { xt * zt - s };
+        let (tp, tm) = if xt >= 0.0 {
+            (k / a, c / k)
         } else {
-            (c / k, k / diff)
+            (c / k, k / a)
         };
         (to_d(tp), to_d(tm))
     };
-    let q = b_mag.atan() / TAU;
+    let q = if b_mag <= 1.0 {
+        b_mag.atan() / TAU
+    } else {
+        0.25 - (1.0 / b_mag).atan() / TAU
+    };
     let (d, l) = if dm <= dp { (dm, q) } else { (dp, 0.5 - q) };
     Ok(StubResult {
         d_lambda: wrap(d),
