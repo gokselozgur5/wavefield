@@ -1588,3 +1588,18 @@ fn eirp_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn band_json_outputs() {
+    let wifi = run(&["band", "--freq-ghz", "2.4", "--json"]);
+    assert!(wifi.status.success());
+    let wjs = String::from_utf8_lossy(&wifi.stdout);
+    assert!(wjs.contains("\"wavelength_m\":0.124914") && wjs.contains("\"period_ns\":0.416667"));
+    assert!(wjs.contains("\"ieee_band\":\"S\"") && wjs.contains("\"itu_band\":\"UHF\""));
+
+    let mmw = run(&["band", "--freq-ghz", "60", "--json"]);
+    assert!(mmw.status.success());
+    let mjs = String::from_utf8_lossy(&mmw.stdout);
+    assert!(mjs.contains("\"wavelength_m\":0.004997") && mjs.contains("\"period_ns\":0.016667"));
+    assert!(mjs.contains("\"ieee_band\":\"V\"") && mjs.contains("\"itu_band\":\"EHF\""));
+}
