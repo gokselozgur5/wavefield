@@ -2098,3 +2098,29 @@ fn test_brewster_angle_extreme_scales_and_boundaries() {
     assert_eq!(just_below.critical_deg, None);
     assert!((just_below.brewster_deg - 45.0).abs() < 1e-6);
 }
+
+#[test]
+fn test_brewster_angle_strict_validation() {
+    let bad = &[
+        0.999,
+        0.0,
+        -0.0,
+        -1.0,
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+    ];
+    for &v in bad {
+        let e1 = brewster_angle(BrewsterInput { er1: v, er2: 2.25 }).unwrap_err();
+        assert_eq!(e1, BrewsterError::InvalidEr1);
+        assert!(!e1.to_string().is_empty());
+
+        let e2 = brewster_angle(BrewsterInput { er1: 2.25, er2: v }).unwrap_err();
+        assert_eq!(e2, BrewsterError::InvalidEr2);
+        assert!(!e2.to_string().is_empty());
+    }
+    assert_eq!(
+        brewster_angle(BrewsterInput { er1: 0.5, er2: 0.5 }).unwrap_err(),
+        BrewsterError::InvalidEr1
+    );
+}
