@@ -2684,3 +2684,17 @@ fn stub_invalid_flags() {
             .success());
     }
 }
+
+#[test]
+fn stub_missing_flags() {
+    for missing in [
+        &["stub"][..],
+        &["stub", "--r-load"][..],
+        &["stub", "--r-load", "60"][..],
+        &["stub", "--x-load", "-80"][..],
+        &["stub", "--r-load", "60", "--x-load"][..],
+        &["stub", "--r-load", "60", "--x-load", "-80", "--z0-ohm"][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
