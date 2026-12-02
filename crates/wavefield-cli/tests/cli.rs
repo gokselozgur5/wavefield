@@ -1329,3 +1329,28 @@ fn dish_json_outputs() {
     );
     assert!(sjs.contains("\"gain_dbi\":33.7442") && sjs.contains("\"beamwidth_3db_deg\":3.6433"));
 }
+
+#[test]
+fn dish_text_outputs() {
+    let xband = run(&["dish", "--diameter-m", "1", "--freq-ghz", "10"]);
+    assert!(xband.status.success());
+    let xts = String::from_utf8_lossy(&xband.stdout);
+    assert!(xts.contains(
+        "Wavelength: 0.0300 m | Gain: 37.81 dBi (6039.7787 linear) | 3dB Beamwidth: 2.10 deg"
+    ));
+
+    let kuband = run(&[
+        "dish",
+        "--diameter-m",
+        "0.6",
+        "--freq-ghz",
+        "12",
+        "--efficiency",
+        "0.55",
+    ]);
+    assert!(kuband.status.success());
+    let kts = String::from_utf8_lossy(&kuband.stdout);
+    assert!(kts.contains(
+        "Wavelength: 0.0250 m | Gain: 34.96 dBi (3131.0213 linear) | 3dB Beamwidth: 2.91 deg"
+    ));
+}
