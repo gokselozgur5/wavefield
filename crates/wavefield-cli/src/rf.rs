@@ -761,4 +761,19 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_brewster_angle() {
+        let r = brewster_angle(BrewsterInput {
+            er1: 2.25,
+            er2: 1.0,
+        })
+        .unwrap();
+        assert_eq!(r.refractive_index_1, 1.5);
+        assert_eq!(r.refractive_index_2, 1.0);
+        assert!((r.brewster_deg - 33.690_067_526).abs() < 1e-8);
+        assert!((r.critical_deg.unwrap() - 41.810_314_896).abs() < 1e-8);
+
+        assert!(brewster_angle(BrewsterInput { er1: 0.9, er2: 1.0 }).is_err());
+    }
 }
