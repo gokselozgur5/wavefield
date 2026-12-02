@@ -9,12 +9,27 @@ fn arg<T: std::str::FromStr>(args: &[String], k: &str) -> Result<T, String> {
     v[1].parse().map_err(|_| format!("invalid {k}"))
 }
 
+fn opt_arg<T: std::str::FromStr>(args: &[String], k: &str, default: T) -> Result<T, String> {
+    match args.iter().position(|a| a == k) {
+        Some(i) => args
+            .get(i + 1)
+            .ok_or(format!("missing {k}"))?
+            .parse()
+            .map_err(|_| format!("invalid {k}")),
+        None => Ok(default),
+    }
+}
+
 pub fn run_link(args: &[String], json: bool) -> Result<String, String> {
-    let r = rf::link_budget(
-        arg(args, "--freq-ghz")?,
-        arg(args, "--dist-km")?,
-        arg(args, "--tx-dbm")?,
-    )?;
+    let r = rf::link_budget(rf::LinkBudgetParams {
+        freq_ghz: arg(args, "--freq-ghz")?,
+        dist_km: arg(args, "--dist-km")?,
+        tx_dbm: arg(args, "--tx-dbm")?,
+        tx_gain_dbi: opt_arg(args, "--tx-gain-dbi", 0.0)?,
+        rx_gain_dbi: opt_arg(args, "--rx-gain-dbi", 0.0)?,
+        loss_db: opt_arg(args, "--loss-db", 0.0)?,
+        rx_sens_dbm: opt_arg(args, "--rx-sens-dbm", -90.0)?,
+    })?;
     if json {
         Ok(format!(
             "{{\"eirp_dbm\":{:.4},\"fspl_db\":{:.4},\"total_loss_db\":{:.4},\"rx_power_dbm\":{:.4},\"fade_margin_db\":{:.4},\"link_viable\":{},\"fresnel_r1_m\":{:.4}}}",

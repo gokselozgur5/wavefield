@@ -38,7 +38,7 @@ pub fn fresnel_r1_m(freq_ghz: f64, dist_km: f64) -> f64 {
     0.5 * ((SPEED_OF_LIGHT / (freq_ghz * 1e9)) * dist_km * 1000.0).sqrt()
 }
 
-pub fn link_budget_with(p: LinkBudgetParams) -> Result<LinkBudget, String> {
+pub fn link_budget(p: LinkBudgetParams) -> Result<LinkBudget, String> {
     let r = propagation::link_budget(LinkBudgetInput {
         freq_hz: p.freq_ghz * 1e9,
         distance_m: p.dist_km * 1000.0,
@@ -57,18 +57,6 @@ pub fn link_budget_with(p: LinkBudgetParams) -> Result<LinkBudget, String> {
         fade_margin_db: r.fade_margin_db,
         link_viable: r.link_viable,
         fresnel_r1_m: fresnel_r1_m(p.freq_ghz, p.dist_km),
-    })
-}
-
-pub fn link_budget(freq_ghz: f64, dist_km: f64, tx_dbm: f64) -> Result<LinkBudget, String> {
-    link_budget_with(LinkBudgetParams {
-        freq_ghz,
-        dist_km,
-        tx_dbm,
-        tx_gain_dbi: 0.0,
-        rx_gain_dbi: 0.0,
-        loss_db: 0.0,
-        rx_sens_dbm: -90.0,
     })
 }
 
@@ -104,7 +92,7 @@ mod tests {
     use super::*;
 
     fn budget(freq_ghz: f64, dist_km: f64, tx_dbm: f64) -> Result<LinkBudget, String> {
-        link_budget_with(LinkBudgetParams {
+        link_budget(LinkBudgetParams {
             freq_ghz,
             dist_km,
             tx_dbm,
