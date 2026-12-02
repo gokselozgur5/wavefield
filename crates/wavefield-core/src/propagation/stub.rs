@@ -1,6 +1,6 @@
 //! Single shunt open-stub transmission line impedance matching solver.
 
-use std::{error::Error, fmt};
+use std::{error::Error, f64::consts::TAU, fmt};
 
 /// Validation errors for single shunt open-stub impedance matching calculations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -62,4 +62,46 @@ impl StubInput {
         }
         Ok(())
     }
+}
+
+/// Compute single shunt open-stub matching distance and stub length in wavelengths.
+pub fn shunt_stub_match(input: StubInput) -> Result<StubResult, StubError> {
+    input.validate()?;
+    let r = input.r_load_ohm / input.z0_ohm;
+    let x = input.x_load_ohm / input.z0_ohm;
+    let (diff, dist) = (r - 1.0, (r - 1.0).hypot(x));
+    if dist == 0.0 {
+        return Ok(StubResult {
+            d_lambda: 0.0,
+            open_stub_lambda: 0.0,
+        });
+    }
+    let wrap = |w: f64| match w.rem_euclid(0.5) {
+        v if v >= 0.5 || v == 0.0 => 0.0,
+        v => v,
+    };
+    let to_d = |t: f64| t.atan() / TAU + if t < 0.0 { 0.5 } else { 0.0 };
+    let (s, b_mag) = (r.sqrt() * dist, dist / r.sqrt());
+    let (dp, dm) = if diff == 0.0 {
+        let d2 = to_d(-0.5 * x);
+        if x > 0.0 {
+            (0.25, d2)
+        } else {
+            (d2, 0.25)
+        }
+    } else {
+        let (k, c) = (if x >= 0.0 { x + s } else { x - s }, r * (-diff) - x * x);
+        let (tp, tm) = if x >= 0.0 {
+            (k / diff, c / k)
+        } else {
+            (c / k, k / diff)
+        };
+        (to_d(tp), to_d(tm))
+    };
+    let q = b_mag.atan() / TAU;
+    let (d, l) = if dm <= dp { (dm, q) } else { (dp, 0.5 - q) };
+    Ok(StubResult {
+        d_lambda: wrap(d),
+        open_stub_lambda: wrap(l),
+    })
 }
