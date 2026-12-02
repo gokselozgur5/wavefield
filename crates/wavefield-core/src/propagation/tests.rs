@@ -1650,3 +1650,29 @@ fn test_thermal_noise_boundaries_and_strict_validation() {
     .unwrap();
     assert!(tiny.thermal_noise_dbm.is_finite() && tiny.effective_noise_dbm.is_finite());
 }
+
+#[test]
+fn test_waveguide_te10_physics_and_scaling() {
+    let mk = |width_mm, freq_ghz| waveguide_te10(WaveguideInput { width_mm, freq_ghz }).unwrap();
+
+    let wr90 = mk(22.86, 10.0);
+    assert!(wr90.propagating);
+    assert!((wr90.cutoff_freq_ghz - 6.557_140_376).abs() < 1e-8);
+    assert!((wr90.guide_wavelength_mm.unwrap() - 39.707_119_211).abs() < 1e-8);
+    assert!((wr90.wave_impedance_ohm.unwrap() - 498.974_376_309).abs() < 1e-8);
+
+    let wr28 = mk(7.112, 35.0);
+    assert!(wr28.propagating);
+    assert!((wr28.cutoff_freq_ghz - 21.076_522_638).abs() < 1e-8);
+    assert!((wr28.guide_wavelength_mm.unwrap() - 10.728_927_462).abs() < 1e-8);
+    assert!((wr28.wave_impedance_ohm.unwrap() - 471.882_875_975).abs() < 1e-8);
+
+    let dbl_w = mk(45.72, 10.0);
+    assert!((dbl_w.cutoff_freq_ghz - 0.5 * wr90.cutoff_freq_ghz).abs() < 1e-12);
+
+    let hi_f = mk(22.86, 1.0e8);
+    assert!(hi_f.propagating);
+    let lambda_0_mm = (SPEED_OF_LIGHT / 1.0e8) / 1.0e6;
+    assert!((hi_f.guide_wavelength_mm.unwrap() - lambda_0_mm).abs() < 1e-15);
+    assert!((hi_f.wave_impedance_ohm.unwrap() - 376.730_313_668).abs() < 1e-9);
+}
