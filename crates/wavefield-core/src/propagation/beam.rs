@@ -1,6 +1,7 @@
 //! Uniform linear phased-array beamforming gain and beamwidth solver.
 
-use std::{error::Error, fmt};
+use crate::array::PhasedArray;
+use std::{error::Error, f64::consts::PI, fmt};
 
 /// Input parameters for uniform linear array beamforming evaluation.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -79,4 +80,50 @@ impl BeamInput {
         check_angle(self.steer_deg, BeamError::InvalidSteerAngle)?;
         check_angle(self.eval_deg, BeamError::InvalidEvalAngle)
     }
+}
+
+fn clean_zero(v: f64) -> f64 {
+    if v == 0.0 {
+        0.0
+    } else {
+        v
+    }
+}
+
+fn ula_array_factor(elements: usize, spacing_lambda: f64, delta: f64, eval_deg: f64) -> f64 {
+    if elements == 1 {
+        return 1.0;
+    }
+    let n = elements as f64;
+    let half = 0.5 * (2.0 * PI * spacing_lambda * eval_deg.to_radians().sin() + delta);
+    let denom = half.sin();
+    if (n * denom).abs() < 1e-9 || denom.abs() < 1e-14 {
+        1.0
+    } else {
+        ((n * half).sin() / (n * denom)).abs().clamp(0.0, 1.0)
+    }
+}
+
+/// Compute ULA array factor, directional gain in dBi, and approximate HPBW.
+pub fn array_beam(input: BeamInput) -> Result<BeamResult, BeamError> {
+    input.validate()?;
+    let array = PhasedArray::new(input.elements, input.spacing_lambda, input.steer_deg);
+    let phase_shift_rad = array.progressive_phase_shift_rad();
+    let array_factor = ula_array_factor(
+        input.elements,
+        input.spacing_lambda,
+        phase_shift_rad,
+        input.eval_deg,
+    );
+    let af_clamped = array_factor.max(1e-12);
+    let directivity_dbi = clean_zero(10.0 * (input.elements as f64).log10());
+    let array_factor_db = clean_zero(20.0 * af_clamped.log10());
+    Ok(BeamResult {
+        phase_shift_rad: clean_zero(phase_shift_rad),
+        array_factor,
+        array_factor_db,
+        directivity_dbi,
+        gain_dbi: clean_zero(directivity_dbi + array_factor_db),
+        hpbw_deg: array.hpbw_deg(),
+    })
 }
