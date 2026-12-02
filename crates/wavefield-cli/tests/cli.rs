@@ -1668,3 +1668,37 @@ fn noise_text_outputs() {
         wts.contains("Thermal Noise: -100.96 dBm (8.007764e-14 W) | Effective Noise: -95.96 dBm")
     );
 }
+
+#[test]
+fn noise_invalid_and_missing_flags() {
+    for (bw, t, nf) in [
+        ("0", "290", "0"),
+        ("-1e6", "290", "0"),
+        ("NaN", "290", "0"),
+        ("inf", "290", "0"),
+        ("bad", "290", "0"),
+        ("1e6", "0", "0"),
+        ("1e6", "-290", "0"),
+        ("1e6", "NaN", "0"),
+        ("1e6", "inf", "0"),
+        ("1e6", "bad", "0"),
+        ("1e6", "290", "-0.1"),
+        ("1e6", "290", "NaN"),
+        ("1e6", "290", "inf"),
+        ("1e6", "290", "bad"),
+    ] {
+        assert!(
+            !run(&["noise", "--bw-hz", bw, "--temp-k", t, "--nf-db", nf])
+                .status
+                .success()
+        );
+    }
+    for missing in [
+        &["noise"][..],
+        &["noise", "--bw-hz"][..],
+        &["noise", "--bw-hz", "1e6", "--temp-k"][..],
+        &["noise", "--bw-hz", "1e6", "--nf-db"][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
