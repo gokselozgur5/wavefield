@@ -2,6 +2,28 @@
 
 use std::{error::Error, fmt};
 
+/// Input parameters for antenna effective aperture calculation.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ApertureInput {
+    /// Carrier frequency in GHz (must be finite and positive).
+    pub freq_ghz: f64,
+    /// Isotropic antenna gain in dBi (must be finite).
+    pub gain_dbi: f64,
+}
+
+/// Computed wavelength, linear gain, effective capture area, and equivalent diameter.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct ApertureResult {
+    /// Free-space carrier wavelength in meters (`c / (freq_ghz * 1e9)`).
+    pub wavelength_m: f64,
+    /// Linear isotropic antenna gain (`10^(gain_dbi / 10)`).
+    pub gain_linear: f64,
+    /// Effective capture area in square meters (`gain_linear * wavelength_m^2 / (4 * pi)`).
+    pub effective_area_m2: f64,
+    /// Equivalent circular dish diameter in meters assuming 100% illumination (`sqrt(4 * effective_area_m2 / pi)`).
+    pub equivalent_diameter_m: f64,
+}
+
 /// Validation errors for antenna effective aperture calculations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ApertureError {
@@ -22,3 +44,16 @@ impl fmt::Display for ApertureError {
 }
 
 impl Error for ApertureError {}
+
+impl ApertureInput {
+    /// Validate finite positive `freq_ghz` and finite `gain_dbi`.
+    pub fn validate(self) -> Result<(), ApertureError> {
+        if !self.freq_ghz.is_finite() || self.freq_ghz <= 0.0 {
+            return Err(ApertureError::InvalidFrequency);
+        }
+        if !self.gain_dbi.is_finite() {
+            return Err(ApertureError::NonFiniteGain);
+        }
+        Ok(())
+    }
+}
