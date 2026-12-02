@@ -2750,3 +2750,44 @@ fn s11_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn power_json_outputs() {
+    let w1 = run(&["power", "--dbm", "30", "--json"]);
+    assert!(w1.status.success());
+    let s1 = String::from_utf8_lossy(&w1.stdout);
+    assert!(
+        s1.contains("\"watts\":1.000000e0")
+            && s1.contains("\"dbw\":0.0000")
+            && s1.contains("\"vrms\":7.071068e0")
+            && s1.contains("\"dbv\":16.9897")
+    );
+
+    let z75 = run(&["power", "--dbm", "0", "--z0-ohm", "75", "--json"]);
+    assert!(z75.status.success());
+    let s75 = String::from_utf8_lossy(&z75.stdout);
+    assert!(
+        s75.contains("\"watts\":1.000000e-3")
+            && s75.contains("\"dbw\":-30.0000")
+            && s75.contains("\"vrms\":2.738613e-1")
+            && s75.contains("\"dbv\":-11.2494")
+    );
+
+    let under = run(&["power", "--dbm", "-4000", "--json"]);
+    assert!(under.status.success());
+    let su = String::from_utf8_lossy(&under.stdout);
+    assert!(su.contains("\"vrms\":0.000000e0") && su.contains("\"dbv\":null"));
+}
+
+#[test]
+fn power_text_outputs() {
+    let w1 = run(&["power", "--dbm", "30"]);
+    assert!(w1.status.success());
+    let s1 = String::from_utf8_lossy(&w1.stdout);
+    assert!(s1.contains("Power: 1.000000e0 W (0.00 dBW) | Vrms: 7.071068e0 V | dBV: 16.99 dBV"));
+
+    let under = run(&["power", "--dbm", "-4000"]);
+    assert!(under.status.success());
+    let su = String::from_utf8_lossy(&under.stdout);
+    assert!(su.contains("Power: 0.000000e0 W (-4030.00 dBW) | Vrms: 0.000000e0 V | dBV: n/a"));
+}
