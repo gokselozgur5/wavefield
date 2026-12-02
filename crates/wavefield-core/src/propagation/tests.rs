@@ -2949,3 +2949,45 @@ fn test_fresnel_zone_extreme_scales() {
     .unwrap();
     assert!(tiny.radius_m > 0.0 && tiny.radius_m.is_finite());
 }
+
+#[test]
+fn test_fresnel_zone_strict_validation() {
+    let base = FresnelZoneInput {
+        freq_ghz: 6.0,
+        d1_km: 10.0,
+        d2_km: 10.0,
+        zone_n: 1,
+        k_factor: 4.0 / 3.0,
+    };
+    let bad = &[0.0, -0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    type Case = (fn(&mut FresnelZoneInput, f64), FresnelZoneError);
+    let cases: &[Case] = &[
+        (|i, v| i.freq_ghz = v, FresnelZoneError::InvalidFrequency),
+        (|i, v| i.d1_km = v, FresnelZoneError::InvalidD1),
+        (|i, v| i.d2_km = v, FresnelZoneError::InvalidD2),
+        (|i, v| i.k_factor = v, FresnelZoneError::InvalidKFactor),
+    ];
+    for (set, exp) in cases {
+        for &v in bad {
+            let mut input = base;
+            set(&mut input, v);
+            let err = fresnel_zone(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+    assert_eq!(
+        fresnel_zone(FresnelZoneInput { zone_n: 0, ..base }).unwrap_err(),
+        FresnelZoneError::InvalidZone
+    );
+    assert_eq!(
+        fresnel_zone(FresnelZoneInput {
+            freq_ghz: 0.0,
+            d1_km: 0.0,
+            zone_n: 0,
+            ..base
+        })
+        .unwrap_err(),
+        FresnelZoneError::InvalidFrequency
+    );
+}
