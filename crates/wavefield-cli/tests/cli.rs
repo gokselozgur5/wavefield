@@ -1938,3 +1938,44 @@ fn microstrip_text_outputs() {
         "Effective Permittivity: 3.0570 | Impedance: 95.41 Ohm | Velocity Factor: 0.5719 | Delay: 5.8321 ns/m"
     ));
 }
+
+#[test]
+fn microstrip_invalid_and_missing_flags() {
+    for (w, h, e) in [
+        ("0", "1.6", "4.4"),
+        ("-3.0", "1.6", "4.4"),
+        ("NaN", "1.6", "4.4"),
+        ("bad", "1.6", "4.4"),
+        ("3.0", "0", "4.4"),
+        ("3.0", "-1.6", "4.4"),
+        ("3.0", "inf", "4.4"),
+        ("3.0", "bad", "4.4"),
+        ("3.0", "1.6", "0.99"),
+        ("3.0", "1.6", "NaN"),
+        ("3.0", "1.6", "inf"),
+        ("3.0", "1.6", "bad"),
+    ] {
+        assert!(
+            !run(&["microstrip", "--width-mm", w, "--height-mm", h, "--er", e])
+                .status
+                .success()
+        );
+    }
+    for missing in [
+        &["microstrip"][..],
+        &["microstrip", "--width-mm"][..],
+        &["microstrip", "--width-mm", "3.0"][..],
+        &["microstrip", "--height-mm", "1.6"][..],
+        &["microstrip", "--width-mm", "3.0", "--height-mm"][..],
+        &[
+            "microstrip",
+            "--width-mm",
+            "3.0",
+            "--height-mm",
+            "1.6",
+            "--er",
+        ][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
