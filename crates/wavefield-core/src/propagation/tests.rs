@@ -533,3 +533,53 @@ fn test_doppler_shift_physics_symmetry_and_zero_shift() {
         assert!(r.coherence_time_s.is_none());
     }
 }
+
+#[test]
+fn test_doppler_shift_rejects_invalid_and_non_finite_inputs() {
+    let base = DopplerInput {
+        freq_ghz: 2.4,
+        velocity_mps: 30.0,
+        angle_deg: 0.0,
+    };
+    type DopplerCase = (&'static [f64], fn(&mut DopplerInput, f64), DopplerError);
+    let cases: &[DopplerCase] = &[
+        (
+            &[0.0, -2.4, f64::NAN, f64::INFINITY, f64::NEG_INFINITY],
+            |d, v| d.freq_ghz = v,
+            DopplerError::InvalidFrequency,
+        ),
+        (
+            &[
+                SPEED_OF_LIGHT,
+                -SPEED_OF_LIGHT,
+                3e8,
+                -3e8,
+                f64::NAN,
+                f64::INFINITY,
+                f64::NEG_INFINITY,
+            ],
+            |d, v| d.velocity_mps = v,
+            DopplerError::InvalidVelocity,
+        ),
+        (
+            &[f64::NAN, f64::INFINITY, f64::NEG_INFINITY],
+            |d, v| d.angle_deg = v,
+            DopplerError::NonFiniteAngle,
+        ),
+    ];
+    for (vals, set, exp) in cases {
+        for &v in *vals {
+            let mut input = base;
+            set(&mut input, v);
+            let err = doppler_shift(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+    let edge = DopplerInput {
+        velocity_mps: SPEED_OF_LIGHT - 1.0,
+        angle_deg: -45.0,
+        ..base
+    };
+    assert!(doppler_shift(edge).is_ok());
+}
