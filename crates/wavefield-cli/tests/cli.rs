@@ -2110,3 +2110,26 @@ fn qwave_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn brewster_json_outputs() {
+    let air_glass = run(&["brewster", "--er1", "1", "--er2", "2.25", "--json"]);
+    assert!(air_glass.status.success());
+    let ags = String::from_utf8_lossy(&air_glass.stdout);
+    assert!(
+        ags.contains("\"brewster_deg\":56.3099")
+            && ags.contains("\"refractive_index_1\":1.0000")
+            && ags.contains("\"refractive_index_2\":1.5000")
+            && ags.contains("\"critical_deg\":null")
+    );
+
+    let glass_air = run(&["brewster", "--er1", "2.25", "--er2", "1", "--json"]);
+    assert!(glass_air.status.success());
+    let gas = String::from_utf8_lossy(&glass_air.stdout);
+    assert!(
+        gas.contains("\"brewster_deg\":33.6901")
+            && gas.contains("\"refractive_index_1\":1.5000")
+            && gas.contains("\"refractive_index_2\":1.0000")
+            && gas.contains("\"critical_deg\":41.8103")
+    );
+}
