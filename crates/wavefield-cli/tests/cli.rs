@@ -1739,3 +1739,20 @@ fn waveguide_json_outputs() {
             && cjs.contains("\"wave_impedance_ohm\":null")
     );
 }
+
+#[test]
+fn waveguide_text_outputs() {
+    let prop = run(&["waveguide", "--width-mm", "22.86", "--freq-ghz", "10"]);
+    assert!(prop.status.success());
+    let pts = String::from_utf8_lossy(&prop.stdout);
+    assert!(pts.contains(
+        "Cutoff: 6.5571 GHz | Propagating: true | Guide Wavelength: 39.7071 mm | Wave Impedance: 498.97 Ohm"
+    ));
+
+    let cut = run(&["waveguide", "--width-mm", "22.86", "--freq-ghz", "5"]);
+    assert!(cut.status.success());
+    let cts = String::from_utf8_lossy(&cut.stdout);
+    assert!(cts.contains(
+        "Cutoff: 6.5571 GHz | Propagating: false | Guide Wavelength: n/a | Wave Impedance: n/a"
+    ));
+}
