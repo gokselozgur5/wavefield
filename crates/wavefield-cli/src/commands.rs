@@ -485,3 +485,22 @@ pub fn run_horizon(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_eirp(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::eirp_power(rf::EirpInput {
+        tx_dbm: arg(args, "--tx-dbm")?,
+        loss_db: opt_arg(args, "--loss-db", 0.0)?,
+        gain_dbi: arg(args, "--gain-dbi")?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"eirp_dbm\":{:.4},\"eirp_watts\":{:.6},\"erp_dbm\":{:.4}}}",
+            r.eirp_dbm, r.eirp_watts, r.erp_dbm
+        ))
+    } else {
+        Ok(format!(
+            "EIRP: {:.2} dBm ({:.4} W) | ERP: {:.2} dBm",
+            r.eirp_dbm, r.eirp_watts, r.erp_dbm
+        ))
+    }
+}
