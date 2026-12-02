@@ -276,3 +276,52 @@ fn test_channel_capacity_thermal_noise_and_shannon_scaling() {
     assert!((wide.capacity_bps - 2.0e6).abs() < 100.0);
     assert!((wide.capacity_mbps - 2.0).abs() < 1e-4);
 }
+
+#[test]
+fn test_channel_capacity_rejects_invalid_and_non_finite_inputs() {
+    let mk = |bw, rx, nf, temp| CapacityInput {
+        bandwidth_hz: bw,
+        rx_power_dbm: rx,
+        noise_figure_db: nf,
+        temp_k: temp,
+    };
+    let cases = [
+        (mk(0.0, -80.0, 0.0, 290.0), CapacityError::InvalidBandwidth),
+        (mk(-1e6, -80.0, 0.0, 290.0), CapacityError::InvalidBandwidth),
+        (
+            mk(f64::NAN, -80.0, 0.0, 290.0),
+            CapacityError::InvalidBandwidth,
+        ),
+        (
+            mk(f64::INFINITY, -80.0, 0.0, 290.0),
+            CapacityError::InvalidBandwidth,
+        ),
+        (mk(1e6, -80.0, 0.0, 0.0), CapacityError::InvalidTemperature),
+        (mk(1e6, -80.0, 0.0, -5.0), CapacityError::InvalidTemperature),
+        (
+            mk(1e6, -80.0, 0.0, f64::NAN),
+            CapacityError::InvalidTemperature,
+        ),
+        (
+            mk(1e6, -80.0, -0.1, 290.0),
+            CapacityError::InvalidNoiseFigure,
+        ),
+        (
+            mk(1e6, -80.0, f64::INFINITY, 290.0),
+            CapacityError::InvalidNoiseFigure,
+        ),
+        (
+            mk(1e6, f64::NAN, 0.0, 290.0),
+            CapacityError::NonFiniteRxPower,
+        ),
+        (
+            mk(1e6, f64::NEG_INFINITY, 0.0, 290.0),
+            CapacityError::NonFiniteRxPower,
+        ),
+    ];
+    for (input, expected) in cases {
+        let err = channel_capacity(input).unwrap_err();
+        assert_eq!(err, expected);
+        assert!(!err.to_string().is_empty());
+    }
+}
