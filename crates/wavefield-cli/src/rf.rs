@@ -999,4 +999,29 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn solves_pulse_radar() {
+        let r = pulse_radar(PulseRadarInput {
+            freq_ghz: 10.0,
+            prf_hz: 1000.0,
+            pulse_width_us: 10.0,
+            peak_power_w: 100_000.0,
+        })
+        .unwrap();
+        assert!((r.wavelength_m - 0.029_979_246).abs() < 1e-8);
+        assert_eq!(r.pri_us, 1000.0);
+        assert!((r.unambiguous_range_km - 149.896_229).abs() < 1e-8);
+        assert!((r.unambiguous_velocity_mps - 7.494_811_45).abs() < 1e-8);
+        assert!((r.duty_cycle - 0.01).abs() < 1e-12);
+        assert!((r.avg_power_w - 1000.0).abs() < 1e-8);
+
+        assert!(pulse_radar(PulseRadarInput {
+            freq_ghz: 10.0,
+            prf_hz: 1000.0,
+            pulse_width_us: 1001.0,
+            peak_power_w: 100_000.0,
+        })
+        .is_err());
+    }
 }
