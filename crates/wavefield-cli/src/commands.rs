@@ -587,3 +587,22 @@ pub fn run_coax(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_microstrip(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::microstrip_line(rf::MicrostripInput {
+        width_mm: arg(args, "--width-mm")?,
+        height_mm: arg(args, "--height-mm")?,
+        dielectric_er: opt_arg(args, "--er", 4.4)?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"effective_permittivity\":{:.4},\"impedance_ohm\":{:.4},\"velocity_factor\":{:.6},\"delay_ns_per_m\":{:.4}}}",
+            r.effective_permittivity, r.impedance_ohm, r.velocity_factor, r.delay_ns_per_m
+        ))
+    } else {
+        Ok(format!(
+            "Effective Permittivity: {:.4} | Impedance: {:.2} Ohm | Velocity Factor: {:.4} | Delay: {:.4} ns/m",
+            r.effective_permittivity, r.impedance_ohm, r.velocity_factor, r.delay_ns_per_m
+        ))
+    }
+}
