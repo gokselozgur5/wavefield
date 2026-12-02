@@ -357,3 +357,31 @@ fn beam_json_and_text_outputs() {
     assert!(ts.contains("Phase Shift: 0.0000 rad | AF: 1.0000 (0.00 dB)"));
     assert!(ts.contains("Directivity: 9.03 dBi | Gain: 9.03 dBi | HPBW: 12.72 deg"));
 }
+
+#[test]
+fn beam_invalid_and_missing_flags() {
+    for (n, s, st, ev) in [
+        ("0", "0.5", "0", "0"),
+        ("8", "0", "0", "0"),
+        ("8", "0.5", "95", "0"),
+        ("8", "0.5", "0", "-91"),
+        ("8", "bad", "0", "0"),
+    ] {
+        assert!(!run(&[
+            "beam",
+            "--elements",
+            n,
+            "--spacing",
+            s,
+            "--steer-deg",
+            st,
+            "--eval-deg",
+            ev,
+        ])
+        .status
+        .success());
+    }
+    assert!(!run(&["beam", "--elements", "8", "--spacing", "0.5"])
+        .status
+        .success());
+}
