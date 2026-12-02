@@ -2317,3 +2317,24 @@ fn pad_json_outputs() {
     let tjs = String::from_utf8_lossy(&tee.stdout);
     assert!(tjs.contains("\"r_series_ohm\":61.3636") && tjs.contains("\"r_shunt_ohm\":15.1515"));
 }
+
+#[test]
+fn pad_text_outputs() {
+    let pi = run(&["pad", "--topology", "pi", "--atten-db", "20"]);
+    assert!(pi.status.success());
+    let pts = String::from_utf8_lossy(&pi.stdout);
+    assert!(pts.contains("Topology: pi | Series R: 247.5000 Ohm | Shunt R: 61.1111 Ohm"));
+
+    let tee = run(&[
+        "pad",
+        "--topology",
+        "tee",
+        "--atten-db",
+        "20",
+        "--z0-ohm",
+        "75",
+    ]);
+    assert!(tee.status.success());
+    let tts = String::from_utf8_lossy(&tee.stdout);
+    assert!(tts.contains("Topology: tee | Series R: 61.3636 Ohm | Shunt R: 15.1515 Ohm"));
+}
