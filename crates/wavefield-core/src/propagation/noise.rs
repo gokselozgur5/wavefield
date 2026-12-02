@@ -63,3 +63,24 @@ impl NoiseInput {
         Ok(())
     }
 }
+
+/// Boltzmann constant in Joules per Kelvin (2019 SI exact definition).
+const K_B: f64 = 1.380_649e-23;
+
+/// Compute thermal noise power in Watts and dBm, and effective noise floor in dBm.
+pub fn thermal_noise(input: NoiseInput) -> Result<NoiseResult, NoiseError> {
+    input.validate()?;
+    let thermal_noise_watts = K_B * input.temp_k * input.bandwidth_hz;
+    let thermal_noise_dbm = if thermal_noise_watts > 0.0 && thermal_noise_watts.is_finite() {
+        10.0 * thermal_noise_watts.log10() + 30.0
+    } else {
+        10.0 * (K_B.log10() + input.temp_k.log10() + input.bandwidth_hz.log10() + 3.0)
+    };
+    let effective_noise_dbm = thermal_noise_dbm + input.nf_db;
+
+    Ok(NoiseResult {
+        thermal_noise_watts,
+        thermal_noise_dbm,
+        effective_noise_dbm,
+    })
+}
