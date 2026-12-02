@@ -1,6 +1,7 @@
 //! Quarter-wave impedance transformer design and VSWR<=1.5 fractional bandwidth solver.
 
-use std::{error::Error, fmt};
+use crate::materials::SPEED_OF_LIGHT;
+use std::{error::Error, f64::consts::PI, fmt};
 
 /// Validation errors for quarter-wave impedance transformer calculations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -70,4 +71,41 @@ impl QwaveInput {
         }
         Ok(())
     }
+}
+
+/// Compute quarter-wave transformer impedance, physical length, and VSWR <= 1.5 bandwidth.
+pub fn quarter_wave_match(input: QwaveInput) -> Result<QwaveResult, QwaveError> {
+    input.validate()?;
+    let prod = input.z_source_ohm * input.z_load_ohm;
+    let z_quarter_ohm = if prod.is_finite() && prod > 0.0 {
+        prod.sqrt()
+    } else {
+        input.z_source_ohm.sqrt() * input.z_load_ohm.sqrt()
+    };
+    let sqrt_er = input.dielectric_er.sqrt();
+    let denom = 4.0 * input.freq_ghz * 1.0e9 * sqrt_er;
+    let quarter_wavelength_mm = if denom.is_finite() {
+        (SPEED_OF_LIGHT / denom) * 1000.0
+    } else {
+        ((SPEED_OF_LIGHT / 4.0e6) / input.freq_ghz) / sqrt_er
+    };
+    let diff = (input.z_source_ohm - input.z_load_ohm).abs();
+    let swr_1_5_bandwidth_pct = if diff == 0.0 {
+        0.0
+    } else {
+        let gamma_m: f64 = 0.2;
+        let gamma_factor = gamma_m / (1.0 - gamma_m * gamma_m).sqrt();
+        let arg = (gamma_factor * 2.0 * (z_quarter_ohm / diff)).min(1.0);
+        let frac = if arg <= 0.75 {
+            (4.0 / PI) * arg.asin()
+        } else {
+            2.0 - (4.0 / PI) * arg.acos()
+        };
+        frac * 100.0
+    };
+    Ok(QwaveResult {
+        z_quarter_ohm,
+        quarter_wavelength_mm,
+        swr_1_5_bandwidth_pct,
+    })
 }
