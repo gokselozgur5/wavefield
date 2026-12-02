@@ -45,3 +45,27 @@ impl PolarizationInput {
         Ok(())
     }
 }
+
+fn clean_zero(v: f64) -> f64 {
+    if v == 0.0 {
+        0.0
+    } else {
+        v
+    }
+}
+
+/// Compute polarization loss factor (`cos^2(tilt_rad)`) and mismatch loss in dB.
+pub fn polarization_loss(
+    input: PolarizationInput,
+) -> Result<PolarizationResult, PolarizationError> {
+    input.validate()?;
+    let tilt_rad = input.tilt_deg.rem_euclid(180.0).to_radians();
+    let cos_tilt = tilt_rad.cos();
+    let plf = if cos_tilt.abs() < 1e-12 {
+        0.0
+    } else {
+        (cos_tilt * cos_tilt).clamp(0.0, 1.0)
+    };
+    let loss_db = (plf > 0.0).then(|| clean_zero((-10.0 * plf.log10()).max(0.0)));
+    Ok(PolarizationResult { plf, loss_db })
+}
