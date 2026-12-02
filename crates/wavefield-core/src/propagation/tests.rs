@@ -2039,3 +2039,29 @@ fn test_quarter_wave_match_strict_validation() {
         }
     }
 }
+
+#[test]
+fn test_brewster_angle_physics_and_complementarity() {
+    let mk = |er1, er2| brewster_angle(BrewsterInput { er1, er2 }).unwrap();
+
+    let air_to_glass = mk(1.0, 2.25);
+    assert_eq!(air_to_glass.refractive_index_1, 1.0);
+    assert_eq!(air_to_glass.refractive_index_2, 1.5);
+    assert!((air_to_glass.brewster_deg - 1.5_f64.atan().to_degrees()).abs() < 1e-12);
+    assert_eq!(air_to_glass.critical_deg, None);
+
+    let glass_to_air = mk(2.25, 1.0);
+    assert_eq!(glass_to_air.refractive_index_1, 1.5);
+    assert_eq!(glass_to_air.refractive_index_2, 1.0);
+    assert!((glass_to_air.brewster_deg - (1.0 / 1.5_f64).atan().to_degrees()).abs() < 1e-12);
+    let crit = glass_to_air.critical_deg.unwrap();
+    assert!((crit - (1.0 / 1.5_f64).asin().to_degrees()).abs() < 1e-12);
+    assert!(glass_to_air.brewster_deg < crit && crit < 90.0);
+    assert!((air_to_glass.brewster_deg + glass_to_air.brewster_deg - 90.0).abs() < 1e-12);
+
+    let matched = mk(4.4, 4.4);
+    assert!((matched.brewster_deg - 45.0).abs() < 1e-12);
+    assert!((matched.refractive_index_1 - 4.4_f64.sqrt()).abs() < 1e-12);
+    assert_eq!(matched.refractive_index_1, matched.refractive_index_2);
+    assert_eq!(matched.critical_deg, None);
+}
