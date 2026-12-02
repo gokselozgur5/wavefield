@@ -2051,3 +2051,38 @@ fn qwave_text_outputs() {
     let mts = String::from_utf8_lossy(&matched.stdout);
     assert!(mts.contains("Quarter-Wave Zq: 50.00 Ohm | Length: 21.0542 mm | SWR<=1.5 BW: 0.00%"));
 }
+
+#[test]
+fn qwave_invalid_flags() {
+    for (zs, zl, f, e) in [
+        ("0", "100", "2.4", "1"),
+        ("-50", "100", "2.4", "1"),
+        ("NaN", "100", "2.4", "1"),
+        ("bad", "100", "2.4", "1"),
+        ("50", "0", "2.4", "1"),
+        ("50", "-100", "2.4", "1"),
+        ("50", "inf", "2.4", "1"),
+        ("50", "bad", "2.4", "1"),
+        ("50", "100", "0", "1"),
+        ("50", "100", "-2.4", "1"),
+        ("50", "100", "NaN", "1"),
+        ("50", "100", "bad", "1"),
+        ("50", "100", "2.4", "0.99"),
+        ("50", "100", "2.4", "NaN"),
+        ("50", "100", "2.4", "inf"),
+        ("50", "100", "2.4", "bad"),
+    ] {
+        let out = run(&[
+            "qwave",
+            "--z-source",
+            zs,
+            "--z-load",
+            zl,
+            "--freq-ghz",
+            f,
+            "--er",
+            e,
+        ]);
+        assert!(!out.status.success());
+    }
+}
