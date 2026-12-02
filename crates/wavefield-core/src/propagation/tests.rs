@@ -1478,3 +1478,35 @@ fn test_eirp_power_physics_and_dipole_conversion() {
     assert!((low.eirp_watts - 10.0_f64.powf(-4.05)).abs() < 1e-16);
     assert!((low.erp_dbm + 12.65).abs() < 1e-12);
 }
+
+#[test]
+fn test_eirp_power_rejects_invalid_and_non_finite_inputs() {
+    let base = EirpInput {
+        tx_dbm: 20.0,
+        loss_db: 1.5,
+        gain_dbi: 6.0,
+    };
+    type EirpCase = (&'static [f64], fn(&mut EirpInput, f64), EirpError);
+    let finite_bad = &[f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let loss_bad = &[-1.0e-6, -5.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    let cases: &[EirpCase] = &[
+        (finite_bad, |e, v| e.tx_dbm = v, EirpError::NonFiniteTxPower),
+        (loss_bad, |e, v| e.loss_db = v, EirpError::InvalidLoss),
+        (finite_bad, |e, v| e.gain_dbi = v, EirpError::NonFiniteGain),
+    ];
+    for (vals, set, exp) in cases {
+        for &v in *vals {
+            let mut input = base;
+            set(&mut input, v);
+            let err = eirp_power(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+    assert!(eirp_power(EirpInput {
+        tx_dbm: -40.0,
+        loss_db: -0.0,
+        gain_dbi: -3.0,
+    })
+    .is_ok());
+}
