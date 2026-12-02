@@ -6,7 +6,8 @@ use wavefield_core::{
 };
 
 pub use propagation::{
-    CapacityInput, CapacityResult, RadarInput, RadarResult, TwoRayInput, TwoRayResult,
+    BeamInput, BeamResult, CapacityInput, CapacityResult, RadarInput, RadarResult, TwoRayInput,
+    TwoRayResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -101,6 +102,10 @@ pub fn channel_capacity(input: CapacityInput) -> Result<CapacityResult, String> 
 
 pub fn radar_range(input: RadarInput) -> Result<RadarResult, String> {
     propagation::radar_range(input).map_err(|e| e.to_string())
+}
+
+pub fn array_beam(input: BeamInput) -> Result<BeamResult, String> {
+    propagation::array_beam(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
