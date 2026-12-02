@@ -1,5 +1,6 @@
 //! Rectangular waveguide TE10 cutoff frequency, guide wavelength, and wave impedance solver.
 
+use crate::materials::SPEED_OF_LIGHT;
 use std::{error::Error, fmt};
 
 /// Validation errors for rectangular waveguide TE10 mode calculations.
@@ -56,4 +57,34 @@ impl WaveguideInput {
         }
         Ok(())
     }
+}
+
+/// Free-space intrinsic wave impedance in Ohms.
+const ETA_0: f64 = 376.730_313_668;
+
+/// Compute TE10 cutoff frequency, propagation status, guide wavelength, and wave impedance.
+pub fn waveguide_te10(input: WaveguideInput) -> Result<WaveguideResult, WaveguideError> {
+    input.validate()?;
+    let width_m = input.width_mm / 1000.0;
+    let cutoff_freq_ghz = if width_m > 0.0 {
+        (SPEED_OF_LIGHT / (2.0 * width_m)) / 1.0e9
+    } else {
+        (SPEED_OF_LIGHT / 2.0e6) / input.width_mm
+    };
+    let ratio = cutoff_freq_ghz / input.freq_ghz;
+    let factor_sq = (1.0 - ratio) * (1.0 + ratio);
+    let propagating = input.freq_ghz > cutoff_freq_ghz && factor_sq > 0.0;
+    let (guide_wavelength_mm, wave_impedance_ohm) = if propagating {
+        let factor = factor_sq.sqrt();
+        let lambda_0_mm = (SPEED_OF_LIGHT / input.freq_ghz) / 1.0e6;
+        (Some(lambda_0_mm / factor), Some(ETA_0 / factor))
+    } else {
+        (None, None)
+    };
+    Ok(WaveguideResult {
+        cutoff_freq_ghz,
+        propagating,
+        guide_wavelength_mm,
+        wave_impedance_ohm,
+    })
 }
