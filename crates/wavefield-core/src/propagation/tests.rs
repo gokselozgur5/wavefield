@@ -1359,3 +1359,46 @@ fn test_dish_gain_rejects_invalid_and_non_finite_inputs() {
     })
     .is_ok());
 }
+
+#[test]
+fn test_radio_horizon_physics_and_refraction() {
+    let mk = |tx_height_m, rx_height_m, k_factor| {
+        radio_horizon(HorizonInput {
+            tx_height_m,
+            rx_height_m,
+            k_factor,
+        })
+        .unwrap()
+    };
+
+    let ground = mk(-0.0, 0.0, 4.0 / 3.0);
+    assert_eq!(ground.tx_horizon_km, 0.0);
+    assert_eq!(ground.rx_horizon_km, 0.0);
+    assert_eq!(ground.max_los_km, 0.0);
+    assert!(!ground.tx_horizon_km.is_sign_negative());
+
+    let std = mk(30.0, 2.0, 4.0 / 3.0);
+    assert!((std.effective_radius_km - EARTH_RADIUS_KM * (4.0 / 3.0)).abs() < 1e-12);
+    assert!((std.tx_horizon_km - 22.576_113_483).abs() < 1e-8);
+    assert!((std.rx_horizon_km - 5.829_122_633).abs() < 1e-8);
+    assert!((std.max_los_km - 28.405_236_116).abs() < 1e-8);
+
+    let swapped = mk(2.0, 30.0, 4.0 / 3.0);
+    assert_eq!(swapped.tx_horizon_km, std.rx_horizon_km);
+    assert_eq!(swapped.rx_horizon_km, std.tx_horizon_km);
+    assert!((swapped.max_los_km - std.max_los_km).abs() < 1e-12);
+
+    let geom = mk(30.0, 2.0, 1.0);
+    let super_ref = mk(30.0, 2.0, 2.0);
+    assert_eq!(geom.effective_radius_km, EARTH_RADIUS_KM);
+    assert!(geom.max_los_km < std.max_los_km && std.max_los_km < super_ref.max_los_km);
+
+    let d_hor = EARTH_RADIUS_KM * (EARTH_RADIUS_KM / (EARTH_RADIUS_KM + 10.0)).acos();
+    let sl = slant_range(SlantInput {
+        altitude_km: 10.0,
+        ground_range_km: d_hor,
+    })
+    .unwrap();
+    let air = mk(10_000.0, 0.0, 1.0);
+    assert!((air.tx_horizon_km - sl.slant_range_km).abs() < 1e-9);
+}
