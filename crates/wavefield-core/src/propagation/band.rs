@@ -1,5 +1,6 @@
 //! RF band classifier, free-space wavelength, and period solver.
 
+use crate::materials::SPEED_OF_LIGHT;
 use std::{error::Error, fmt};
 
 /// Input parameters for RF band classification, wavelength, and period calculation.
@@ -48,4 +49,68 @@ impl BandInput {
         }
         Ok(())
     }
+}
+
+const IEEE_BANDS: &[(f64, &str)] = &[
+    (0.003, "sub-HF"),
+    (0.03, "HF"),
+    (0.3, "VHF"),
+    (1.0, "UHF"),
+    (2.0, "L"),
+    (4.0, "S"),
+    (8.0, "C"),
+    (12.0, "X"),
+    (18.0, "Ku"),
+    (27.0, "K"),
+    (40.0, "Ka"),
+    (75.0, "V"),
+    (110.0, "W"),
+];
+
+const ITU_BANDS: &[(f64, &str)] = &[
+    (3.0e-9, "sub-ELF"),
+    (3.0e-8, "ELF"),
+    (3.0e-7, "SLF"),
+    (3.0e-6, "ULF"),
+    (3.0e-5, "VLF"),
+    (3.0e-4, "LF"),
+    (3.0e-3, "MF"),
+    (0.03, "HF"),
+    (0.3, "VHF"),
+    (3.0, "UHF"),
+    (30.0, "SHF"),
+    (300.0, "EHF"),
+    (3000.0, "THF"),
+];
+
+fn lookup_upper(
+    freq_ghz: f64,
+    table: &[(f64, &'static str)],
+    inclusive: bool,
+    fallback: &'static str,
+) -> &'static str {
+    for &(hi, label) in table {
+        let matched = if inclusive {
+            freq_ghz <= hi
+        } else {
+            freq_ghz < hi
+        };
+        if matched {
+            return label;
+        }
+    }
+    fallback
+}
+
+/// Compute free-space wavelength, wave period, IEEE radar band, and ITU band.
+pub fn band_info(input: BandInput) -> Result<BandResult, BandError> {
+    input.validate()?;
+    let f = input.freq_ghz;
+    let ieee_tail = if f <= 300.0 { "mm" } else { "above-mm" };
+    Ok(BandResult {
+        wavelength_m: SPEED_OF_LIGHT / (f * 1.0e9),
+        period_ns: 1.0 / f,
+        ieee_band: lookup_upper(f, IEEE_BANDS, false, ieee_tail),
+        itu_band: lookup_upper(f, ITU_BANDS, true, "above-THF"),
+    })
 }
