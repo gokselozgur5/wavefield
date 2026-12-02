@@ -947,3 +947,25 @@ fn test_vswr_mismatch_physics_and_identities() {
     assert!(extreme.mismatch_loss_db.is_finite());
     assert!((extreme.reflected_power_ratio + extreme.transmitted_power_ratio - 1.0).abs() < 1e-12);
 }
+
+#[test]
+fn test_vswr_mismatch_rejects_below_unity_and_non_finite_inputs() {
+    for bad in [
+        0.999_999,
+        0.5,
+        0.0,
+        -0.0,
+        -1.5,
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+    ] {
+        let err = vswr_mismatch(VswrInput { vswr: bad }).unwrap_err();
+        assert_eq!(err, VswrError::InvalidVswr);
+        assert!(!err.to_string().is_empty());
+    }
+    assert!(vswr_mismatch(VswrInput { vswr: f64::MAX })
+        .unwrap()
+        .mismatch_loss_db
+        .is_finite());
+}
