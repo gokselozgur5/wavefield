@@ -12,8 +12,9 @@ fn main() -> ExitCode {
         Some("fresnel") => commands::run_fresnel(&args, json),
         Some("two-ray") => commands::run_two_ray(&args, json),
         Some("capacity") => commands::run_capacity(&args, json),
+        Some("radar") => commands::run_radar(&args, json),
         _ => Err(
-            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity> [options] [--json]"
+            "usage: wavefield <link-budget|array|fresnel|two-ray|capacity|radar> [options] [--json]"
                 .into(),
         ),
     };
