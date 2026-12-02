@@ -308,4 +308,34 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_diffraction_loss() {
+        let blocked = diffraction_loss(DiffractionInput {
+            freq_ghz: 2.4,
+            d1_km: 1.0,
+            d2_km: 1.0,
+            obstacle_height_m: 5.0,
+        })
+        .unwrap();
+        assert!((blocked.wavelength_m - 0.124_914).abs() < 1e-6);
+        assert!((blocked.fresnel_v - 0.894_737).abs() < 1e-6);
+        assert!((blocked.loss_db - 13.228_131).abs() < 1e-5);
+
+        let clear = diffraction_loss(DiffractionInput {
+            freq_ghz: 2.4,
+            d1_km: 1.0,
+            d2_km: 1.0,
+            obstacle_height_m: -5.0,
+        })
+        .unwrap();
+        assert_eq!(clear.loss_db, 0.0);
+        assert!(diffraction_loss(DiffractionInput {
+            freq_ghz: 2.4,
+            d1_km: 0.0,
+            d2_km: 1.0,
+            obstacle_height_m: 5.0,
+        })
+        .is_err());
+    }
 }
