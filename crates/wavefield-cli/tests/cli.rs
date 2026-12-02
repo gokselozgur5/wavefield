@@ -2698,3 +2698,45 @@ fn stub_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn s11_json_outputs() {
+    let open = run(&["s11", "--s11-db", "0", "--json"]);
+    assert!(open.status.success());
+    let ojs = String::from_utf8_lossy(&open.stdout);
+    assert!(
+        ojs.contains("\"reflection_coeff\":1.000000")
+            && ojs.contains("\"vswr\":null")
+            && ojs.contains("\"reflected_power_pct\":100.0000")
+            && ojs.contains("\"transmitted_power_pct\":0.0000")
+            && ojs.contains("\"return_loss_db\":0.0000")
+    );
+
+    let r20 = run(&["s11", "--s11-db", "-20", "--json"]);
+    assert!(r20.status.success());
+    let rjs = String::from_utf8_lossy(&r20.stdout);
+    assert!(
+        rjs.contains("\"reflection_coeff\":0.100000")
+            && rjs.contains("\"vswr\":1.2222")
+            && rjs.contains("\"reflected_power_pct\":1.0000")
+            && rjs.contains("\"transmitted_power_pct\":99.0000")
+            && rjs.contains("\"return_loss_db\":20.0000")
+    );
+}
+
+#[test]
+fn s11_text_outputs() {
+    let open = run(&["s11", "--s11-db", "0"]);
+    assert!(open.status.success());
+    let ots = String::from_utf8_lossy(&open.stdout);
+    assert!(ots.contains(
+        "|Gamma|: 1.0000 | VSWR: inf | Reflected Power: 100.00% | Transmitted Power: 0.00% | Return Loss: 0.00 dB"
+    ));
+
+    let r10 = run(&["s11", "--s11-db", "-10"]);
+    assert!(r10.status.success());
+    let rts = String::from_utf8_lossy(&r10.stdout);
+    assert!(rts.contains(
+        "|Gamma|: 0.3162 | VSWR: 1.9250 | Reflected Power: 10.00% | Transmitted Power: 90.00% | Return Loss: 10.00 dB"
+    ));
+}
