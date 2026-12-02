@@ -1618,3 +1618,13 @@ fn band_text_outputs() {
         vts.contains("Wavelength: 2.0819 m | Period: 6.9444 ns | IEEE Band: VHF | ITU Band: VHF")
     );
 }
+
+#[test]
+fn band_invalid_and_missing_flags() {
+    for bad in ["0", "-2.4", "NaN", "inf", "-inf", "bad", ""] {
+        assert!(!run(&["band", "--freq-ghz", bad]).status.success());
+    }
+    for missing in [&["band"][..], &["band", "--freq-ghz"][..]] {
+        assert!(!run(missing).status.success());
+    }
+}
