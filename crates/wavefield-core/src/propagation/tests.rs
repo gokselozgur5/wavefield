@@ -583,3 +583,49 @@ fn test_doppler_shift_rejects_invalid_and_non_finite_inputs() {
     };
     assert!(doppler_shift(edge).is_ok());
 }
+
+#[test]
+fn test_delay_spread_physics_invariance_and_zero_spread() {
+    let mk = |delays_ns, powers_db| {
+        delay_spread(DelaySpreadInput {
+            delays_ns,
+            powers_db,
+        })
+        .unwrap()
+    };
+    let eq = mk(&[0.0, 100.0], &[0.0, 0.0]);
+    assert!((eq.mean_excess_delay_ns - 50.0).abs() < 1e-12);
+    assert!((eq.rms_delay_spread_ns - 50.0).abs() < 1e-12);
+    assert!((eq.coherence_bw_50_hz.unwrap() - 4.0e6).abs() < 1e-6);
+    assert!((eq.coherence_bw_90_hz.unwrap() - 4.0e5).abs() < 1e-6);
+
+    let asym = mk(&[0.0, 50.0, 150.0], &[0.0, -3.0, -10.0]);
+    assert!((asym.mean_excess_delay_ns - 25.018_536_771).abs() < 1e-8);
+    assert!((asym.rms_delay_spread_ns - 39.519_672_664).abs() < 1e-8);
+    let bw50 = asym.coherence_bw_50_hz.unwrap();
+    let bw90 = asym.coherence_bw_90_hz.unwrap();
+    assert!((bw50 / bw90 - 10.0).abs() < 1e-12);
+
+    for variant in [
+        mk(&[0.0, 50.0, 150.0], &[-10000.0, -10003.0, -10010.0]),
+        mk(&[150.0, 0.0, 50.0], &[-10.0, 0.0, -3.0]),
+    ] {
+        assert!((variant.mean_excess_delay_ns - asym.mean_excess_delay_ns).abs() < 1e-12);
+        assert!((variant.rms_delay_spread_ns - asym.rms_delay_spread_ns).abs() < 1e-12);
+    }
+
+    let shifted = mk(&[1.0e6, 1.0e6 + 50.0, 1.0e6 + 150.0], &[0.0, -3.0, -10.0]);
+    assert!((shifted.rms_delay_spread_ns - asym.rms_delay_spread_ns).abs() < 1e-9);
+
+    for (d, p, exp_mean) in [
+        (&[10.0][..], &[0.0][..], 10.0),
+        (&[-0.0][..], &[-5.0][..], 0.0),
+        (&[25.0, 25.0][..], &[0.0, -3.0][..], 25.0),
+    ] {
+        let zero = mk(d, p);
+        assert!((zero.mean_excess_delay_ns - exp_mean).abs() < 1e-12);
+        assert!(!zero.mean_excess_delay_ns.is_sign_negative());
+        assert_eq!(zero.rms_delay_spread_ns, 0.0);
+        assert!(zero.coherence_bw_50_hz.is_none() && zero.coherence_bw_90_hz.is_none());
+    }
+}
