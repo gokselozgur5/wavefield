@@ -120,3 +120,40 @@ fn test_link_budget_non_viable_and_error_guards() {
     assert_eq!(err_freq, LinkBudgetError::InvalidFrequency);
     assert!(!err_freq.to_string().is_empty());
 }
+
+#[test]
+fn test_link_budget_rejects_invalid_distance_loss_and_levels() {
+    let base = LinkBudgetInput {
+        freq_hz: 2.4e9,
+        distance_m: 1_000.0,
+        tx_power_dbm: 20.0,
+        tx_gain_dbi: 0.0,
+        rx_gain_dbi: 0.0,
+        misc_loss_db: 0.0,
+        rx_sensitivity_dbm: -90.0,
+    };
+    let mut d = base;
+    d.distance_m = -10.0;
+    assert_eq!(
+        link_budget(d).unwrap_err(),
+        LinkBudgetError::InvalidDistance
+    );
+    let mut loss = base;
+    loss.misc_loss_db = -0.5;
+    assert_eq!(
+        link_budget(loss).unwrap_err(),
+        LinkBudgetError::InvalidMiscLoss
+    );
+    let mut nan_tx = base;
+    nan_tx.tx_power_dbm = f64::NAN;
+    assert_eq!(
+        link_budget(nan_tx).unwrap_err(),
+        LinkBudgetError::NonFiniteLevel
+    );
+    let mut inf_sens = base;
+    inf_sens.rx_sensitivity_dbm = f64::INFINITY;
+    assert_eq!(
+        link_budget(inf_sens).unwrap_err(),
+        LinkBudgetError::NonFiniteLevel
+    );
+}
