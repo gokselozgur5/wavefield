@@ -2169,3 +2169,36 @@ fn test_snell_refraction_physics_reciprocity_and_brewster() {
     assert_eq!(matched.gamma_te_mag, 0.0);
     assert_eq!(matched.gamma_tm_mag, 0.0);
 }
+
+#[test]
+fn test_snell_refraction_tir_and_grazing_boundaries() {
+    let mk = |er1, er2, incident_deg| {
+        snell_refraction(SnellInput {
+            er1,
+            er2,
+            incident_deg,
+        })
+        .unwrap()
+    };
+
+    let tir = mk(2.25, 1.0, 45.0);
+    assert_eq!(tir.transmitted_deg, None);
+    assert!(tir.total_internal_reflection);
+    assert_eq!((tir.gamma_te_mag, tir.gamma_tm_mag), (1.0, 1.0));
+
+    let graze_rd = mk(1.0, 2.25, 90.0);
+    assert!(!graze_rd.total_internal_reflection);
+    assert!(
+        (graze_rd.transmitted_deg.unwrap() - (2.0 / 3.0_f64).asin().to_degrees()).abs() < 1e-12
+    );
+    assert_eq!((graze_rd.gamma_te_mag, graze_rd.gamma_tm_mag), (1.0, 1.0));
+
+    let graze_matched = mk(2.25, 2.25, 90.0);
+    assert_eq!(graze_matched.transmitted_deg, Some(90.0));
+    assert_eq!(
+        (graze_matched.gamma_te_mag, graze_matched.gamma_tm_mag),
+        (0.0, 0.0)
+    );
+
+    assert!(mk(2.25, 1.0, 90.0).total_internal_reflection);
+}
