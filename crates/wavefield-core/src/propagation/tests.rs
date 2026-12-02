@@ -71,3 +71,52 @@ fn test_multipath_phase_inversion_at_zero_path_diff() {
         "Destructive interference must occur when path difference is 0 and reflection phase inverts: rx_metal={rx_metal}, rx_direct={rx_direct_only}"
     );
 }
+
+#[test]
+fn test_link_budget_with_gains_loss_and_fade_margin() {
+    let r = link_budget(LinkBudgetInput {
+        freq_hz: 2.4e9,
+        distance_m: 1_000.0,
+        tx_power_dbm: 20.0,
+        tx_gain_dbi: 6.0,
+        rx_gain_dbi: 4.0,
+        misc_loss_db: 2.0,
+        rx_sensitivity_dbm: -90.0,
+    })
+    .unwrap();
+    assert!((r.eirp_dbm - 26.0).abs() < 1e-6);
+    assert!((r.fspl_db - 100.052).abs() < 0.05);
+    assert!((r.total_loss_db - (r.fspl_db + 2.0)).abs() < 1e-6);
+    assert!((r.rx_power_dbm - (30.0 - r.total_loss_db)).abs() < 1e-6);
+    assert!((r.fade_margin_db - (r.rx_power_dbm + 90.0)).abs() < 1e-6);
+    assert!(r.link_viable);
+}
+
+#[test]
+fn test_link_budget_non_viable_and_error_guards() {
+    let weak = link_budget(LinkBudgetInput {
+        freq_hz: 5.8e9,
+        distance_m: 50_000.0,
+        tx_power_dbm: 10.0,
+        tx_gain_dbi: -2.0,
+        rx_gain_dbi: 0.0,
+        misc_loss_db: 1.5,
+        rx_sensitivity_dbm: -90.0,
+    })
+    .unwrap();
+    assert!(!weak.link_viable);
+    assert!(weak.fade_margin_db < 0.0);
+
+    let err_freq = link_budget(LinkBudgetInput {
+        freq_hz: 0.0,
+        distance_m: 100.0,
+        tx_power_dbm: 20.0,
+        tx_gain_dbi: 0.0,
+        rx_gain_dbi: 0.0,
+        misc_loss_db: 0.0,
+        rx_sensitivity_dbm: -90.0,
+    })
+    .unwrap_err();
+    assert_eq!(err_freq, LinkBudgetError::InvalidFrequency);
+    assert!(!err_freq.to_string().is_empty());
+}
