@@ -717,3 +717,30 @@ fn cascade_text_outputs() {
     assert!(ats.contains("Total Gain: 17.00 dB | Total NF: 4.00 dB (2.5119 linear)"));
     assert!(ats.contains("Equivalent Noise Temp: 438.45 K"));
 }
+
+#[test]
+fn cascade_invalid_and_missing_flags() {
+    for (g, n) in [
+        ("20,-3", "1"),
+        ("20", "1,3"),
+        ("20,10", "1,-0.5"),
+        ("NaN,10", "1,3"),
+        ("20,inf", "1,3"),
+        ("20,10", "1,inf"),
+        ("", "1"),
+        ("20,", "1,3"),
+        ("20,bad", "1,3"),
+    ] {
+        assert!(!run(&["cascade", "--gains-db", g, "--nfs-db", n])
+            .status
+            .success());
+    }
+    for missing in [
+        &["cascade"][..],
+        &["cascade", "--gains-db", "20,-3"][..],
+        &["cascade", "--nfs-db", "1,3"][..],
+        &["cascade", "--gains-db", "20,-3", "--nfs-db"][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
