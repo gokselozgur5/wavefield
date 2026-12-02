@@ -1,6 +1,7 @@
 //! Antenna effective aperture and equivalent dish diameter solver.
 
-use std::{error::Error, fmt};
+use crate::materials::SPEED_OF_LIGHT;
+use std::{error::Error, f64::consts::PI, fmt};
 
 /// Input parameters for antenna effective aperture calculation.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -56,4 +57,20 @@ impl ApertureInput {
         }
         Ok(())
     }
+}
+
+/// Compute wavelength, linear gain, effective capture area, and equivalent diameter.
+pub fn effective_aperture(input: ApertureInput) -> Result<ApertureResult, ApertureError> {
+    input.validate()?;
+    let wavelength_m = SPEED_OF_LIGHT / (input.freq_ghz * 1.0e9);
+    let gain_linear = 10.0_f64.powf(input.gain_dbi / 10.0);
+    let effective_area_m2 = gain_linear * (wavelength_m * wavelength_m) / (4.0 * PI);
+    let equivalent_diameter_m = (4.0 * effective_area_m2 / PI).sqrt();
+
+    Ok(ApertureResult {
+        wavelength_m,
+        gain_linear,
+        effective_area_m2,
+        equivalent_diameter_m,
+    })
 }
