@@ -22,3 +22,38 @@ impl fmt::Display for WaveguideError {
 }
 
 impl Error for WaveguideError {}
+
+/// Input parameters for rectangular waveguide TE10 mode evaluation.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WaveguideInput {
+    /// Broad-wall inner width `a` in millimeters (must be finite and positive).
+    pub width_mm: f64,
+    /// Operating frequency in GHz (must be finite and positive).
+    pub freq_ghz: f64,
+}
+
+/// Computed TE10 cutoff frequency, propagation status, guide wavelength, and wave impedance.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct WaveguideResult {
+    /// TE10 mode cutoff frequency in GHz (`(c / (2 * width_m)) / 1e9`).
+    pub cutoff_freq_ghz: f64,
+    /// Whether the TE10 mode propagates (`freq_ghz > cutoff_freq_ghz`).
+    pub propagating: bool,
+    /// Guide wavelength in millimeters when propagating, or `None` at or below cutoff.
+    pub guide_wavelength_mm: Option<f64>,
+    /// TE10 wave impedance in Ohms when propagating, or `None` at or below cutoff.
+    pub wave_impedance_ohm: Option<f64>,
+}
+
+impl WaveguideInput {
+    /// Validate finite strictly positive `width_mm` and `freq_ghz`.
+    pub fn validate(self) -> Result<(), WaveguideError> {
+        if !self.width_mm.is_finite() || self.width_mm <= 0.0 {
+            return Err(WaveguideError::InvalidWidth);
+        }
+        if !self.freq_ghz.is_finite() || self.freq_ghz <= 0.0 {
+            return Err(WaveguideError::InvalidFrequency);
+        }
+        Ok(())
+    }
+}
