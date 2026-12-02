@@ -1,8 +1,10 @@
 //! RF link budget and multipath propagation models.
 
+mod capacity;
 mod link_budget;
 mod two_ray;
 
+pub use capacity::*;
 pub use link_budget::*;
 pub use two_ray::*;
 
