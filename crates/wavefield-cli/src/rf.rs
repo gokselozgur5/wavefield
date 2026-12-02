@@ -8,9 +8,10 @@ use wavefield_core::{
 pub use propagation::{
     ApertureInput, ApertureResult, BeamInput, BeamResult, CapacityInput, CapacityResult,
     CascadeResult, CascadeStage, DelaySpreadInput, DelaySpreadResult, DiffractionInput,
-    DiffractionResult, DopplerInput, DopplerResult, GasInput, GasResult, PolarizationInput,
-    PolarizationResult, RadarInput, RadarResult, RainInput, RainResult, SkinDepthInput,
-    SkinDepthResult, SlantInput, SlantResult, TwoRayInput, TwoRayResult, VswrInput, VswrResult,
+    DiffractionResult, DishInput, DishResult, DopplerInput, DopplerResult, GasInput, GasResult,
+    PolarizationInput, PolarizationResult, RadarInput, RadarResult, RainInput, RainResult,
+    SkinDepthInput, SkinDepthResult, SlantInput, SlantResult, TwoRayInput, TwoRayResult, VswrInput,
+    VswrResult,
 };
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -153,6 +154,10 @@ pub fn slant_range(input: SlantInput) -> Result<SlantResult, String> {
 
 pub fn effective_aperture(input: ApertureInput) -> Result<ApertureResult, String> {
     propagation::effective_aperture(input).map_err(|e| e.to_string())
+}
+
+pub fn dish_gain(input: DishInput) -> Result<DishResult, String> {
+    propagation::dish_gain(input).map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
