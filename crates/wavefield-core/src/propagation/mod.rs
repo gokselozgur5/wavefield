@@ -9,6 +9,7 @@ mod doppler;
 mod link_budget;
 mod polarization;
 mod radar;
+mod skin_depth;
 mod two_ray;
 
 pub use beam::*;
@@ -20,6 +21,7 @@ pub use doppler::*;
 pub use link_budget::*;
 pub use polarization::*;
 pub use radar::*;
+pub use skin_depth::*;
 pub use two_ray::*;
 
 use crate::materials::{MaterialKind, SPEED_OF_LIGHT};
