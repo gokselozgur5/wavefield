@@ -1540,3 +1540,36 @@ fn test_band_info_physics_and_standard_bands() {
         assert!((r.period_ns * freq_ghz - 1.0).abs() < 1e-12);
     }
 }
+
+#[test]
+fn test_band_info_boundaries_and_strict_validation() {
+    let edges = [
+        (1.0e-9, "sub-HF", "sub-ELF"),
+        (1.0e-8, "sub-HF", "ELF"),
+        (1.0e-4, "sub-HF", "LF"),
+        (0.003, "HF", "MF"),
+        (0.03, "VHF", "HF"),
+        (0.3, "UHF", "VHF"),
+        (1.0, "L", "UHF"),
+        (3.0, "S", "UHF"),
+        (12.0, "Ku", "SHF"),
+        (18.0, "K", "SHF"),
+        (27.0, "Ka", "SHF"),
+        (30.0, "Ka", "SHF"),
+        (40.0, "V", "EHF"),
+        (75.0, "W", "EHF"),
+        (110.0, "mm", "EHF"),
+        (300.0, "mm", "EHF"),
+        (400.0, "above-mm", "THF"),
+        (5000.0, "above-mm", "above-THF"),
+    ];
+    for (freq_ghz, exp_ieee, exp_itu) in edges {
+        let r = band_info(BandInput { freq_ghz }).unwrap();
+        assert_eq!((r.ieee_band, r.itu_band), (exp_ieee, exp_itu));
+    }
+    for bad in [0.0, -0.0, -2.4, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let err = band_info(BandInput { freq_ghz: bad }).unwrap_err();
+        assert_eq!(err, BandError::InvalidFrequency);
+        assert!(!err.to_string().is_empty());
+    }
+}
