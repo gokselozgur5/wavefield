@@ -2575,3 +2575,34 @@ fn g_over_t_text_outputs() {
     let its = String::from_utf8_lossy(&ideal.stdout);
     assert!(its.contains("Receiver Temp: 0.00 K | System Temp: 290.00 K | G/T: -4.62 dB/K"));
 }
+
+#[test]
+fn g_over_t_invalid_flags() {
+    for (g, nf, ta) in [
+        ("NaN", "1", "290"),
+        ("inf", "1", "290"),
+        ("-inf", "1", "290"),
+        ("bad", "1", "290"),
+        ("30", "-0.1", "290"),
+        ("30", "NaN", "290"),
+        ("30", "inf", "290"),
+        ("30", "bad", "290"),
+        ("30", "1", "0"),
+        ("30", "1", "-290"),
+        ("30", "1", "NaN"),
+        ("30", "1", "inf"),
+        ("30", "1", "bad"),
+    ] {
+        assert!(!run(&[
+            "g-over-t",
+            "--gain-dbi",
+            g,
+            "--nf-db",
+            nf,
+            "--ant-temp-k",
+            ta
+        ])
+        .status
+        .success());
+    }
+}
