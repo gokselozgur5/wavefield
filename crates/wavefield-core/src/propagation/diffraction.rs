@@ -1,5 +1,7 @@
 //! ITU-R P.526 single knife-edge diffraction loss solver.
 
+use super::knife_edge_loss_db;
+use crate::materials::SPEED_OF_LIGHT;
 use std::{error::Error, fmt};
 
 /// Input parameters for single knife-edge diffraction loss calculation.
@@ -72,4 +74,28 @@ impl DiffractionInput {
         }
         Ok(())
     }
+}
+
+fn clean_zero(v: f64) -> f64 {
+    if v == 0.0 {
+        0.0
+    } else {
+        v
+    }
+}
+
+/// Compute wavelength, Fresnel-Kirchhoff `v`, and ITU-R P.526 knife-edge diffraction loss.
+pub fn diffraction_loss(input: DiffractionInput) -> Result<DiffractionResult, DiffractionError> {
+    input.validate()?;
+    let wavelength_m = SPEED_OF_LIGHT / (input.freq_ghz * 1e9);
+    let d1_m = input.d1_km * 1000.0;
+    let d2_m = input.d2_km * 1000.0;
+    let factor = (2.0 / wavelength_m) * (1.0 / d1_m + 1.0 / d2_m);
+    let fresnel_v = clean_zero(input.obstacle_height_m * factor.sqrt());
+    let loss_db = clean_zero(knife_edge_loss_db(fresnel_v));
+    Ok(DiffractionResult {
+        wavelength_m,
+        fresnel_v,
+        loss_db,
+    })
 }
