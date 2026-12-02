@@ -2,6 +2,7 @@
 
 mod beam;
 mod capacity;
+mod delay_spread;
 mod doppler;
 mod link_budget;
 mod radar;
@@ -9,6 +10,7 @@ mod two_ray;
 
 pub use beam::*;
 pub use capacity::*;
+pub use delay_spread::*;
 pub use doppler::*;
 pub use link_budget::*;
 pub use radar::*;
