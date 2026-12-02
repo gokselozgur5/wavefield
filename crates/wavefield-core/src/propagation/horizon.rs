@@ -1,5 +1,6 @@
 //! Terrestrial radio-horizon and line-of-sight range solver.
 
+use super::EARTH_RADIUS_KM;
 use std::{error::Error, fmt};
 
 /// Input parameters for terrestrial radio-horizon and LOS range calculation.
@@ -64,4 +65,24 @@ impl HorizonInput {
         }
         Ok(())
     }
+}
+
+fn horizon_km(effective_radius_km: f64, height_m: f64) -> f64 {
+    let h_km = height_m * 1.0e-3;
+    (2.0 * effective_radius_km * h_km + h_km * h_km).sqrt()
+}
+
+/// Compute effective Earth radius, individual radio horizons, and total LOS range.
+pub fn radio_horizon(input: HorizonInput) -> Result<HorizonResult, HorizonError> {
+    input.validate()?;
+    let effective_radius_km = EARTH_RADIUS_KM * input.k_factor;
+    let tx_horizon_km = horizon_km(effective_radius_km, input.tx_height_m);
+    let rx_horizon_km = horizon_km(effective_radius_km, input.rx_height_m);
+
+    Ok(HorizonResult {
+        effective_radius_km,
+        tx_horizon_km,
+        rx_horizon_km,
+        max_los_km: tx_horizon_km + rx_horizon_km,
+    })
 }
