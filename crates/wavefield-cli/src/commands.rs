@@ -606,3 +606,23 @@ pub fn run_microstrip(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_qwave(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::quarter_wave_match(rf::QwaveInput {
+        z_source_ohm: arg(args, "--z-source")?,
+        z_load_ohm: arg(args, "--z-load")?,
+        freq_ghz: arg(args, "--freq-ghz")?,
+        dielectric_er: opt_arg(args, "--er", 1.0)?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"z_quarter_ohm\":{:.4},\"quarter_wavelength_mm\":{:.4},\"swr_1_5_bandwidth_pct\":{:.4}}}",
+            r.z_quarter_ohm, r.quarter_wavelength_mm, r.swr_1_5_bandwidth_pct
+        ))
+    } else {
+        Ok(format!(
+            "Quarter-Wave Zq: {:.2} Ohm | Length: {:.4} mm | SWR<=1.5 BW: {:.2}%",
+            r.z_quarter_ohm, r.quarter_wavelength_mm, r.swr_1_5_bandwidth_pct
+        ))
+    }
+}
