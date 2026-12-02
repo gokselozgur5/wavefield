@@ -1,5 +1,9 @@
 //! RF link budget and multipath propagation models.
 
+mod link_budget;
+
+pub use link_budget::*;
+
 use crate::materials::{MaterialKind, SPEED_OF_LIGHT};
 
 /// Preset RF frequency bands.
