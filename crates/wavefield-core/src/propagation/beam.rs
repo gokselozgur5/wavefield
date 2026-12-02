@@ -1,5 +1,7 @@
 //! Uniform linear phased-array beamforming gain and beamwidth solver.
 
+use std::{error::Error, fmt};
+
 /// Input parameters for uniform linear array beamforming evaluation.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct BeamInput {
@@ -29,3 +31,30 @@ pub struct BeamResult {
     /// Approximate half-power beamwidth (HPBW) in degrees.
     pub hpbw_deg: f64,
 }
+
+/// Validation errors for uniform linear array beamforming calculations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BeamError {
+    /// Element count is zero.
+    InvalidElements,
+    /// Inter-element spacing in wavelengths is not finite or not strictly positive.
+    InvalidSpacing,
+    /// Steering angle is non-finite or outside `-90.0..=90.0` degrees.
+    InvalidSteerAngle,
+    /// Evaluation angle is non-finite or outside `-90.0..=90.0` degrees.
+    InvalidEvalAngle,
+}
+
+impl fmt::Display for BeamError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let msg = match self {
+            Self::InvalidElements => "elements must be at least 1",
+            Self::InvalidSpacing => "element spacing must be finite and positive",
+            Self::InvalidSteerAngle => "steering angle must be finite within -90..=90 degrees",
+            Self::InvalidEvalAngle => "evaluation angle must be finite within -90..=90 degrees",
+        };
+        f.write_str(msg)
+    }
+}
+
+impl Error for BeamError {}
