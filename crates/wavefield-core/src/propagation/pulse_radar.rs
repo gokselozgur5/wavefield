@@ -61,3 +61,35 @@ pub struct PulseRadarResult {
     /// Average transmit power in Watts (`peak_power_w * duty_cycle`).
     pub avg_power_w: f64,
 }
+
+fn check_positive(v: f64, err: PulseRadarError) -> Result<(), PulseRadarError> {
+    if v.is_finite() && v > 0.0 {
+        Ok(())
+    } else {
+        Err(err)
+    }
+}
+
+fn compute_duty_cycle(pulse_width_us: f64, prf_hz: f64) -> f64 {
+    let pulse_width_s = pulse_width_us * 1.0e-6;
+    if pulse_width_s >= f64::MIN_POSITIVE {
+        pulse_width_s * prf_hz
+    } else {
+        (pulse_width_us * prf_hz) * 1.0e-6
+    }
+}
+
+impl PulseRadarInput {
+    /// Validate positive finite inputs and ensure duty cycle does not exceed unity.
+    pub fn validate(self) -> Result<(), PulseRadarError> {
+        check_positive(self.freq_ghz, PulseRadarError::InvalidFrequency)?;
+        check_positive(self.prf_hz, PulseRadarError::InvalidPrf)?;
+        check_positive(self.pulse_width_us, PulseRadarError::InvalidPulseWidth)?;
+        check_positive(self.peak_power_w, PulseRadarError::InvalidPeakPower)?;
+        if compute_duty_cycle(self.pulse_width_us, self.prf_hz) <= 1.0 {
+            Ok(())
+        } else {
+            Err(PulseRadarError::DutyCycleExceedsUnity)
+        }
+    }
+}
