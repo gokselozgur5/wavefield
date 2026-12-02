@@ -806,4 +806,32 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_attenuator_pad() {
+        let pi = attenuator_pad(PadInput {
+            topology: PadTopology::Pi,
+            attenuation_db: 20.0,
+            z0_ohm: 50.0,
+        })
+        .unwrap();
+        assert!((pi.r_series_ohm - 247.5).abs() < 1e-12);
+        assert!((pi.r_shunt_ohm - 550.0 / 9.0).abs() < 1e-12);
+
+        let tee = attenuator_pad(PadInput {
+            topology: PadTopology::Tee,
+            attenuation_db: 20.0,
+            z0_ohm: 50.0,
+        })
+        .unwrap();
+        assert!((tee.r_series_ohm - 450.0 / 11.0).abs() < 1e-12);
+        assert!((tee.r_shunt_ohm - 1000.0 / 99.0).abs() < 1e-12);
+
+        assert!(attenuator_pad(PadInput {
+            topology: PadTopology::Pi,
+            attenuation_db: 0.0,
+            z0_ohm: 50.0,
+        })
+        .is_err());
+    }
 }
