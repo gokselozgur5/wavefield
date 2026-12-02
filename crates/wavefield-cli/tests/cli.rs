@@ -1354,3 +1354,50 @@ fn dish_text_outputs() {
         "Wavelength: 0.0250 m | Gain: 34.96 dBi (3131.0213 linear) | 3dB Beamwidth: 2.91 deg"
     ));
 }
+
+#[test]
+fn dish_invalid_and_missing_flags() {
+    for (d, f, e) in [
+        ("0", "10", "0.55"),
+        ("-1", "10", "0.55"),
+        ("NaN", "10", "0.55"),
+        ("inf", "10", "0.55"),
+        ("bad", "10", "0.55"),
+        ("1", "0", "0.55"),
+        ("1", "-2", "0.55"),
+        ("1", "NaN", "0.55"),
+        ("1", "10", "0"),
+        ("1", "10", "-0.1"),
+        ("1", "10", "1.01"),
+        ("1", "10", "inf"),
+        ("1", "10", "bad"),
+    ] {
+        assert!(!run(&[
+            "dish",
+            "--diameter-m",
+            d,
+            "--freq-ghz",
+            f,
+            "--efficiency",
+            e
+        ])
+        .status
+        .success());
+    }
+    for missing in [
+        &["dish"][..],
+        &["dish", "--diameter-m", "1"][..],
+        &["dish", "--freq-ghz", "10"][..],
+        &["dish", "--diameter-m", "1", "--freq-ghz"][..],
+        &[
+            "dish",
+            "--diameter-m",
+            "1",
+            "--freq-ghz",
+            "10",
+            "--efficiency",
+        ][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
