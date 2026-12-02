@@ -702,3 +702,18 @@ fn cascade_json_outputs() {
     assert!(ijs.contains("\"total_noise_factor\":1.000000"));
     assert!(ijs.contains("\"total_nf_db\":0.0000") && ijs.contains("\"equivalent_temp_k\":0.0000"));
 }
+
+#[test]
+fn cascade_text_outputs() {
+    let chain = run(&["cascade", "--gains-db", "20,-3,10", "--nfs-db", "1,3,10"]);
+    assert!(chain.status.success());
+    let cts = String::from_utf8_lossy(&chain.stdout);
+    assert!(cts.contains("Total Gain: 27.00 dB | Total NF: 1.61 dB (1.4485 linear)"));
+    assert!(cts.contains("Equivalent Noise Temp: 130.05 K"));
+
+    let atten = run(&["cascade", "--gains-db", "-3,20", "--nfs-db", "3,1"]);
+    assert!(atten.status.success());
+    let ats = String::from_utf8_lossy(&atten.stdout);
+    assert!(ats.contains("Total Gain: 17.00 dB | Total NF: 4.00 dB (2.5119 linear)"));
+    assert!(ats.contains("Equivalent Noise Temp: 438.45 K"));
+}
