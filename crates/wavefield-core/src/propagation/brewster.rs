@@ -22,3 +22,38 @@ impl fmt::Display for BrewsterError {
 }
 
 impl Error for BrewsterError {}
+
+/// Input parameters for dielectric interface Brewster angle evaluation.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BrewsterInput {
+    /// Incident medium relative permittivity (dimensionless, must be finite and >= 1.0).
+    pub er1: f64,
+    /// Transmitted medium relative permittivity (dimensionless, must be finite and >= 1.0).
+    pub er2: f64,
+}
+
+/// Computed Brewster polarization angle, refractive indices, and critical TIR angle.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct BrewsterResult {
+    /// Brewster polarization angle in degrees (`atan(sqrt(er2 / er1)).to_degrees()`).
+    pub brewster_deg: f64,
+    /// Refractive index of the incident medium (`sqrt(er1)`).
+    pub refractive_index_1: f64,
+    /// Refractive index of the transmitted medium (`sqrt(er2)`).
+    pub refractive_index_2: f64,
+    /// Critical total-internal-reflection angle in degrees (`asin(sqrt(er2 / er1)).to_degrees()`) when `er1 > er2`, or `None` otherwise.
+    pub critical_deg: Option<f64>,
+}
+
+impl BrewsterInput {
+    /// Validate finite `er1 >= 1.0` and `er2 >= 1.0`.
+    pub fn validate(self) -> Result<(), BrewsterError> {
+        if !self.er1.is_finite() || self.er1 < 1.0 {
+            return Err(BrewsterError::InvalidEr1);
+        }
+        if !self.er2.is_finite() || self.er2 < 1.0 {
+            return Err(BrewsterError::InvalidEr2);
+        }
+        Ok(())
+    }
+}
