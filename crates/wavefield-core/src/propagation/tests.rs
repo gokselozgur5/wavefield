@@ -850,3 +850,38 @@ fn test_polarization_loss_rejects_non_finite_tilt() {
     let finite_bounds = polarization_loss(PolarizationInput { tilt_deg: -720.0 }).unwrap();
     assert!((0.0..=1.0).contains(&finite_bounds.plf));
 }
+
+#[test]
+fn test_skin_depth_physics_and_scaling() {
+    use crate::materials::MU_0;
+    let mk = |freq_ghz, conductivity_s_m, rel_permeability| {
+        skin_depth(SkinDepthInput {
+            freq_ghz,
+            conductivity_s_m,
+            rel_permeability,
+        })
+        .unwrap()
+    };
+
+    let cu_1g = mk(1.0, 5.96e7, 1.0);
+    let exp_delta = 1.0 / (std::f64::consts::PI * 1.0e9 * MU_0 * 5.96e7).sqrt();
+    assert!((cu_1g.skin_depth_m - exp_delta).abs() < 1e-18);
+    assert!((cu_1g.skin_depth_um - cu_1g.skin_depth_m * 1e6).abs() < 1e-12);
+    assert!((cu_1g.skin_depth_um - 2.061_564_854).abs() < 1e-8);
+    assert!((cu_1g.surface_resistance_ohm - 0.008_138_732).abs() < 1e-8);
+
+    let cu_4g = mk(4.0, 5.96e7, 1.0);
+    assert!((cu_4g.skin_depth_m * 2.0 - cu_1g.skin_depth_m).abs() < 1e-15);
+    assert!((cu_4g.surface_resistance_ohm - 2.0 * cu_1g.surface_resistance_ohm).abs() < 1e-12);
+
+    let steel = mk(1.0, 1.0e7, 100.0);
+    assert!((steel.skin_depth_um - 0.503_292_121).abs() < 1e-8);
+    assert!((steel.surface_resistance_ohm - 0.198_691_765).abs() < 1e-8);
+
+    let high_sigma = mk(1.0, 4.0e7, 1.0);
+    let low_sigma = mk(1.0, 1.0e7, 1.0);
+    assert!((high_sigma.skin_depth_m * 2.0 - low_sigma.skin_depth_m).abs() < 1e-15);
+    assert!(
+        (high_sigma.surface_resistance_ohm * 2.0 - low_sigma.surface_resistance_ohm).abs() < 1e-12
+    );
+}
