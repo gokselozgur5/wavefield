@@ -234,3 +234,38 @@ pub fn run_doppler(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+fn csv_f64_arg(args: &[String], k: &str) -> Result<Vec<f64>, String> {
+    let raw: String = arg(args, k)?;
+    raw.split(',')
+        .map(|s| s.trim().parse::<f64>().map_err(|_| format!("invalid {k}")))
+        .collect()
+}
+
+pub fn run_delay_spread(args: &[String], json: bool) -> Result<String, String> {
+    let delays_ns = csv_f64_arg(args, "--delays-ns")?;
+    let powers_db = csv_f64_arg(args, "--powers-db")?;
+    let r = rf::delay_spread(rf::DelaySpreadInput {
+        delays_ns: &delays_ns,
+        powers_db: &powers_db,
+    })?;
+    if json {
+        let fmt_bw = |v: Option<f64>| v.map_or_else(|| "null".into(), |hz| format!("{hz:.4}"));
+        Ok(format!(
+            "{{\"mean_excess_delay_ns\":{:.4},\"rms_delay_spread_ns\":{:.4},\"coherence_bw_50_hz\":{},\"coherence_bw_90_hz\":{}}}",
+            r.mean_excess_delay_ns,
+            r.rms_delay_spread_ns,
+            fmt_bw(r.coherence_bw_50_hz),
+            fmt_bw(r.coherence_bw_90_hz)
+        ))
+    } else {
+        let fmt_bw = |v: Option<f64>| v.map_or_else(|| "inf".into(), |hz| format!("{hz:.2} Hz"));
+        Ok(format!(
+            "Mean Excess Delay: {:.2} ns | RMS Delay Spread: {:.2} ns | Coherence BW (50%): {} | Coherence BW (90%): {}",
+            r.mean_excess_delay_ns,
+            r.rms_delay_spread_ns,
+            fmt_bw(r.coherence_bw_50_hz),
+            fmt_bw(r.coherence_bw_90_hz)
+        ))
+    }
+}
