@@ -896,3 +896,28 @@ fn skin_depth_invalid_and_missing_flags() {
         assert!(!run(missing).status.success());
     }
 }
+
+#[test]
+fn vswr_json_outputs() {
+    let matched = run(&["vswr", "--vswr", "1.0", "--json"]);
+    assert!(matched.status.success());
+    let mjs = String::from_utf8_lossy(&matched.stdout);
+    assert!(
+        mjs.contains("\"reflection_coeff\":0.000000")
+            && mjs.contains("\"reflected_power_ratio\":0.000000")
+            && mjs.contains("\"transmitted_power_ratio\":1.000000")
+    );
+    assert!(mjs.contains("\"return_loss_db\":null") && mjs.contains("\"mismatch_loss_db\":0.0000"));
+
+    let s15 = run(&["vswr", "--vswr", "1.5", "--json"]);
+    assert!(s15.status.success());
+    let js15 = String::from_utf8_lossy(&s15.stdout);
+    assert!(
+        js15.contains("\"reflection_coeff\":0.200000")
+            && js15.contains("\"reflected_power_ratio\":0.040000")
+            && js15.contains("\"transmitted_power_ratio\":0.960000")
+    );
+    assert!(
+        js15.contains("\"return_loss_db\":13.9794") && js15.contains("\"mismatch_loss_db\":0.1773")
+    );
+}
