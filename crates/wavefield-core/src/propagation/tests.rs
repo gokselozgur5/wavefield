@@ -1918,3 +1918,36 @@ fn test_microstrip_line_strict_validation() {
         }
     }
 }
+
+#[test]
+fn test_quarter_wave_match_physics_and_symmetry() {
+    let mk = |z_source_ohm, z_load_ohm, freq_ghz, dielectric_er| {
+        quarter_wave_match(QwaveInput {
+            z_source_ohm,
+            z_load_ohm,
+            freq_ghz,
+            dielectric_er,
+        })
+        .unwrap()
+    };
+
+    let air = mk(50.0, 100.0, 2.4, 1.0);
+    assert!((air.z_quarter_ohm - 70.710_678_119).abs() < 1e-8);
+    assert!((air.quarter_wavelength_mm - 31.228_381_042).abs() < 1e-8);
+    assert!((air.swr_1_5_bandwidth_pct - 78.365_310_406).abs() < 1e-8);
+
+    let swapped = mk(100.0, 50.0, 2.4, 1.0);
+    assert_eq!(air, swapped);
+
+    let diel = mk(50.0, 200.0, 10.0, 4.0);
+    assert!((diel.z_quarter_ohm - 100.0).abs() < 1e-12);
+    assert!((diel.quarter_wavelength_mm - 3.747_405_725).abs() < 1e-8);
+    assert!((diel.swr_1_5_bandwidth_pct - 35.095_931_218).abs() < 1e-8);
+
+    let matched = mk(50.0, 50.0, 2.4, 1.0);
+    assert_eq!(matched.z_quarter_ohm, 50.0);
+    assert_eq!(matched.swr_1_5_bandwidth_pct, 0.0);
+
+    assert!((mk(50.0, 75.0, 2.4, 1.0).swr_1_5_bandwidth_pct - 200.0).abs() < 1e-12);
+    assert!((mk(50.0, 60.0, 5.8, 2.2).swr_1_5_bandwidth_pct - 200.0).abs() < 1e-12);
+}
