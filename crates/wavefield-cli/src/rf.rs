@@ -684,4 +684,25 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_coax_line() {
+        let r = coax_line(CoaxInput {
+            inner_mm: 0.9,
+            outer_mm: 2.95,
+            dielectric_er: 2.1,
+        })
+        .unwrap();
+        assert!((r.impedance_ohm - 49.119_324_588).abs() < 1e-8);
+        assert!((r.velocity_factor - 0.690_065_559).abs() < 1e-8);
+        assert!((r.delay_ns_per_m - 4.833_802_973).abs() < 1e-8);
+        assert!((r.te11_cutoff_ghz - 34.208_217_830).abs() < 1e-8);
+
+        assert!(coax_line(CoaxInput {
+            inner_mm: 2.95,
+            outer_mm: 2.95,
+            dielectric_er: 2.1,
+        })
+        .is_err());
+    }
 }
