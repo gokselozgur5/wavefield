@@ -2485,3 +2485,45 @@ fn test_l_match_extreme_scales_and_continuity() {
     assert!((above.q_factor - (eps / 50.0).sqrt()).abs() < 1e-15);
     assert!((below.q_factor - above.q_factor).abs() < 1e-15);
 }
+
+#[test]
+fn test_l_match_strict_validation() {
+    let base = LMatchInput {
+        r_source_ohm: 50.0,
+        r_load_ohm: 100.0,
+        freq_ghz: 2.4,
+    };
+    let bad = &[0.0, -0.0, -50.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY];
+    type Case = (&'static [f64], fn(&mut LMatchInput, f64), LMatchError);
+    let cases: &[Case] = &[
+        (
+            bad,
+            |m, v| m.r_source_ohm = v,
+            LMatchError::InvalidSourceResistance,
+        ),
+        (
+            bad,
+            |m, v| m.r_load_ohm = v,
+            LMatchError::InvalidLoadResistance,
+        ),
+        (bad, |m, v| m.freq_ghz = v, LMatchError::InvalidFrequency),
+    ];
+    for (vals, set, exp) in cases {
+        for &v in *vals {
+            let mut input = base;
+            set(&mut input, v);
+            let err = l_match(input).unwrap_err();
+            assert_eq!(err, *exp);
+            assert!(!err.to_string().is_empty());
+        }
+    }
+    assert_eq!(
+        l_match(LMatchInput {
+            r_source_ohm: 0.0,
+            r_load_ohm: 0.0,
+            freq_ghz: 0.0,
+        })
+        .unwrap_err(),
+        LMatchError::InvalidSourceResistance
+    );
+}
