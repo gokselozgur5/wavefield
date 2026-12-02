@@ -626,3 +626,27 @@ pub fn run_qwave(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_brewster(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::brewster_angle(rf::BrewsterInput {
+        er1: arg(args, "--er1")?,
+        er2: arg(args, "--er2")?,
+    })?;
+    if json {
+        let crit = r
+            .critical_deg
+            .map_or_else(|| "null".into(), |d| format!("{d:.4}"));
+        Ok(format!(
+            "{{\"brewster_deg\":{:.4},\"refractive_index_1\":{:.4},\"refractive_index_2\":{:.4},\"critical_deg\":{crit}}}",
+            r.brewster_deg, r.refractive_index_1, r.refractive_index_2
+        ))
+    } else {
+        let crit = r
+            .critical_deg
+            .map_or_else(|| "n/a".into(), |d| format!("{d:.4} deg"));
+        Ok(format!(
+            "Brewster Angle: {:.4} deg | n1: {:.4} | n2: {:.4} | Critical Angle: {crit}",
+            r.brewster_deg, r.refractive_index_1, r.refractive_index_2
+        ))
+    }
+}
