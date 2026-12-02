@@ -1951,3 +1951,52 @@ fn test_quarter_wave_match_physics_and_symmetry() {
     assert!((mk(50.0, 75.0, 2.4, 1.0).swr_1_5_bandwidth_pct - 200.0).abs() < 1e-12);
     assert!((mk(50.0, 60.0, 5.8, 2.2).swr_1_5_bandwidth_pct - 200.0).abs() < 1e-12);
 }
+
+#[test]
+fn test_quarter_wave_match_extreme_scales_and_continuity() {
+    for (zs, zl) in [(1e-308, 2e-308), (1e308, 0.5e308)] {
+        let r = quarter_wave_match(QwaveInput {
+            z_source_ohm: zs,
+            z_load_ohm: zl,
+            freq_ghz: 2.4,
+            dielectric_er: 1.0,
+        })
+        .unwrap();
+        assert!(r.z_quarter_ohm.is_finite() && r.z_quarter_ohm > 0.0);
+        assert!((r.swr_1_5_bandwidth_pct - 78.365_310_406).abs() < 1e-8);
+    }
+    let big = quarter_wave_match(QwaveInput {
+        z_source_ohm: 1.6e308,
+        z_load_ohm: 1.0e308,
+        freq_ghz: 1e300,
+        dielectric_er: 1.0,
+    })
+    .unwrap();
+    assert!(big.z_quarter_ohm.is_finite() && big.quarter_wavelength_mm.is_finite());
+    assert!(big.swr_1_5_bandwidth_pct > 100.0 && big.swr_1_5_bandwidth_pct < 200.0);
+
+    let wide = quarter_wave_match(QwaveInput {
+        z_source_ohm: 1.0,
+        z_load_ohm: 1e16,
+        freq_ghz: 1.0,
+        dielectric_er: 1.0,
+    })
+    .unwrap();
+    assert!((wide.swr_1_5_bandwidth_pct - 5.197_977e-7).abs() < 1e-12);
+
+    let lo = quarter_wave_match(QwaveInput {
+        z_source_ohm: 50.0,
+        z_load_ohm: 85.61,
+        freq_ghz: 1.0,
+        dielectric_er: 1.0,
+    })
+    .unwrap();
+    let hi = quarter_wave_match(QwaveInput {
+        z_source_ohm: 50.0,
+        z_load_ohm: 85.62,
+        freq_ghz: 1.0,
+        dielectric_er: 1.0,
+    })
+    .unwrap();
+    assert!((lo.swr_1_5_bandwidth_pct - hi.swr_1_5_bandwidth_pct).abs() < 0.05);
+}
