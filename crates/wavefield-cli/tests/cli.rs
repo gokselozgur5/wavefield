@@ -251,3 +251,42 @@ fn capacity_invalid_and_missing_flags() {
         assert!(!run(args).status.success());
     }
 }
+
+#[test]
+fn radar_json_and_text_outputs() {
+    let json_out = run(&[
+        "radar",
+        "--freq-ghz",
+        "10",
+        "--tx-dbm",
+        "60",
+        "--gain-dbi",
+        "30",
+        "--rcs-m2",
+        "1",
+        "--min-rx-dbm",
+        "-100",
+        "--json",
+    ]);
+    assert!(json_out.status.success());
+    let js = String::from_utf8_lossy(&json_out.stdout);
+    assert!(js.contains("\"wavelength_m\":0.029979"));
+    assert!(js.contains("\"max_range_m\":8203.5712") && js.contains("\"max_range_km\":8.2036"));
+
+    let text_out = run(&[
+        "radar",
+        "--freq-ghz",
+        "10",
+        "--tx-dbm",
+        "60",
+        "--gain-dbi",
+        "30",
+        "--rcs-m2",
+        "1",
+        "--min-rx-dbm",
+        "-100",
+    ]);
+    assert!(text_out.status.success());
+    let ts = String::from_utf8_lossy(&text_out.stdout);
+    assert!(ts.contains("Wavelength: 0.0300 m") && ts.contains("Max Range: 8.20 km (8203.57 m)"));
+}
