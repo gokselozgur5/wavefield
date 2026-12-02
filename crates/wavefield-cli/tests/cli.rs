@@ -2150,3 +2150,25 @@ fn brewster_text_outputs() {
         "Brewster Angle: 33.6901 deg | n1: 1.5000 | n2: 1.0000 | Critical Angle: 41.8103 deg"
     ));
 }
+
+#[test]
+fn brewster_invalid_flags() {
+    for (e1, e2) in [
+        ("0.99", "2.25"),
+        ("0", "2.25"),
+        ("-1", "2.25"),
+        ("NaN", "2.25"),
+        ("inf", "2.25"),
+        ("bad", "2.25"),
+        ("2.25", "0.99"),
+        ("2.25", "0"),
+        ("2.25", "-1"),
+        ("2.25", "NaN"),
+        ("2.25", "inf"),
+        ("2.25", "bad"),
+    ] {
+        assert!(!run(&["brewster", "--er1", e1, "--er2", e2])
+            .status
+            .success());
+    }
+}
