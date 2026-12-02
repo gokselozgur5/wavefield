@@ -599,3 +599,36 @@ fn diffraction_json_outputs() {
     let cjs = String::from_utf8_lossy(&clear.stdout);
     assert!(cjs.contains("\"fresnel_v\":-0.8947") && cjs.contains("\"loss_db\":0.0000"));
 }
+
+#[test]
+fn diffraction_text_outputs() {
+    let blocked = run(&[
+        "diffraction",
+        "--freq-ghz",
+        "2.4",
+        "--d1-km",
+        "1",
+        "--d2-km",
+        "1",
+        "--height-m",
+        "5",
+    ]);
+    assert!(blocked.status.success());
+    let bts = String::from_utf8_lossy(&blocked.stdout);
+    assert!(bts.contains("Wavelength: 0.1249 m | Fresnel v: 0.8947 | Diffraction Loss: 13.23 dB"));
+
+    let grazing = run(&[
+        "diffraction",
+        "--freq-ghz",
+        "2.4",
+        "--d1-km",
+        "1",
+        "--d2-km",
+        "1",
+        "--height-m",
+        "0",
+    ]);
+    assert!(grazing.status.success());
+    let gts = String::from_utf8_lossy(&grazing.stdout);
+    assert!(gts.contains("Fresnel v: 0.0000 | Diffraction Loss: 6.03 dB"));
+}
