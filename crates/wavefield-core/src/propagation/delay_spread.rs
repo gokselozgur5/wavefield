@@ -1,5 +1,7 @@
 //! Multipath RMS delay spread and channel coherence bandwidth solver.
 
+use std::{error::Error, fmt};
+
 /// Input parameters for multipath power-delay-profile evaluation.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct DelaySpreadInput<'a> {
@@ -23,3 +25,31 @@ pub struct DelaySpreadResult {
     /// or `None` when `rms_delay_spread_ns == 0`.
     pub coherence_bw_90_hz: Option<f64>,
 }
+
+/// Validation errors for multipath delay spread calculations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DelaySpreadError {
+    /// No multipath taps were provided.
+    EmptyTaps,
+    /// Delay and power slices do not have equal lengths.
+    LengthMismatch,
+    /// A tap excess delay is non-finite or negative (`delay_ns < 0.0`).
+    InvalidDelay,
+    /// A tap power in dB is non-finite.
+    NonFinitePower,
+}
+
+impl fmt::Display for DelaySpreadError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let msg = match self {
+            Self::EmptyTaps => "multipath taps must not be empty",
+            Self::LengthMismatch => "delays and powers must have equal lengths",
+            Self::InvalidDelay => "tap delays must be finite and non-negative",
+            Self::NonFinitePower => "tap powers must be finite",
+        };
+        f.write_str(msg)
+    }
+}
+
+impl Error for DelaySpreadError {}
+
