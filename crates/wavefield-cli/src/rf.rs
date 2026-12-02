@@ -468,4 +468,25 @@ mod tests {
         })
         .is_err());
     }
+
+    #[test]
+    fn computes_gas_attenuation() {
+        let r = gas_attenuation(GasInput {
+            freq_ghz: 60.0,
+            dist_km: 2.0,
+            water_vapor_g_m3: 7.5,
+        })
+        .unwrap();
+        assert!((r.oxygen_db_per_km - 15.0).abs() < 1e-9);
+        assert!((r.water_vapor_db_per_km - 0.172_853).abs() < 1e-5);
+        assert!((r.specific_db_per_km - 15.172_853).abs() < 1e-5);
+        assert!((r.total_loss_db - 30.345_706).abs() < 1e-4);
+
+        assert!(gas_attenuation(GasInput {
+            freq_ghz: 60.0,
+            dist_km: 2.0,
+            water_vapor_g_m3: -0.5,
+        })
+        .is_err());
+    }
 }
