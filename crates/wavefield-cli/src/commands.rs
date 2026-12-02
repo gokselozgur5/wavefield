@@ -521,3 +521,22 @@ pub fn run_band(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_noise(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::thermal_noise(rf::NoiseInput {
+        bandwidth_hz: arg(args, "--bw-hz")?,
+        temp_k: opt_arg(args, "--temp-k", 290.0)?,
+        nf_db: opt_arg(args, "--nf-db", 0.0)?,
+    })?;
+    if json {
+        Ok(format!(
+            "{{\"thermal_noise_watts\":{:.6e},\"thermal_noise_dbm\":{:.4},\"effective_noise_dbm\":{:.4}}}",
+            r.thermal_noise_watts, r.thermal_noise_dbm, r.effective_noise_dbm
+        ))
+    } else {
+        Ok(format!(
+            "Thermal Noise: {:.2} dBm ({:.6e} W) | Effective Noise: {:.2} dBm",
+            r.thermal_noise_dbm, r.thermal_noise_watts, r.effective_noise_dbm
+        ))
+    }
+}
