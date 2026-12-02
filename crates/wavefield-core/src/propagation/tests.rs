@@ -2399,3 +2399,53 @@ fn test_attenuator_pad_strict_validation_and_topology_parsing() {
     assert!("bridge".parse::<PadTopology>().is_err());
     assert!("".parse::<PadTopology>().is_err());
 }
+
+#[test]
+fn test_l_match_physics_symmetry_and_network_match() {
+    let mk = |r_source_ohm, r_load_ohm, freq_ghz| {
+        l_match(LMatchInput {
+            r_source_ohm,
+            r_load_ohm,
+            freq_ghz,
+        })
+        .unwrap()
+    };
+
+    let up = mk(50.0, 100.0, 2.4);
+    assert!(up.shunt_across_load);
+    assert!((up.q_factor - 1.0).abs() < 1e-12);
+    assert!((up.x_series_ohm - 50.0).abs() < 1e-12);
+    assert!((up.b_shunt_siemens - 0.01).abs() < 1e-12);
+    assert!((up.series_inductance_nh - 3.315_727_981_081).abs() < 1e-11);
+    assert!((up.shunt_capacitance_pf - 0.663_145_596_216).abs() < 1e-11);
+
+    let down = mk(100.0, 50.0, 2.4);
+    assert!(!down.shunt_across_load);
+    assert_eq!(
+        (up.q_factor, up.x_series_ohm, up.b_shunt_siemens),
+        (down.q_factor, down.x_series_ohm, down.b_shunt_siemens)
+    );
+    assert_eq!(
+        (up.series_inductance_nh, up.shunt_capacitance_pf),
+        (down.series_inductance_nh, down.shunt_capacitance_pf)
+    );
+
+    for (rs, rl, f) in [(50.0, 200.0, 1.0), (12.5, 50.0, 5.8), (450.0, 50.0, 0.915)] {
+        let r = mk(rs, rl, f);
+        let (re, im) = if r.shunt_across_load {
+            let d = (1.0 / rl).hypot(r.b_shunt_siemens).powi(2);
+            ((1.0 / rl) / d, -(r.b_shunt_siemens / d) + r.x_series_ohm)
+        } else {
+            let d = rl.hypot(r.x_series_ohm).powi(2);
+            let (g_s, b_s) = (rl / d, -r.x_series_ohm / d);
+            let d_in = g_s.hypot(b_s + r.b_shunt_siemens).powi(2);
+            (g_s / d_in, -(b_s + r.b_shunt_siemens) / d_in)
+        };
+        assert!((re - rs).abs() < 1e-11 && im.abs() < 1e-11);
+    }
+
+    let m = mk(50.0, 50.0, 2.4);
+    assert!(m.shunt_across_load && m.q_factor == 0.0);
+    assert_eq!((m.x_series_ohm, m.b_shunt_siemens), (0.0, 0.0));
+    assert_eq!((m.series_inductance_nh, m.shunt_capacitance_pf), (0.0, 0.0));
+}
