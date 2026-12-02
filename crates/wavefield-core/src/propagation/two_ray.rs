@@ -1,5 +1,7 @@
 //! Two-ray ground reflection propagation model.
 
+use std::{error::Error, fmt};
+
 /// Input parameters for two-ray ground reflection path loss calculation.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct TwoRayInput {
@@ -31,3 +33,33 @@ pub struct TwoRayResult {
     /// Whether link distance exceeds the crossover distance (two-ray regime active).
     pub beyond_crossover: bool,
 }
+
+/// Validation errors for two-ray ground reflection path loss calculations.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TwoRayError {
+    /// Carrier frequency is not finite or not strictly positive.
+    InvalidFrequency,
+    /// Link distance is not finite or not strictly positive.
+    InvalidDistance,
+    /// Transmitter antenna height is not finite or not strictly positive.
+    InvalidTxHeight,
+    /// Receiver antenna height is not finite or not strictly positive.
+    InvalidRxHeight,
+    /// Transmit power is non-finite.
+    NonFinitePower,
+}
+
+impl fmt::Display for TwoRayError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let msg = match self {
+            Self::InvalidFrequency => "frequency must be finite and positive",
+            Self::InvalidDistance => "distance must be finite and positive",
+            Self::InvalidTxHeight => "transmitter height must be finite and positive",
+            Self::InvalidRxHeight => "receiver height must be finite and positive",
+            Self::NonFinitePower => "transmit power must be finite",
+        };
+        f.write_str(msg)
+    }
+}
+
+impl Error for TwoRayError {}
