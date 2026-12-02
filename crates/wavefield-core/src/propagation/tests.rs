@@ -2877,3 +2877,38 @@ fn test_power_convert_underflow_and_strict_validation() {
     }
     assert_eq!(mk(f64::NAN, 0.0).unwrap_err(), PowerError::NonFiniteDbm);
 }
+
+#[test]
+fn test_fresnel_zone_physics_symmetry_and_scaling() {
+    let mk = |freq_ghz, d1_km, d2_km, zone_n, k_factor| {
+        fresnel_zone(FresnelZoneInput {
+            freq_ghz,
+            d1_km,
+            d2_km,
+            zone_n,
+            k_factor,
+        })
+        .unwrap()
+    };
+
+    let c_mid = mk(6.0, 10.0, 10.0, 1, 4.0 / 3.0);
+    assert!((c_mid.radius_m - 15.805_918_142_687).abs() < 1e-11);
+    assert!((c_mid.clearance_60_m - 9.483_550_885_612).abs() < 1e-11);
+    assert!((c_mid.earth_bulge_m - 5.886_046_146_602).abs() < 1e-11);
+
+    let z4 = mk(6.0, 10.0, 10.0, 4, 4.0 / 3.0);
+    assert!((z4.radius_m - 2.0 * c_mid.radius_m).abs() < 1e-12);
+    assert!((z4.clearance_60_m - 2.0 * c_mid.clearance_60_m).abs() < 1e-12);
+    assert_eq!(z4.earth_bulge_m, c_mid.earth_bulge_m);
+
+    let a = mk(11.0, 5.0, 15.0, 2, 2.0 / 3.0);
+    let b = mk(11.0, 15.0, 5.0, 2, 2.0 / 3.0);
+    assert!((a.radius_m - 14.296_990_894_463).abs() < 1e-11);
+    assert!((a.earth_bulge_m - 8.829_069_219_903).abs() < 1e-11);
+    assert!((a.radius_m - b.radius_m).abs() < 1e-13);
+    assert!((a.earth_bulge_m - b.earth_bulge_m).abs() < 1e-13);
+
+    let k1 = mk(2.4, 0.5, 0.5, 1, 1.0);
+    let k2 = mk(2.4, 0.5, 0.5, 1, 2.0);
+    assert!((k2.earth_bulge_m - 0.5 * k1.earth_bulge_m).abs() < 1e-15);
+}
