@@ -2282,3 +2282,16 @@ fn snell_invalid_flags() {
         );
     }
 }
+
+#[test]
+fn snell_missing_flags() {
+    for missing in [
+        &["snell"][..],
+        &["snell", "--er1", "1"][..],
+        &["snell", "--er1", "1", "--er2", "2.25"][..],
+        &["snell", "--er2", "2.25", "--incident-deg", "30"][..],
+        &["snell", "--er1", "1", "--er2", "2.25", "--incident-deg"][..],
+    ] {
+        assert!(!run(missing).status.success());
+    }
+}
