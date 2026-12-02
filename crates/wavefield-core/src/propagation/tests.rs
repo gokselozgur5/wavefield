@@ -1806,3 +1806,41 @@ fn test_coax_line_boundaries_and_strict_validation() {
         assert!(!ed.to_string().is_empty());
     }
 }
+
+#[test]
+fn test_microstrip_line_physics_and_scaling() {
+    let mk = |width_mm, height_mm, dielectric_er| {
+        microstrip_line(MicrostripInput {
+            width_mm,
+            height_mm,
+            dielectric_er,
+        })
+        .unwrap()
+    };
+
+    let wide = mk(3.0, 1.6, 4.4);
+    assert!((wide.effective_permittivity - 3.324_932_429).abs() < 1e-8);
+    assert!((wide.impedance_ohm - 50.820_626_984).abs() < 1e-8);
+    assert!((wide.velocity_factor - 0.548_414_070).abs() < 1e-8);
+    assert!((wide.delay_ns_per_m - 6.082_340_218).abs() < 1e-8);
+
+    let narrow = mk(0.8, 1.6, 4.4);
+    assert!((narrow.effective_permittivity - 3.057).abs() < 1e-12);
+    assert!((narrow.impedance_ohm - 95.412_716_233).abs() < 1e-8);
+    assert!((narrow.velocity_factor - 0.571_942_383).abs() < 1e-8);
+    assert!((narrow.delay_ns_per_m - 5.832_127_589).abs() < 1e-8);
+
+    let unit = mk(1.6, 1.6, 4.4);
+    assert!((unit.effective_permittivity - 3.171_495_167).abs() < 1e-8);
+    assert!((unit.impedance_ohm - 71.096_064_123).abs() < 1e-8);
+
+    let scaled = mk(6.0, 3.2, 4.4);
+    assert!((scaled.effective_permittivity - wide.effective_permittivity).abs() < 1e-12);
+    assert!((scaled.impedance_ohm - wide.impedance_ohm).abs() < 1e-12);
+
+    let air = mk(3.0, 1.6, 1.0);
+    assert!((air.effective_permittivity - 1.0).abs() < 1e-12);
+    assert!((air.impedance_ohm - 92.668_350_064).abs() < 1e-8);
+    assert!((air.velocity_factor - 1.0).abs() < 1e-12);
+    assert!((air.delay_ns_per_m - 3.335_640_952).abs() < 1e-8);
+}
