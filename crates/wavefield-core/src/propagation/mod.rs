@@ -1,8 +1,10 @@
 //! RF link budget and multipath propagation models.
 
 mod link_budget;
+mod two_ray;
 
 pub use link_budget::*;
+pub use two_ray::*;
 
 use crate::materials::{MaterialKind, SPEED_OF_LIGHT};
 
