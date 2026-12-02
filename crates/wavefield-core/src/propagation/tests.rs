@@ -371,3 +371,44 @@ fn test_radar_range_equation_and_scaling() {
     assert!(lossy.max_range_m.is_finite() && lossy.max_range_m > 0.0);
     assert!((lossy.wavelength_m - 0.5 * r.wavelength_m).abs() < 1e-12);
 }
+
+#[test]
+fn test_radar_range_rejects_invalid_and_non_finite_inputs() {
+    let base = RadarInput {
+        freq_ghz: 10.0,
+        tx_dbm: 60.0,
+        antenna_gain_dbi: 30.0,
+        rcs_m2: 1.0,
+        min_rx_dbm: -100.0,
+    };
+    let check = |mut i: RadarInput, set: fn(&mut RadarInput, f64), v: f64, exp: RadarError| {
+        set(&mut i, v);
+        let err = radar_range(i).unwrap_err();
+        assert_eq!(err, exp);
+        assert!(!err.to_string().is_empty());
+    };
+    for bad in [0.0, -2.0, f64::NAN, f64::INFINITY] {
+        check(
+            base,
+            |r, v| r.freq_ghz = v,
+            bad,
+            RadarError::InvalidFrequency,
+        );
+        check(base, |r, v| r.rcs_m2 = v, bad, RadarError::InvalidRcs);
+    }
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        check(base, |r, v| r.tx_dbm = v, bad, RadarError::NonFiniteTxPower);
+        check(
+            base,
+            |r, v| r.antenna_gain_dbi = v,
+            bad,
+            RadarError::NonFiniteGain,
+        );
+        check(
+            base,
+            |r, v| r.min_rx_dbm = v,
+            bad,
+            RadarError::NonFiniteMinRxPower,
+        );
+    }
+}
