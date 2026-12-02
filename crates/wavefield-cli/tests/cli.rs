@@ -234,3 +234,20 @@ fn capacity_text_with_defaults() {
     assert!(s.contains("Thermal Noise:") && s.contains("Total Noise:"));
     assert!(s.contains("SNR:") && s.contains("Capacity:") && s.contains("Mbps"));
 }
+
+#[test]
+fn capacity_invalid_and_missing_flags() {
+    for args in [
+        &["capacity", "--bw-mhz", "0", "--rx-dbm", "-80"][..],
+        &[
+            "capacity", "--bw-mhz", "20", "--rx-dbm", "-80", "--nf-db", "-1",
+        ][..],
+        &[
+            "capacity", "--bw-mhz", "20", "--rx-dbm", "-80", "--temp-k", "0",
+        ][..],
+        &["capacity", "--bw-mhz", "bad", "--rx-dbm", "-80"][..],
+        &["capacity", "--bw-mhz", "20"][..],
+    ] {
+        assert!(!run(args).status.success());
+    }
+}
