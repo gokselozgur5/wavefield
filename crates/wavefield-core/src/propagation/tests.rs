@@ -2850,3 +2850,30 @@ fn test_power_convert_physics_and_impedance_scaling() {
     assert!(lo.vrms > 0.0 && lo.vrms.is_finite());
     assert!((lo.dbv.unwrap() + 4030.0).abs() < 1e-9);
 }
+
+#[test]
+fn test_power_convert_underflow_and_strict_validation() {
+    let mk = |dbm, z0_ohm| power_convert(PowerInput { dbm, z0_ohm });
+    for deep in [-4000.0, -f64::MAX] {
+        let under = mk(deep, 50.0).unwrap();
+        assert_eq!((under.watts, under.vrms), (0.0, 0.0));
+        assert!(under.dbv.is_none());
+    }
+
+    let over = mk(4000.0, 50.0).unwrap();
+    assert_eq!(over.dbw, 3970.0);
+    assert!((over.dbv.unwrap() - (3970.0 + 10.0 * 50.0_f64.log10())).abs() < 1e-11);
+    assert_eq!(mk(-0.0, 50.0).unwrap().dbw, -30.0);
+
+    for bad_dbm in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let err = mk(bad_dbm, 50.0).unwrap_err();
+        assert_eq!(err, PowerError::NonFiniteDbm);
+        assert!(!err.to_string().is_empty());
+    }
+    for bad_z in [0.0, -0.0, -50.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        let err = mk(0.0, bad_z).unwrap_err();
+        assert_eq!(err, PowerError::InvalidImpedance);
+        assert!(!err.to_string().is_empty());
+    }
+    assert_eq!(mk(f64::NAN, 0.0).unwrap_err(), PowerError::NonFiniteDbm);
+}
