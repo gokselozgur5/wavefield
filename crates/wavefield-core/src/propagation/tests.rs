@@ -969,3 +969,49 @@ fn test_vswr_mismatch_rejects_below_unity_and_non_finite_inputs() {
         .mismatch_loss_db
         .is_finite());
 }
+
+#[test]
+fn test_rain_attenuation_physics_and_itu_bands() {
+    let mk = |freq_ghz, rain_rate_mm_hr, dist_km| {
+        rain_attenuation(RainInput {
+            freq_ghz,
+            rain_rate_mm_hr,
+            dist_km,
+        })
+        .unwrap()
+    };
+
+    let clear = mk(28.0, -0.0, 5.0);
+    assert_eq!(clear.specific_attenuation_db_per_km, 0.0);
+    assert_eq!(clear.total_loss_db, 0.0);
+    assert!(!clear.specific_attenuation_db_per_km.is_sign_negative());
+    assert!(!clear.total_loss_db.is_sign_negative());
+
+    let l_1g = mk(1.0, 25.0, 1.0);
+    assert!((l_1g.k - 2.589_271e-5).abs() < 1e-10);
+    assert!((l_1g.alpha - 0.9691).abs() < 1e-4);
+
+    let sub = mk(0.5, 25.0, 1.0);
+    assert!((sub.k - 0.25 * l_1g.k).abs() < 1e-12);
+    assert!(sub.specific_attenuation_db_per_km < l_1g.specific_attenuation_db_per_km);
+
+    let x_band = mk(10.0, 25.0, 4.0);
+    assert!((x_band.k - 0.012_167).abs() < 1e-6);
+    assert!((x_band.alpha - 1.2571).abs() < 1e-4);
+    assert!((x_band.specific_attenuation_db_per_km - 0.6959).abs() < 1e-3);
+    assert!((x_band.total_loss_db - 4.0 * x_band.specific_attenuation_db_per_km).abs() < 1e-12);
+
+    let ka = mk(28.0, 25.0, 2.5);
+    assert!((ka.k - 0.205_091).abs() < 1e-6);
+    assert!((ka.alpha - 0.9679).abs() < 1e-4);
+    assert!((ka.specific_attenuation_db_per_km - 4.6236).abs() < 1e-3);
+    assert!((ka.total_loss_db - 2.5 * ka.specific_attenuation_db_per_km).abs() < 1e-12);
+
+    let v_band = mk(60.0, 25.0, 1.0);
+    let w_band = mk(100.0, 25.0, 1.0);
+    assert!((v_band.k - 0.860_613).abs() < 1e-6 && (v_band.alpha - 0.7656).abs() < 1e-4);
+    assert!((w_band.k - 1.367_108).abs() < 1e-6 && (w_band.alpha - 0.6815).abs() < 1e-4);
+    assert!(x_band.specific_attenuation_db_per_km < ka.specific_attenuation_db_per_km);
+    assert!(ka.specific_attenuation_db_per_km < v_band.specific_attenuation_db_per_km);
+    assert!(v_band.specific_attenuation_db_per_km < w_band.specific_attenuation_db_per_km);
+}
