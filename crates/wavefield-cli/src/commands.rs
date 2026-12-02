@@ -314,3 +314,20 @@ pub fn run_cascade(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+pub fn run_polarization(args: &[String], json: bool) -> Result<String, String> {
+    let r = rf::polarization_loss(rf::PolarizationInput {
+        tilt_deg: arg(args, "--tilt-deg")?,
+    })?;
+    if json {
+        let loss_db = r
+            .loss_db
+            .map_or_else(|| "null".into(), |db| format!("{db:.4}"));
+        Ok(format!("{{\"plf\":{:.6},\"loss_db\":{loss_db}}}", r.plf))
+    } else {
+        let loss_db = r
+            .loss_db
+            .map_or_else(|| "inf".into(), |db| format!("{db:.2} dB"));
+        Ok(format!("PLF: {:.4} | Polarization Loss: {loss_db}", r.plf))
+    }
+}
