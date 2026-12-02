@@ -12,6 +12,7 @@ mod polarization;
 mod radar;
 mod rain;
 mod skin_depth;
+mod slant;
 mod two_ray;
 mod vswr;
 
@@ -27,6 +28,7 @@ pub use polarization::*;
 pub use radar::*;
 pub use rain::*;
 pub use skin_depth::*;
+pub use slant::*;
 pub use two_ray::*;
 pub use vswr::*;
 
