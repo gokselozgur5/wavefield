@@ -209,4 +209,20 @@ mod tests {
         assert_eq!(free.phase_velocity_m_s(), SPEED_OF_LIGHT);
         assert_eq!(free.normal_power_reflection_coeff(), 0.0);
     }
+
+    #[test]
+    fn test_permittivity_and_conductivity_bounds_across_catalog() {
+        for kind in [
+            MaterialKind::Drywall,
+            MaterialKind::Glass,
+            MaterialKind::Foliage,
+            MaterialKind::Concrete,
+            MaterialKind::Metal,
+        ] {
+            let props = kind.properties();
+            assert!(props.eps_r >= 1.0 && props.eps_r.is_finite());
+            assert!(props.sigma_s_m > 0.0 && props.sigma_s_m.is_finite());
+            assert!(kind.is_conductive());
+        }
+    }
 }
