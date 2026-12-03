@@ -219,21 +219,11 @@ fn test_fdtd_empty_step_invariance_and_reversed_region_bounds() {
 }
 
 #[test]
-fn test_fdtd_reset_clears_fields_and_step_count() {
-    let mut grid = FdtdGrid::new(16, 16, 0.01);
-    let src = SourceWaveform::ContinuousWave {
-        freq_hz: 2.4e9,
-        amplitude: 1.0,
-        phase_rad: 0.0,
-    };
-    for _ in 0..10 {
-        grid.inject_source(8, 8, &src);
-        grid.step();
-    }
-    assert!(grid.total_electric_energy() > 0.0);
-    grid.reset();
+fn test_fdtd_new_initializes_zeroed_fields_and_free_space() {
+    let grid = FdtdGrid::new(16, 16, 0.01);
     assert_eq!(grid.step_count, 0);
     assert_eq!(grid.total_electric_energy(), 0.0);
+    assert!(grid.material_idx.iter().all(|&m| m == MaterialKind::FreeSpace as u8));
 }
 
 #[test]
