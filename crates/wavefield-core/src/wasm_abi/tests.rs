@@ -81,3 +81,9 @@ fn test_wasm_abi_grid_step_advances_safely() {
         wavefield_grid_destroy(ptr);
     }
 }
+
+#[test]
+fn test_wasm_abi_alloc_zero_bytes_returns_null() {
+    let ptr = wavefield_alloc_bytes(0);
+    assert!(ptr.is_null());
+}
