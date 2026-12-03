@@ -3117,14 +3117,14 @@ fn test_fspl_doubling_distance_adds_6db() {
 fn test_thermal_noise_doubling_bandwidth_adds_3db() {
     let n1 = thermal_noise(NoiseInput {
         bandwidth_hz: 1.0e6,
-        temperature_k: 290.0,
-        noise_figure_db: 0.0,
+        temp_k: 290.0,
+        nf_db: 0.0,
     })
     .unwrap();
     let n2 = thermal_noise(NoiseInput {
         bandwidth_hz: 2.0e6,
-        temperature_k: 290.0,
-        noise_figure_db: 0.0,
+        temp_k: 290.0,
+        nf_db: 0.0,
     })
     .unwrap();
     assert!(((n2.thermal_noise_dbm - n1.thermal_noise_dbm) - 3.010299956639812).abs() < 1e-9);
@@ -3141,7 +3141,7 @@ fn test_vswr_unity_gives_zero_reflection() {
 fn test_power_convert_zero_dbm_is_one_mw() {
     let out = power_convert(PowerInput {
         dbm: 0.0,
-        impedance_ohm: 50.0,
+        z0_ohm: 50.0,
     })
     .unwrap();
     assert!((out.watts - 1e-3).abs() < 1e-15);
