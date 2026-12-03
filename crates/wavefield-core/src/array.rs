@@ -231,4 +231,10 @@ mod tests {
         let endfire = PhasedArray::new(8, 0.5, 90.0);
         assert!(endfire.hpbw_deg().is_finite() && endfire.hpbw_deg() > 0.0);
     }
+
+    #[test]
+    #[should_panic(expected = "Steer angle must be finite")]
+    fn test_rejects_non_finite_steer_angle() {
+        let _ = PhasedArray::new(4, 0.5, f64::NAN);
+    }
 }
