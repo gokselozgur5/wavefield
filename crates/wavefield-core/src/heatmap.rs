@@ -138,4 +138,11 @@ mod tests {
         assert_eq!(equal_range[3], 255);
         assert_eq!(inverted_range[3], 255);
     }
+
+    #[test]
+    fn test_ez_to_dbm_floor_and_ceiling_clamping() {
+        assert_eq!(ez_to_dbm(0.0), -120.0);
+        assert_eq!(ez_to_dbm(1e-12), -120.0);
+        assert_eq!(ez_to_dbm(1e6), 30.0);
+    }
 }
