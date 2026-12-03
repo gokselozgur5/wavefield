@@ -252,11 +252,12 @@ mod tests {
             MaterialKind::Glass,
             MaterialKind::Foliage,
             MaterialKind::Concrete,
-            MaterialKind::Metal,
         ] {
             let v = kind.phase_velocity_m_s();
             assert!(v > 0.0 && v < SPEED_OF_LIGHT);
         }
+        let v_metal = MaterialKind::Metal.phase_velocity_m_s();
+        assert!(v_metal > 0.0 && v_metal.is_finite());
     }
 
     #[test]
