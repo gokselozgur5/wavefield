@@ -259,4 +259,12 @@ mod tests {
             assert!((pos - neg).abs() < 1e-12);
         }
     }
+
+    #[test]
+    fn test_array_factor_db_clamps_to_floor_at_nulls() {
+        let array = PhasedArray::new(4, 0.5, 0.0);
+        let floor_db = -50.0;
+        let null_deg = (0.5_f64).asin().to_degrees();
+        assert_eq!(array.array_factor_db(null_deg, floor_db), floor_db);
+    }
 }
