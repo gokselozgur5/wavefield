@@ -1,21 +1,21 @@
 use crate::rf;
 use wavefield_core::array::PhasedArray;
 
+fn parse_flag_value<T: std::str::FromStr>(raw: &str, k: &str) -> Result<T, String> {
+    raw.parse().map_err(|_| format!("invalid {k}"))
+}
+
 fn arg<T: std::str::FromStr>(args: &[String], k: &str) -> Result<T, String> {
     let v = args
         .windows(2)
         .find(|w| w[0] == k)
         .ok_or(format!("missing {k}"))?;
-    v[1].parse().map_err(|_| format!("invalid {k}"))
+    parse_flag_value(&v[1], k)
 }
 
 fn opt_arg<T: std::str::FromStr>(args: &[String], k: &str, default: T) -> Result<T, String> {
     match args.iter().position(|a| a == k) {
-        Some(i) => args
-            .get(i + 1)
-            .ok_or(format!("missing {k}"))?
-            .parse()
-            .map_err(|_| format!("invalid {k}")),
+        Some(i) => parse_flag_value(args.get(i + 1).ok_or(format!("missing {k}"))?, k),
         None => Ok(default),
     }
 }
