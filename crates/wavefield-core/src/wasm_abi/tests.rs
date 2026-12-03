@@ -71,3 +71,13 @@ fn test_wasm_abi_short_rgba_buffer_is_safe() {
         wavefield_grid_destroy(ptr);
     }
 }
+
+#[test]
+fn test_wasm_abi_grid_step_advances_safely() {
+    let ptr = wavefield_grid_create(8, 8, 0.05);
+    assert!(!ptr.is_null());
+    unsafe {
+        wavefield_grid_step(ptr);
+        wavefield_grid_destroy(ptr);
+    }
+}
