@@ -221,4 +221,14 @@ mod tests {
             assert!((array.element_phase_offset_rad(idx) - idx as f64 * delta).abs() < 1e-12);
         }
     }
+
+    #[test]
+    fn test_hpbw_narrows_with_element_count_and_handles_endfire() {
+        let small = PhasedArray::new(4, 0.5, 0.0);
+        let large = PhasedArray::new(16, 0.5, 0.0);
+        assert!(large.hpbw_deg() < small.hpbw_deg());
+
+        let endfire = PhasedArray::new(8, 0.5, 90.0);
+        assert!(endfire.hpbw_deg().is_finite() && endfire.hpbw_deg() > 0.0);
+    }
 }
