@@ -188,4 +188,11 @@ mod tests {
         let mut out = [0u8; 3];
         render_field_rgba(&[1.0], &mut out, -60.0, 0.0);
     }
+
+    #[test]
+    fn test_ez_to_dbm_floor_and_ceiling() {
+        assert_eq!(ez_to_dbm(0.0), -120.0);
+        assert_eq!(ez_to_dbm(1e-12), -120.0);
+        assert_eq!(ez_to_dbm(1e9), 30.0);
+    }
 }
