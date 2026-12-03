@@ -211,4 +211,14 @@ mod tests {
         assert!(array.array_factor(0.0) < 0.25);
         assert!(array.array_factor(-30.0) < 0.25);
     }
+
+    #[test]
+    fn test_progressive_phase_shift_and_element_offset_linearity() {
+        let array = PhasedArray::new(4, 0.5, 30.0);
+        let delta = array.progressive_phase_shift_rad();
+        assert!((delta + std::f64::consts::FRAC_PI_2).abs() < 1e-12);
+        for idx in 0..4 {
+            assert!((array.element_phase_offset_rad(idx) - idx as f64 * delta).abs() < 1e-12);
+        }
+    }
 }
