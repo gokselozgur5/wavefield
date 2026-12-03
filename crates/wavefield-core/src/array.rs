@@ -135,4 +135,29 @@ mod tests {
         assert!(endfire_pos.hpbw_deg().is_finite() && endfire_pos.hpbw_deg() > 0.0);
         assert!((endfire_pos.hpbw_deg() - endfire_neg.hpbw_deg()).abs() < 1e-6);
     }
+
+    #[test]
+    fn test_broadside_pattern_symmetry_and_steering_reciprocity() {
+        let broadside = PhasedArray::new(8, 0.5, 0.0);
+        for angle in [5.0, 15.0, 30.0, 45.0, 60.0, 75.0] {
+            let pos = broadside.array_factor(angle);
+            let neg = broadside.array_factor(-angle);
+            assert!(
+                (pos - neg).abs() < 1e-12,
+                "Broadside pattern must be symmetric at +/-{angle}: pos={pos}, neg={neg}"
+            );
+        }
+
+        let steer_pos = PhasedArray::new(8, 0.5, 25.0);
+        let steer_neg = PhasedArray::new(8, 0.5, -25.0);
+        assert!(
+            (steer_pos.progressive_phase_shift_rad() + steer_neg.progressive_phase_shift_rad())
+                .abs()
+                < 1e-12
+        );
+        for idx in 0..8 {
+            let expected = idx as f64 * steer_pos.progressive_phase_shift_rad();
+            assert!((steer_pos.element_phase_offset_rad(idx) - expected).abs() < 1e-12);
+        }
+    }
 }
