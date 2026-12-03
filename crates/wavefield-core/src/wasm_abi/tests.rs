@@ -131,3 +131,14 @@ fn test_wasm_abi_null_step_and_energy_are_safe() {
         assert_eq!(wavefield_grid_total_energy(std::ptr::null()), 0.0);
     }
 }
+
+#[test]
+fn test_wasm_abi_grid_step_count_progression() {
+    let grid = wavefield_grid_create(8, 8, 0.01);
+    assert!(!grid.is_null());
+    unsafe {
+        wavefield_grid_step(grid, 4);
+        assert_eq!(wavefield_grid_step_count(grid), 4);
+        wavefield_grid_destroy(grid);
+    }
+}
