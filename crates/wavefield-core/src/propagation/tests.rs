@@ -3105,3 +3105,10 @@ fn test_pulse_radar_strict_validation() {
         PulseRadarError::InvalidFrequency
     );
 }
+
+#[test]
+fn test_fspl_doubling_distance_adds_6db() {
+    let fspl_1km = fspl_db(1000.0, 2.4e9).unwrap();
+    let fspl_2km = fspl_db(2000.0, 2.4e9).unwrap();
+    assert!(((fspl_2km - fspl_1km) - 6.020599913279624).abs() < 1e-9);
+}
