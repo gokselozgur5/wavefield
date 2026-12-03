@@ -79,4 +79,21 @@ mod tests {
         assert!((cw.sample(1.0e-9) - 3.0).abs() < 1e-12);
         assert!((cw.sample(0.5e-9) + 3.0).abs() < 1e-12);
     }
+
+    #[test]
+    fn test_zero_amplitude_and_far_tail_ricker_decay() {
+        let zero_cw = SourceWaveform::ContinuousWave {
+            freq_hz: 2.4e9,
+            amplitude: 0.0,
+            phase_rad: 0.5,
+        };
+        assert_eq!(zero_cw.sample(1.23e-9), 0.0);
+
+        let ricker = SourceWaveform::RickerWavelet {
+            freq_hz: 1.0e9,
+            amplitude: 1.0,
+            delay_s: 1.0e-9,
+        };
+        assert!(ricker.sample(10.0e-9).abs() < 1e-12);
+    }
 }
