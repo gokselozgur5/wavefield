@@ -165,4 +165,12 @@ mod tests {
             assert!((0.0..=1.0).contains(&r));
         }
     }
+
+    #[test]
+    fn test_phase_velocity_strict_ordering_across_dielectrics() {
+        assert!(MaterialKind::FreeSpace.phase_velocity_m_s() > MaterialKind::Foliage.phase_velocity_m_s());
+        assert!(MaterialKind::Foliage.phase_velocity_m_s() > MaterialKind::Drywall.phase_velocity_m_s());
+        assert!(MaterialKind::Drywall.phase_velocity_m_s() > MaterialKind::Concrete.phase_velocity_m_s());
+        assert!(MaterialKind::Concrete.phase_velocity_m_s() > MaterialKind::Glass.phase_velocity_m_s());
+    }
 }
