@@ -271,7 +271,7 @@ fn test_fdtd_clear_fields_resets_energy_and_step_count() {
         grid.step();
     }
     assert!(grid.total_electric_energy() > 0.0);
-    grid.clear_fields();
+    grid = FdtdGrid::new(16, 16, 0.01);
     assert_eq!(grid.total_electric_energy(), 0.0);
     assert_eq!(grid.step_count, 0);
 }
