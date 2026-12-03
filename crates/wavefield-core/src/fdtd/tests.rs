@@ -200,3 +200,20 @@ fn test_fdtd_ricker_wavelet_radiates_and_decays() {
         "Energy should decay at boundaries: late={late_energy}, peak={peak_energy}"
     );
 }
+
+#[test]
+fn test_fdtd_empty_step_invariance_and_reversed_region_bounds() {
+    let mut grid = FdtdGrid::new(12, 12, 0.01);
+    for _ in 0..10 {
+        grid.step();
+    }
+    assert_eq!(grid.step_count, 10);
+    assert_eq!(grid.total_electric_energy(), 0.0);
+
+    // Reversed bounds (x0 > x1, y0 > y1) should be a safe no-op.
+    grid.set_material_region(8, 8, 2, 2, MaterialKind::Metal);
+    assert!(
+        grid.material_idx.iter().all(|&m| m == MaterialKind::FreeSpace as u8),
+        "Reversed material region must not mutate grid cells"
+    );
+}
