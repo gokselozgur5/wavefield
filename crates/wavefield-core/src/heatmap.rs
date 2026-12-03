@@ -204,4 +204,11 @@ mod tests {
         assert_eq!(mid[3], 255);
         assert!(mid[1] > mid[0]);
     }
+
+    #[test]
+    fn test_colorize_dbm_rgba_clamps_out_of_bounds() {
+        assert_eq!(colorize_dbm_rgba(-150.0, -60.0, 0.0), turbo_colormap_rgba(0.0));
+        assert_eq!(colorize_dbm_rgba(20.0, -60.0, 0.0), turbo_colormap_rgba(1.0));
+        assert_eq!(colorize_dbm_rgba(-30.0, -60.0, 0.0), turbo_colormap_rgba(0.5));
+    }
 }
