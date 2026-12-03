@@ -279,4 +279,11 @@ mod tests {
             assert!(alpha > 0.0 && alpha.is_finite());
         }
     }
+
+    #[test]
+    fn test_material_phase_velocity_ordering_by_permittivity() {
+        assert!(MaterialKind::Foliage.phase_velocity_m_s() > MaterialKind::Drywall.phase_velocity_m_s());
+        assert!(MaterialKind::Drywall.phase_velocity_m_s() > MaterialKind::Concrete.phase_velocity_m_s());
+        assert!(MaterialKind::Concrete.phase_velocity_m_s() > MaterialKind::Glass.phase_velocity_m_s());
+    }
 }
