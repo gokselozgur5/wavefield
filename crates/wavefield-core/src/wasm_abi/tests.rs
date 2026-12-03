@@ -142,3 +142,10 @@ fn test_wasm_abi_grid_step_count_progression() {
         wavefield_grid_destroy(grid);
     }
 }
+
+#[test]
+fn test_wasm_abi_render_rgba_null_and_zero_len_safe() {
+    unsafe {
+        wavefield_grid_render_rgba(std::ptr::null(), std::ptr::null_mut(), 0, -60.0, 0.0);
+    }
+}
