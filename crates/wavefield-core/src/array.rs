@@ -290,4 +290,11 @@ mod tests {
         let steered = PhasedArray::new(8, 0.5, 45.0).half_power_beamwidth_deg();
         assert!(steered > broadside);
     }
+
+    #[test]
+    fn test_grating_lobe_at_full_wavelength_spacing() {
+        let array = PhasedArray::new(8, 1.0, 0.0);
+        assert!((array.array_factor(90.0) - 1.0).abs() < 1e-12);
+        assert!((array.array_factor(-90.0) - 1.0).abs() < 1e-12);
+    }
 }
