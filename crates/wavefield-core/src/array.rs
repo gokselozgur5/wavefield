@@ -160,4 +160,29 @@ mod tests {
             assert!((steer_pos.element_phase_offset_rad(idx) - expected).abs() < 1e-12);
         }
     }
+
+    #[test]
+    fn test_array_factor_bounds_and_db_floor_clamping() {
+        let array = PhasedArray::new(8, 0.5, 0.0);
+        let floor_db = -40.0;
+
+        for deg in -90..=90 {
+            let theta = deg as f64;
+            let af = array.array_factor(theta);
+            assert!(
+                af.is_finite() && (0.0..=1.0 + 1e-12).contains(&af),
+                "Normalized array factor out of bounds at {theta} deg: {af}"
+            );
+
+            let db = array.array_factor_db(theta, floor_db);
+            assert!(
+                db.is_finite() && db >= floor_db - 1e-12 && db <= 1e-12,
+                "dB pattern out of [{floor_db}, 0] at {theta} deg: {db}"
+            );
+        }
+
+        // First null for 8-element lambda/2 broadside array is at arcsin(1/4) ~= 14.4775 deg.
+        let null_deg = (0.25_f64).asin().to_degrees();
+        assert_eq!(array.array_factor_db(null_deg, floor_db), floor_db);
+    }
 }
