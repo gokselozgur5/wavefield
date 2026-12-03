@@ -225,4 +225,13 @@ mod tests {
             assert!(kind.is_conductive());
         }
     }
+
+    #[test]
+    fn test_material_kind_discriminants_and_refractive_index() {
+        assert_eq!(MaterialKind::FreeSpace as u8, 0);
+        assert_eq!(MaterialKind::Metal as u8, 5);
+        let (n_r, n_i) = complex_refractive_index(MaterialKind::FreeSpace.properties());
+        assert!((n_r - 1.0).abs() < 1e-12);
+        assert!(n_i.abs() < 1e-12);
+    }
 }
