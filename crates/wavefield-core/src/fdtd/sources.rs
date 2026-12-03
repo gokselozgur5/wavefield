@@ -18,6 +18,16 @@ pub enum SourceWaveform {
 }
 
 impl SourceWaveform {
+    /// Return the configured peak amplitude of the waveform.
+    #[inline]
+    pub const fn amplitude(&self) -> f64 {
+        match *self {
+            Self::ContinuousWave { amplitude, .. } | Self::RickerWavelet { amplitude, .. } => {
+                amplitude
+            }
+        }
+    }
+
     /// Evaluate waveform amplitude at time `t_s`.
     #[inline]
     pub fn sample(&self, t_s: f64) -> f64 {
