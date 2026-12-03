@@ -3108,38 +3108,42 @@ fn test_pulse_radar_strict_validation() {
 
 #[test]
 fn test_fspl_doubling_distance_adds_6db() {
-    let fspl_1km = fspl_db(1000.0, 2.4e9).unwrap();
-    let fspl_2km = fspl_db(2000.0, 2.4e9).unwrap();
+    let fspl_1km = fspl_db(1000.0, 2.4e9);
+    let fspl_2km = fspl_db(2000.0, 2.4e9);
     assert!(((fspl_2km - fspl_1km) - 6.020599913279624).abs() < 1e-9);
 }
 
 #[test]
 fn test_thermal_noise_doubling_bandwidth_adds_3db() {
-    let n1 = thermal_noise(ThermalNoiseInput {
+    let n1 = thermal_noise(NoiseInput {
         bandwidth_hz: 1.0e6,
         temperature_k: 290.0,
         noise_figure_db: 0.0,
     })
     .unwrap();
-    let n2 = thermal_noise(ThermalNoiseInput {
+    let n2 = thermal_noise(NoiseInput {
         bandwidth_hz: 2.0e6,
         temperature_k: 290.0,
         noise_figure_db: 0.0,
     })
     .unwrap();
-    assert!(((n2.noise_power_dbm - n1.noise_power_dbm) - 3.010299956639812).abs() < 1e-9);
+    assert!(((n2.thermal_noise_dbm - n1.thermal_noise_dbm) - 3.010299956639812).abs() < 1e-9);
 }
 
 #[test]
 fn test_vswr_unity_gives_zero_reflection() {
-    let out = vswr_mismatch(1.0).unwrap();
+    let out = vswr_mismatch(VswrInput { vswr: 1.0 }).unwrap();
     assert_eq!(out.reflection_coeff, 0.0);
     assert_eq!(out.mismatch_loss_db, 0.0);
 }
 
 #[test]
 fn test_power_convert_zero_dbm_is_one_mw() {
-    let out = power_convert(PowerUnit::Dbm, 0.0, 50.0).unwrap();
-    assert!((out.mw - 1.0).abs() < 1e-12);
+    let out = power_convert(PowerInput {
+        dbm: 0.0,
+        impedance_ohm: 50.0,
+    })
+    .unwrap();
+    assert!((out.watts - 1e-3).abs() < 1e-15);
     assert!((out.dbw + 30.0).abs() < 1e-12);
 }
