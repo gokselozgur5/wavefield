@@ -249,4 +249,14 @@ mod tests {
     fn test_rejects_non_positive_spacing() {
         let _ = PhasedArray::new(4, 0.0, 0.0);
     }
+
+    #[test]
+    fn test_broadside_array_factor_even_symmetry() {
+        let array = PhasedArray::new(8, 0.5, 0.0);
+        for deg in [5.0, 15.0, 30.0, 60.0] {
+            let pos = array.array_factor(deg);
+            let neg = array.array_factor(-deg);
+            assert!((pos - neg).abs() < 1e-12);
+        }
+    }
 }
