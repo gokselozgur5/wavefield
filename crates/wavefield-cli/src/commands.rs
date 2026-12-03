@@ -924,4 +924,10 @@ mod tests {
         assert!(!out.is_empty());
         assert!(!out.starts_with('{'));
     }
+
+    #[test]
+    fn test_run_array_rejects_negative_spacing() {
+        let args = to_args(&["--elements", "4", "--spacing-lambda", "-0.5", "--steer-deg", "0"]);
+        assert!(run_array(&args, false).is_err());
+    }
 }
