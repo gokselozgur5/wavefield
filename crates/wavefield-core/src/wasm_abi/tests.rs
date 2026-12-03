@@ -114,3 +114,12 @@ fn test_wasm_abi_grid_destroy_null_is_safe() {
         wavefield_grid_destroy(std::ptr::null_mut());
     }
 }
+
+#[test]
+fn test_wasm_abi_alloc_and_free_round_trip() {
+    let ptr = wavefield_alloc_bytes(128);
+    assert!(!ptr.is_null());
+    unsafe {
+        wavefield_free_bytes(ptr, 128);
+    }
+}
