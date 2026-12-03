@@ -276,4 +276,11 @@ mod tests {
             assert!((pos.array_factor(theta) - neg.array_factor(-theta)).abs() < 1e-12);
         }
     }
+
+    #[test]
+    fn test_broadside_peak_unity_and_db_zero() {
+        let array = PhasedArray::new(12, 0.5, 0.0);
+        assert!((array.array_factor(0.0) - 1.0).abs() < 1e-12);
+        assert!(array.array_factor_db(0.0, -60.0).abs() < 1e-12);
+    }
 }
