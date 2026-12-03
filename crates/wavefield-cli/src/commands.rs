@@ -887,4 +887,12 @@ mod tests {
         let args = to_args(&["--elements", "0", "--spacing-lambda", "0.5"]);
         assert!(run_array(&args, false).is_err());
     }
+
+    #[test]
+    fn test_csv_f64_arg_parses_and_rejects_invalid() {
+        let valid = to_args(&["--vals", "1.0, 2.5, -3.0"]);
+        assert_eq!(super::csv_f64_arg(&valid, "--vals"), Ok(vec![1.0, 2.5, -3.0]));
+        let invalid = to_args(&["--vals", "1.0,nope"]);
+        assert!(super::csv_f64_arg(&invalid, "--vals").is_err());
+    }
 }
