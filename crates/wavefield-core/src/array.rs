@@ -237,4 +237,10 @@ mod tests {
     fn test_rejects_non_finite_steer_angle() {
         let _ = PhasedArray::new(4, 0.5, f64::NAN);
     }
+
+    #[test]
+    #[should_panic]
+    fn test_rejects_zero_elements() {
+        let _ = PhasedArray::new(0, 0.5, 0.0);
+    }
 }
