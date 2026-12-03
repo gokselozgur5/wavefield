@@ -3129,3 +3129,10 @@ fn test_thermal_noise_doubling_bandwidth_adds_3db() {
     .unwrap();
     assert!(((n2.noise_power_dbm - n1.noise_power_dbm) - 3.010299956639812).abs() < 1e-9);
 }
+
+#[test]
+fn test_vswr_unity_gives_zero_reflection() {
+    let out = vswr_mismatch(1.0).unwrap();
+    assert_eq!(out.reflection_coeff, 0.0);
+    assert_eq!(out.mismatch_loss_db, 0.0);
+}
