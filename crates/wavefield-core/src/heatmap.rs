@@ -175,4 +175,10 @@ mod tests {
         assert_eq!(ez_to_dbm(f64::INFINITY), -120.0);
         assert_eq!(ez_to_dbm(f64::NEG_INFINITY), -120.0);
     }
+
+    #[test]
+    fn test_colorize_dbm_rgba_degenerate_bounds() {
+        assert_eq!(colorize_dbm_rgba(-50.0, 0.0, 0.0), [0, 0, 0, 255]);
+        assert_eq!(colorize_dbm_rgba(-50.0, 10.0, -10.0), [0, 0, 0, 255]);
+    }
 }
