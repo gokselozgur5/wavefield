@@ -185,4 +185,13 @@ mod tests {
         let null_deg = (0.25_f64).asin().to_degrees();
         assert_eq!(array.array_factor_db(null_deg, floor_db), floor_db);
     }
+
+    #[test]
+    fn test_single_element_is_isotropic() {
+        let single = PhasedArray::new(1, 0.5, 35.0);
+        assert_eq!(single.hpbw_deg(), 360.0);
+        for deg in [-90, -30, 0, 35, 90] {
+            assert!((single.array_factor(deg as f64) - 1.0).abs() < 1e-12);
+        }
+    }
 }
