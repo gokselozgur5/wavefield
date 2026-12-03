@@ -264,4 +264,18 @@ mod tests {
         let r = MaterialKind::Metal.normal_power_reflection_coeff();
         assert!(r > 0.99 && r <= 1.0);
     }
+
+    #[test]
+    fn test_attenuation_strictly_positive_for_lossy_media() {
+        for kind in [
+            MaterialKind::Drywall,
+            MaterialKind::Glass,
+            MaterialKind::Foliage,
+            MaterialKind::Concrete,
+            MaterialKind::Metal,
+        ] {
+            let alpha = kind.attenuation_neper_per_m();
+            assert!(alpha > 0.0 && alpha.is_finite());
+        }
+    }
 }
