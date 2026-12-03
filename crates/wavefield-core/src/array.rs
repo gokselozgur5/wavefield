@@ -194,4 +194,12 @@ mod tests {
             assert!((single.array_factor(deg as f64) - 1.0).abs() < 1e-12);
         }
     }
+
+    #[test]
+    fn test_grating_lobe_emerges_when_spacing_exceeds_wavelength() {
+        let array = PhasedArray::new(8, 1.5, 0.0);
+        let grating_deg = (1.0_f64 / 1.5).asin().to_degrees();
+        assert!((array.array_factor(grating_deg) - 1.0).abs() < 1e-12);
+        assert!((array.array_factor(-grating_deg) - 1.0).abs() < 1e-12);
+    }
 }
