@@ -112,4 +112,15 @@ mod tests {
         assert!((scaled.sample(1.2e-9) - 2.5 * unit.sample(1.2e-9)).abs() < 1e-12);
         assert!((unit.sample(0.8e-9) - unit.sample(1.2e-9)).abs() < 1e-12);
     }
+
+    #[test]
+    fn test_continuous_wave_zero_phase_quarter_period() {
+        let cw = SourceWaveform::ContinuousWave {
+            freq_hz: 1.0e9,
+            amplitude: 2.0,
+            phase_rad: 0.0,
+        };
+        assert!(cw.sample(0.0).abs() < 1e-12);
+        assert!((cw.sample(0.25e-9) - 2.0).abs() < 1e-12);
+    }
 }
