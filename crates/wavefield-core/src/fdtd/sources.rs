@@ -66,4 +66,17 @@ mod tests {
         let dt = 0.25e-9;
         assert!((ricker.sample(1.0e-9 - dt) - ricker.sample(1.0e-9 + dt)).abs() < 1e-12);
     }
+
+    #[test]
+    fn test_continuous_wave_periodicity_and_phase_offset() {
+        let cw = SourceWaveform::ContinuousWave {
+            freq_hz: 1.0e9,
+            amplitude: 3.0,
+            phase_rad: std::f64::consts::FRAC_PI_2,
+        };
+        assert_eq!(cw.amplitude(), 3.0);
+        assert!((cw.sample(0.0) - 3.0).abs() < 1e-12);
+        assert!((cw.sample(1.0e-9) - 3.0).abs() < 1e-12);
+        assert!((cw.sample(0.5e-9) + 3.0).abs() < 1e-12);
+    }
 }
