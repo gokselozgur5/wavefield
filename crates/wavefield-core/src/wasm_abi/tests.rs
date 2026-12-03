@@ -101,3 +101,9 @@ fn test_wasm_abi_grid_create_rejects_zero_dimensions() {
     assert!(wavefield_grid_create(0, 8, 0.05).is_null());
     assert!(wavefield_grid_create(8, 0, 0.05).is_null());
 }
+
+#[test]
+fn test_wasm_abi_grid_create_rejects_non_positive_dx() {
+    assert!(wavefield_grid_create(8, 8, 0.0).is_null());
+    assert!(wavefield_grid_create(8, 8, -0.05).is_null());
+}
