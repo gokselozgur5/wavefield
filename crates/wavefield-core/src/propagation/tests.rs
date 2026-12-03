@@ -3136,3 +3136,10 @@ fn test_vswr_unity_gives_zero_reflection() {
     assert_eq!(out.reflection_coeff, 0.0);
     assert_eq!(out.mismatch_loss_db, 0.0);
 }
+
+#[test]
+fn test_power_convert_zero_dbm_is_one_mw() {
+    let out = power_convert(PowerUnit::Dbm, 0.0, 50.0).unwrap();
+    assert!((out.mw - 1.0).abs() < 1e-12);
+    assert!((out.dbw + 30.0).abs() < 1e-12);
+}
