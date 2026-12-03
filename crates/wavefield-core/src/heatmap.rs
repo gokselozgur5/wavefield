@@ -195,4 +195,13 @@ mod tests {
         assert_eq!(ez_to_dbm(1e-12), -120.0);
         assert_eq!(ez_to_dbm(1e9), 30.0);
     }
+
+    #[test]
+    fn test_turbo_colormap_rgba_midpoint_and_clamping() {
+        assert_eq!(turbo_colormap_rgba(-1.0), turbo_colormap_rgba(0.0));
+        assert_eq!(turbo_colormap_rgba(2.0), turbo_colormap_rgba(1.0));
+        let mid = turbo_colormap_rgba(0.5);
+        assert_eq!(mid[3], 255);
+        assert!(mid[1] > mid[0]);
+    }
 }
