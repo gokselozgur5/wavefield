@@ -267,4 +267,13 @@ mod tests {
         let null_deg = (0.5_f64).asin().to_degrees();
         assert_eq!(array.array_factor_db(null_deg, floor_db), floor_db);
     }
+
+    #[test]
+    fn test_steering_reciprocity_across_angles() {
+        let pos = PhasedArray::new(6, 0.5, 25.0);
+        let neg = PhasedArray::new(6, 0.5, -25.0);
+        for theta in [-60.0, -25.0, 0.0, 25.0, 60.0] {
+            assert!((pos.array_factor(theta) - neg.array_factor(-theta)).abs() < 1e-12);
+        }
+    }
 }
