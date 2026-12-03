@@ -16,11 +16,9 @@ pub fn ez_to_dbm(ez_abs: f64) -> f64 {
     }
 }
 
-/// Map a normalized scalar in [0.0, 1.0] to a 4-byte RGBA color using a thermal/turbo gradient.
+/// Compute normalized RGB channels for a clamped scalar `t` in `[0.0, 1.0]`.
 #[inline]
-pub fn turbo_colormap_rgba(val: f64) -> [u8; 4] {
-    let t = val.clamp(0.0, 1.0);
-    // Smooth 4-stop gradient: deep blue -> cyan -> yellow -> intense red
+fn turbo_channels(t: f64) -> (f64, f64, f64) {
     let r = if t < 0.25 {
         0.0
     } else if t < 0.5 {
@@ -47,6 +45,14 @@ pub fn turbo_colormap_rgba(val: f64) -> [u8; 4] {
         0.0
     };
 
+    (r, g, b)
+}
+
+/// Map a normalized scalar in [0.0, 1.0] to a 4-byte RGBA color using a thermal/turbo gradient.
+#[inline]
+pub fn turbo_colormap_rgba(val: f64) -> [u8; 4] {
+    let t = val.clamp(0.0, 1.0);
+    let (r, g, b) = turbo_channels(t);
     [
         (r.clamp(0.0, 1.0) * 255.0) as u8,
         (g.clamp(0.0, 1.0) * 255.0) as u8,
