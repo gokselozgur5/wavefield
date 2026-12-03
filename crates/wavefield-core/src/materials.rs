@@ -234,4 +234,14 @@ mod tests {
         assert!((n_r - 1.0).abs() < 1e-12);
         assert!(n_i.abs() < 1e-12);
     }
+
+    #[test]
+    fn test_complex_refractive_index_imag_scales_with_conductivity() {
+        let (_, ni_glass) = complex_refractive_index(MaterialKind::Glass.properties());
+        let (_, ni_concrete) = complex_refractive_index(MaterialKind::Concrete.properties());
+        let (_, ni_metal) = complex_refractive_index(MaterialKind::Metal.properties());
+        assert!(ni_glass > 0.0);
+        assert!(ni_concrete > ni_glass);
+        assert!(ni_metal > ni_concrete);
+    }
 }
