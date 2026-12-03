@@ -80,6 +80,12 @@ impl MaterialKind {
         SPEED_OF_LIGHT / props.eps_r.sqrt()
     }
 
+    /// Returns true when the medium has non-zero electrical conductivity.
+    #[inline]
+    pub const fn is_conductive(self) -> bool {
+        self.properties().sigma_s_m > 0.0
+    }
+
     /// Normal incidence power reflection coefficient R from free space into this medium.
     #[inline]
     pub fn normal_power_reflection_coeff(self) -> f64 {
