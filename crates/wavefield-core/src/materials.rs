@@ -201,4 +201,12 @@ mod tests {
         assert!(a_glass < a_concrete);
         assert!(a_concrete < a_metal);
     }
+
+    #[test]
+    fn test_free_space_zero_loss_and_speed_of_light() {
+        let free = MaterialKind::FreeSpace;
+        assert!(!free.is_conductive());
+        assert_eq!(free.phase_velocity_m_s(), SPEED_OF_LIGHT);
+        assert_eq!(free.normal_power_reflection_coeff(), 0.0);
+    }
 }
