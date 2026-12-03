@@ -173,4 +173,15 @@ mod tests {
         assert!(MaterialKind::Drywall.phase_velocity_m_s() > MaterialKind::Concrete.phase_velocity_m_s());
         assert!(MaterialKind::Concrete.phase_velocity_m_s() > MaterialKind::Glass.phase_velocity_m_s());
     }
+
+    #[test]
+    fn test_reflection_ordering_across_dielectrics_and_metal() {
+        let r_foliage = MaterialKind::Foliage.normal_power_reflection_coeff();
+        let r_drywall = MaterialKind::Drywall.normal_power_reflection_coeff();
+        let r_glass = MaterialKind::Glass.normal_power_reflection_coeff();
+        let r_metal = MaterialKind::Metal.normal_power_reflection_coeff();
+        assert!(r_foliage < r_drywall);
+        assert!(r_drywall < r_glass);
+        assert!(r_glass < r_metal);
+    }
 }
