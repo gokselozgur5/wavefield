@@ -895,4 +895,11 @@ mod tests {
         let invalid = to_args(&["--vals", "1.0,nope"]);
         assert!(super::csv_f64_arg(&invalid, "--vals").is_err());
     }
+
+    #[test]
+    fn test_run_cascade_rejects_mismatched_lengths() {
+        let args = to_args(&["--gains-db", "10.0,20.0", "--nfs-db", "2.0"]);
+        let err = super::run_cascade(&args, false).unwrap_err();
+        assert_eq!(err, "gains and noise figures must have equal lengths");
+    }
 }
