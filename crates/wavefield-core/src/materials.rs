@@ -244,4 +244,18 @@ mod tests {
         assert!(ni_concrete > ni_glass);
         assert!(ni_metal > ni_concrete);
     }
+
+    #[test]
+    fn test_phase_velocity_bounded_by_speed_of_light() {
+        for kind in [
+            MaterialKind::Drywall,
+            MaterialKind::Glass,
+            MaterialKind::Foliage,
+            MaterialKind::Concrete,
+            MaterialKind::Metal,
+        ] {
+            let v = kind.phase_velocity_m_s();
+            assert!(v > 0.0 && v < SPEED_OF_LIGHT);
+        }
+    }
 }
