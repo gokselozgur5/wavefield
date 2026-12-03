@@ -257,3 +257,21 @@ fn test_fdtd_zero_amplitude_source_adds_no_energy() {
     }
     assert_eq!(grid.total_electric_energy(), 0.0);
 }
+
+#[test]
+fn test_fdtd_clear_fields_resets_energy_and_step_count() {
+    let mut grid = FdtdGrid::new(16, 16, 0.01);
+    let src = SourceWaveform::ContinuousWave {
+        freq_hz: 2.4e9,
+        amplitude: 1.0,
+        phase_rad: 0.0,
+    };
+    for _ in 0..5 {
+        grid.inject_source(8, 8, &src);
+        grid.step();
+    }
+    assert!(grid.total_electric_energy() > 0.0);
+    grid.clear_fields();
+    assert_eq!(grid.total_electric_energy(), 0.0);
+    assert_eq!(grid.step_count, 0);
+}
