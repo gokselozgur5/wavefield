@@ -902,4 +902,10 @@ mod tests {
         let err = super::run_cascade(&args, false).unwrap_err();
         assert_eq!(err, "gains and noise figures must have equal lengths");
     }
+
+    #[test]
+    fn test_run_delay_spread_rejects_mismatched_lengths() {
+        let args = to_args(&["--delays-ns", "0.0,10.0", "--powers-db", "0.0"]);
+        assert!(super::run_delay_spread(&args, false).is_err());
+    }
 }
