@@ -258,4 +258,10 @@ mod tests {
             assert!(v > 0.0 && v < SPEED_OF_LIGHT);
         }
     }
+
+    #[test]
+    fn test_metal_reflection_approaches_unity() {
+        let r = MaterialKind::Metal.normal_power_reflection_coeff();
+        assert!(r > 0.99 && r <= 1.0);
+    }
 }
