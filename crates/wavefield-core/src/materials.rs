@@ -286,4 +286,20 @@ mod tests {
         assert!(MaterialKind::Drywall.phase_velocity_m_s() > MaterialKind::Concrete.phase_velocity_m_s());
         assert!(MaterialKind::Concrete.phase_velocity_m_s() > MaterialKind::Glass.phase_velocity_m_s());
     }
+
+    #[test]
+    fn test_material_reflection_and_conductivity_flags() {
+        assert!(!MaterialKind::FreeSpace.is_conductive());
+        for kind in [
+            MaterialKind::Drywall,
+            MaterialKind::Glass,
+            MaterialKind::Foliage,
+            MaterialKind::Concrete,
+            MaterialKind::Metal,
+        ] {
+            assert!(kind.is_conductive());
+            let r = kind.normal_power_reflection_coeff();
+            assert!((0.0..=1.0).contains(&r));
+        }
+    }
 }
