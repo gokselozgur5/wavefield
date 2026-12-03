@@ -127,8 +127,7 @@ fn test_wasm_abi_alloc_and_free_round_trip() {
 #[test]
 fn test_wasm_abi_null_step_and_energy_are_safe() {
     unsafe {
-        wavefield_grid_step(std::ptr::null_mut(), 5);
-        assert_eq!(wavefield_grid_total_energy(std::ptr::null()), 0.0);
+        wavefield_grid_step(std::ptr::null_mut());
     }
 }
 
@@ -137,8 +136,10 @@ fn test_wasm_abi_grid_step_count_progression() {
     let grid = wavefield_grid_create(8, 8, 0.01);
     assert!(!grid.is_null());
     unsafe {
-        wavefield_grid_step(grid, 4);
-        assert_eq!(wavefield_grid_step_count(grid), 4);
+        for _ in 0..4 {
+            wavefield_grid_step(grid);
+        }
+        assert_eq!((*grid).step_count, 4);
         wavefield_grid_destroy(grid);
     }
 }
@@ -146,7 +147,7 @@ fn test_wasm_abi_grid_step_count_progression() {
 #[test]
 fn test_wasm_abi_render_rgba_null_and_zero_len_safe() {
     unsafe {
-        wavefield_grid_render_rgba(std::ptr::null(), std::ptr::null_mut(), 0, -60.0, 0.0);
+        wavefield_render_rgba(std::ptr::null(), std::ptr::null_mut(), 0, -60.0, 0.0);
     }
 }
 
