@@ -283,4 +283,11 @@ mod tests {
         assert!((array.array_factor(0.0) - 1.0).abs() < 1e-12);
         assert!(array.array_factor_db(0.0, -60.0).abs() < 1e-12);
     }
+
+    #[test]
+    fn test_hpbw_broadens_away_from_broadside() {
+        let broadside = PhasedArray::new(8, 0.5, 0.0).half_power_beamwidth_deg();
+        let steered = PhasedArray::new(8, 0.5, 45.0).half_power_beamwidth_deg();
+        assert!(steered > broadside);
+    }
 }
