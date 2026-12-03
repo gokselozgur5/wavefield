@@ -48,17 +48,18 @@ fn turbo_channels(t: f64) -> (f64, f64, f64) {
     (r, g, b)
 }
 
+/// Quantize a unit-interval scalar to an 8-bit color channel.
+#[inline]
+fn unit_byte(channel: f64) -> u8 {
+    (channel.clamp(0.0, 1.0) * 255.0) as u8
+}
+
 /// Map a normalized scalar in [0.0, 1.0] to a 4-byte RGBA color using a thermal/turbo gradient.
 #[inline]
 pub fn turbo_colormap_rgba(val: f64) -> [u8; 4] {
     let t = val.clamp(0.0, 1.0);
     let (r, g, b) = turbo_channels(t);
-    [
-        (r.clamp(0.0, 1.0) * 255.0) as u8,
-        (g.clamp(0.0, 1.0) * 255.0) as u8,
-        (b.clamp(0.0, 1.0) * 255.0) as u8,
-        255,
-    ]
+    [unit_byte(r), unit_byte(g), unit_byte(b), 255]
 }
 
 /// Map dBm value in range `[min_dbm, max_dbm]` to RGBA8 color tuple.
