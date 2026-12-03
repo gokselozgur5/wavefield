@@ -286,8 +286,8 @@ mod tests {
 
     #[test]
     fn test_hpbw_broadens_away_from_broadside() {
-        let broadside = PhasedArray::new(8, 0.5, 0.0).half_power_beamwidth_deg();
-        let steered = PhasedArray::new(8, 0.5, 45.0).half_power_beamwidth_deg();
+        let broadside = PhasedArray::new(8, 0.5, 0.0).hpbw_deg();
+        let steered = PhasedArray::new(8, 0.5, 45.0).hpbw_deg();
         assert!(steered > broadside);
     }
 
