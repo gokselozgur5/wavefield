@@ -184,4 +184,15 @@ mod tests {
         assert!(r_drywall < r_glass);
         assert!(r_glass < r_metal);
     }
+
+    #[test]
+    fn test_attenuation_ordering_across_lossy_mediums() {
+        let a_free = MaterialKind::FreeSpace.attenuation_neper_per_m();
+        let a_glass = MaterialKind::Glass.attenuation_neper_per_m();
+        let a_concrete = MaterialKind::Concrete.attenuation_neper_per_m();
+        let a_metal = MaterialKind::Metal.attenuation_neper_per_m();
+        assert_eq!(a_free, 0.0);
+        assert!(a_glass < a_concrete);
+        assert!(a_concrete < a_metal);
+    }
 }
