@@ -211,4 +211,16 @@ mod tests {
         assert_eq!(colorize_dbm_rgba(20.0, -60.0, 0.0), turbo_colormap_rgba(1.0));
         assert_eq!(colorize_dbm_rgba(-30.0, -60.0, 0.0), turbo_colormap_rgba(0.5));
     }
+
+    #[test]
+    fn test_render_field_rgba_empty_and_negative_symmetry() {
+        let mut empty_out = [];
+        render_field_rgba(&[], &mut empty_out, -60.0, 0.0);
+
+        let mut pos_out = [0u8; 4];
+        let mut neg_out = [0u8; 4];
+        render_field_rgba(&[2.5], &mut pos_out, -60.0, 0.0);
+        render_field_rgba(&[-2.5], &mut neg_out, -60.0, 0.0);
+        assert_eq!(pos_out, neg_out);
+    }
 }
