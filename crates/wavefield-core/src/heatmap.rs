@@ -110,4 +110,26 @@ mod tests {
         assert_eq!(out[11], 255);
         assert_eq!(out[15], 255);
     }
+
+    #[test]
+    fn test_colorize_dbm_clamping_and_endpoints() {
+        let below = colorize_dbm_rgba(-200.0, -100.0, 0.0);
+        let at_min = colorize_dbm_rgba(-100.0, -100.0, 0.0);
+        let at_max = colorize_dbm_rgba(0.0, -100.0, 0.0);
+        let above = colorize_dbm_rgba(50.0, -100.0, 0.0);
+
+        assert_eq!(below, at_min);
+        assert_eq!(above, at_max);
+        assert_ne!(at_min, at_max);
+        assert_eq!(at_min[3], 255);
+        assert_eq!(at_max[3], 255);
+    }
+
+    #[test]
+    fn test_colorize_dbm_degenerate_range_is_safe() {
+        let equal_range = colorize_dbm_rgba(-50.0, -50.0, -50.0);
+        let inverted_range = colorize_dbm_rgba(-40.0, 0.0, -60.0);
+        assert_eq!(equal_range[3], 255);
+        assert_eq!(inverted_range[3], 255);
+    }
 }
