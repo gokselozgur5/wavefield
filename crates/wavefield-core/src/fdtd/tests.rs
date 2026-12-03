@@ -275,3 +275,19 @@ fn test_fdtd_clear_fields_resets_energy_and_step_count() {
     assert_eq!(grid.total_electric_energy(), 0.0);
     assert_eq!(grid.step_count, 0);
 }
+
+#[test]
+fn test_fdtd_total_energy_non_negative_under_ricker() {
+    let mut grid = FdtdGrid::new(24, 24, 0.01);
+    let ricker = SourceWaveform::RickerWavelet {
+        freq_hz: 1.5e9,
+        amplitude: 1.0,
+        delay_s: 1.0e-9,
+    };
+    for _ in 0..20 {
+        grid.inject_source(12, 12, &ricker);
+        grid.step();
+        let energy = grid.total_electric_energy();
+        assert!(energy.is_finite() && energy >= 0.0);
+    }
+}
