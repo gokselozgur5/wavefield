@@ -96,4 +96,20 @@ mod tests {
         };
         assert!(ricker.sample(10.0e-9).abs() < 1e-12);
     }
+
+    #[test]
+    fn test_ricker_wavelet_amplitude_scaling_and_symmetry() {
+        let unit = SourceWaveform::RickerWavelet {
+            freq_hz: 2.0e9,
+            amplitude: 1.0,
+            delay_s: 1.0e-9,
+        };
+        let scaled = SourceWaveform::RickerWavelet {
+            freq_hz: 2.0e9,
+            amplitude: 2.5,
+            delay_s: 1.0e-9,
+        };
+        assert!((scaled.sample(1.2e-9) - 2.5 * unit.sample(1.2e-9)).abs() < 1e-12);
+        assert!((unit.sample(0.8e-9) - unit.sample(1.2e-9)).abs() < 1e-12);
+    }
 }
