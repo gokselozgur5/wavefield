@@ -49,3 +49,21 @@ impl SourceWaveform {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::SourceWaveform;
+
+    #[test]
+    fn test_ricker_wavelet_peak_and_symmetry() {
+        let ricker = SourceWaveform::RickerWavelet {
+            freq_hz: 1.0e9,
+            amplitude: 2.5,
+            delay_s: 1.0e-9,
+        };
+        assert_eq!(ricker.amplitude(), 2.5);
+        assert!((ricker.sample(1.0e-9) - 2.5).abs() < 1e-12);
+        let dt = 0.25e-9;
+        assert!((ricker.sample(1.0e-9 - dt) - ricker.sample(1.0e-9 + dt)).abs() < 1e-12);
+    }
+}
