@@ -930,4 +930,10 @@ mod tests {
         let args = to_args(&["--elements", "4", "--spacing-lambda", "-0.5", "--steer-deg", "0"]);
         assert!(run_array(&args, false).is_err());
     }
+
+    #[test]
+    fn test_run_cascade_rejects_empty_stage_lists() {
+        let args = to_args(&["--gains-db", "", "--nfs-db", ""]);
+        assert!(super::run_cascade(&args, false).is_err());
+    }
 }
