@@ -145,4 +145,14 @@ mod tests {
         assert_eq!(ez_to_dbm(1e-12), -120.0);
         assert_eq!(ez_to_dbm(1e6), 30.0);
     }
+
+    #[test]
+    fn test_turbo_colormap_rgba_stops_and_clamping() {
+        assert_eq!(turbo_colormap_rgba(-1.0), turbo_colormap_rgba(0.0));
+        assert_eq!(turbo_colormap_rgba(2.0), turbo_colormap_rgba(1.0));
+        assert_eq!(turbo_colormap_rgba(0.0), [0, 0, 153, 255]);
+        assert_eq!(turbo_colormap_rgba(0.25), [0, 204, 255, 255]);
+        assert_eq!(turbo_colormap_rgba(0.5), [51, 229, 0, 255]);
+        assert_eq!(turbo_colormap_rgba(1.0), [255, 0, 0, 255]);
+    }
 }
