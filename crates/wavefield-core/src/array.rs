@@ -243,4 +243,10 @@ mod tests {
     fn test_rejects_zero_elements() {
         let _ = PhasedArray::new(0, 0.5, 0.0);
     }
+
+    #[test]
+    #[should_panic]
+    fn test_rejects_non_positive_spacing() {
+        let _ = PhasedArray::new(4, 0.0, 0.0);
+    }
 }
