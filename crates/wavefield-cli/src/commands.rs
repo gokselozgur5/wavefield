@@ -908,4 +908,12 @@ mod tests {
         let args = to_args(&["--delays-ns", "0.0,10.0", "--powers-db", "0.0"]);
         assert!(super::run_delay_spread(&args, false).is_err());
     }
+
+    #[test]
+    fn test_run_array_json_output_contains_expected_fields() {
+        let args = to_args(&["--elements", "4", "--spacing-lambda", "0.5", "--steer-deg", "0"]);
+        let out = run_array(&args, true).unwrap();
+        assert!(out.contains("\"hpbw_deg\":"));
+        assert!(out.contains("\"array_factor_db\":"));
+    }
 }
