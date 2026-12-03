@@ -30,6 +30,17 @@ pub struct MaterialProperties {
     pub sigma_s_m: f64,
 }
 
+/// Compute real and imaginary refractive index components `(n_r, n_i)` at 2.4 GHz.
+#[inline]
+fn complex_refractive_index(props: MaterialProperties) -> (f64, f64) {
+    let f_ref = 2.4e9;
+    let eps_im = props.sigma_s_m / (2.0 * std::f64::consts::PI * f_ref * EPSILON_0);
+    let mod_eps_sq = props.eps_r * props.eps_r + eps_im * eps_im;
+    let n_r = ((mod_eps_sq.sqrt() + props.eps_r) * 0.5).sqrt();
+    let n_i = ((mod_eps_sq.sqrt() - props.eps_r) * 0.5).sqrt();
+    (n_r, n_i)
+}
+
 impl MaterialKind {
     /// Returns default RF constitutive parameters at standard microwave frequencies (~2-10 GHz).
     #[inline]
@@ -76,11 +87,7 @@ impl MaterialKind {
         if props.sigma_s_m >= 1e4 {
             return 1.0;
         }
-        let f_ref = 2.4e9;
-        let eps_im = props.sigma_s_m / (2.0 * std::f64::consts::PI * f_ref * EPSILON_0);
-        let mod_eps_sq = props.eps_r * props.eps_r + eps_im * eps_im;
-        let n_r = ((mod_eps_sq.sqrt() + props.eps_r) * 0.5).sqrt();
-        let n_i = ((mod_eps_sq.sqrt() - props.eps_r) * 0.5).sqrt();
+        let (n_r, n_i) = complex_refractive_index(props);
         let num = (n_r - 1.0) * (n_r - 1.0) + n_i * n_i;
         let den = (n_r + 1.0) * (n_r + 1.0) + n_i * n_i;
         (num / den).clamp(0.0, 1.0)
