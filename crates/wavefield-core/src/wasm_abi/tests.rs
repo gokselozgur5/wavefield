@@ -149,3 +149,9 @@ fn test_wasm_abi_render_rgba_null_and_zero_len_safe() {
         wavefield_grid_render_rgba(std::ptr::null(), std::ptr::null_mut(), 0, -60.0, 0.0);
     }
 }
+
+#[test]
+fn test_wasm_abi_grid_create_rejects_nan_dx() {
+    assert!(wavefield_grid_create(8, 8, f64::NAN).is_null());
+    assert!(wavefield_grid_create(8, 8, f64::INFINITY).is_null());
+}
