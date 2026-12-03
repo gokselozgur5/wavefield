@@ -181,4 +181,11 @@ mod tests {
         assert_eq!(colorize_dbm_rgba(-50.0, 0.0, 0.0), [0, 0, 0, 255]);
         assert_eq!(colorize_dbm_rgba(-50.0, 10.0, -10.0), [0, 0, 0, 255]);
     }
+
+    #[test]
+    #[should_panic(expected = "Output buffer size must equal ez.len() * 4")]
+    fn test_render_field_rgba_panics_on_mismatched_buffer() {
+        let mut out = [0u8; 3];
+        render_field_rgba(&[1.0], &mut out, -60.0, 0.0);
+    }
 }
