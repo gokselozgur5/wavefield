@@ -936,4 +936,10 @@ mod tests {
         let args = to_args(&["--gains-db", "", "--nfs-db", ""]);
         assert!(super::run_cascade(&args, false).is_err());
     }
+
+    #[test]
+    fn test_csv_f64_arg_rejects_empty_string() {
+        let args = to_args(&["--vals", ""]);
+        assert!(super::csv_f64_arg(&args, "--vals").is_err());
+    }
 }
