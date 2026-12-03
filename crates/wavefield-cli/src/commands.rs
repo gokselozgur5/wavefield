@@ -854,3 +854,20 @@ pub fn run_pulse_radar(args: &[String], json: bool) -> Result<String, String> {
         ))
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{arg, opt_arg, run_array};
+
+    fn to_args(items: &[&str]) -> Vec<String> {
+        items.iter().map(|s| (*s).to_string()).collect()
+    }
+
+    #[test]
+    fn test_arg_parses_valid_and_rejects_missing_or_invalid() {
+        let args = to_args(&["--freq", "2.4", "--bad", "abc"]);
+        assert_eq!(arg::<f64>(&args, "--freq"), Ok(2.4));
+        assert_eq!(arg::<f64>(&args, "--missing"), Err("missing --missing".to_string()));
+        assert_eq!(arg::<f64>(&args, "--bad"), Err("invalid --bad".to_string()));
+    }
+}
