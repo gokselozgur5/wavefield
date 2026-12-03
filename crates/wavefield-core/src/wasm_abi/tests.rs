@@ -87,3 +87,11 @@ fn test_wasm_abi_alloc_zero_bytes_returns_null() {
     let ptr = wavefield_alloc_bytes(0);
     assert!(ptr.is_null());
 }
+
+#[test]
+fn test_wasm_abi_null_free_bytes_is_safe() {
+    unsafe {
+        wavefield_free_bytes(std::ptr::null_mut(), 0);
+        wavefield_free_bytes(std::ptr::null_mut(), 64);
+    }
+}
