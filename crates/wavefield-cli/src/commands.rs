@@ -870,4 +870,15 @@ mod tests {
         assert_eq!(arg::<f64>(&args, "--missing"), Err("missing --missing".to_string()));
         assert_eq!(arg::<f64>(&args, "--bad"), Err("invalid --bad".to_string()));
     }
+
+    #[test]
+    fn test_opt_arg_default_and_trailing_flag_error() {
+        let args = to_args(&["--gain", "3.5", "--dangling"]);
+        assert_eq!(opt_arg(&args, "--gain", 0.0), Ok(3.5));
+        assert_eq!(opt_arg(&args, "--absent", -90.0), Ok(-90.0));
+        assert_eq!(
+            opt_arg(&args, "--dangling", 0.0),
+            Err("missing --dangling".to_string())
+        );
+    }
 }
