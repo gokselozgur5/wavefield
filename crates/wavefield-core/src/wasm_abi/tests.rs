@@ -46,3 +46,28 @@ fn test_wasm_abi_invalid_inputs_return_null() {
     let p6 = wavefield_grid_create(5_000_000, 5_000_000, 0.05);
     assert!(p6.is_null());
 }
+
+#[test]
+fn test_wasm_abi_null_pointer_guards() {
+    let null_grid = std::ptr::null_mut();
+    unsafe {
+        wavefield_grid_inject_cw(null_grid, 0, 0, 2.4e9, 1.0, 0.0);
+        wavefield_grid_step(null_grid);
+        assert!(wavefield_grid_ez_ptr(null_grid).is_null());
+        let mut out = vec![0u8; 16];
+        wavefield_render_rgba(null_grid, out.as_mut_ptr(), out.len(), -60.0, 0.0);
+        wavefield_grid_destroy(null_grid);
+    }
+}
+
+#[test]
+fn test_wasm_abi_short_rgba_buffer_is_safe() {
+    let ptr = wavefield_grid_create(8, 8, 0.05);
+    assert!(!ptr.is_null());
+    unsafe {
+        let mut tiny = vec![42u8; 4];
+        wavefield_render_rgba(ptr, tiny.as_mut_ptr(), tiny.len(), -60.0, 0.0);
+        assert_eq!(tiny, vec![42u8; 4]);
+        wavefield_grid_destroy(ptr);
+    }
+}
