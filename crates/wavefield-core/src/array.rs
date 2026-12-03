@@ -110,4 +110,29 @@ mod tests {
         assert!((peak_neg45 - 0.0).abs() < 1e-3);
         assert!(off_neg45 < peak_neg45 - 8.0);
     }
+
+    #[test]
+    fn test_single_element_is_omnidirectional() {
+        let iso = PhasedArray::new(1, 0.5, 0.0);
+        for angle in [-90.0, -45.0, 0.0, 45.0, 90.0] {
+            assert!((iso.array_factor_db(angle, -60.0) - 0.0).abs() < 1e-6);
+        }
+        assert_eq!(iso.hpbw_deg(), 360.0);
+    }
+
+    #[test]
+    fn test_hpbw_narrows_with_more_elements() {
+        let small = PhasedArray::new(4, 0.5, 0.0);
+        let large = PhasedArray::new(16, 0.5, 0.0);
+        assert!(large.hpbw_deg() < small.hpbw_deg());
+        assert!(small.hpbw_deg() > 0.0 && large.hpbw_deg() > 0.0);
+    }
+
+    #[test]
+    fn test_endfire_steering_edge_hpbw() {
+        let endfire_pos = PhasedArray::new(8, 0.5, 85.0);
+        let endfire_neg = PhasedArray::new(8, 0.5, -85.0);
+        assert!(endfire_pos.hpbw_deg().is_finite() && endfire_pos.hpbw_deg() > 0.0);
+        assert!((endfire_pos.hpbw_deg() - endfire_neg.hpbw_deg()).abs() < 1e-6);
+    }
 }
