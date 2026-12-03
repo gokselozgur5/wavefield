@@ -130,3 +130,46 @@ fn test_fdtd_out_of_bounds_source_and_region_clamping() {
     grid.step();
     assert_eq!(grid.total_electric_energy(), 0.0);
 }
+
+#[test]
+fn test_fdtd_multi_source_destructive_interference() {
+    let mut grid = FdtdGrid::new(31, 31, 0.01);
+    let src_pos = SourceWaveform::ContinuousWave {
+        freq_hz: 2.4e9,
+        amplitude: 1.0,
+        phase_rad: 0.0,
+    };
+    let src_neg = SourceWaveform::ContinuousWave {
+        freq_hz: 2.4e9,
+        amplitude: 1.0,
+        phase_rad: std::f64::consts::PI,
+    };
+
+    for _ in 0..40 {
+        grid.inject_source(10, 15, &src_pos);
+        grid.inject_source(20, 15, &src_neg);
+        grid.step();
+    }
+
+    let center_ez = grid.ez[15 * grid.width + 15].abs();
+    assert!(
+        center_ez < 1e-12,
+        "Equidistant out-of-phase sources must cancel at midpoint: center_ez={center_ez}"
+    );
+}
+
+#[test]
+fn test_fdtd_zero_amplitude_keeps_grid_silent() {
+    let mut grid = FdtdGrid::new(16, 16, 0.01);
+    let silent = SourceWaveform::ContinuousWave {
+        freq_hz: 2.4e9,
+        amplitude: 0.0,
+        phase_rad: 0.0,
+    };
+    for _ in 0..20 {
+        grid.inject_source(8, 8, &silent);
+        grid.step();
+    }
+    assert_eq!(grid.step_count, 20);
+    assert_eq!(grid.total_electric_energy(), 0.0);
+}
