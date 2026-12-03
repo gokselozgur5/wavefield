@@ -243,3 +243,12 @@ fn test_fdtd_single_cell_material_region_sets_exact_index() {
     assert_eq!(grid.material_idx[4 * 10 + 3], MaterialKind::Glass as u8);
     assert_eq!(grid.material_idx[4 * 10 + 4], MaterialKind::FreeSpace as u8);
 }
+
+#[test]
+fn test_fdtd_step_count_increments_monotonically() {
+    let mut grid = FdtdGrid::new(8, 8, 0.01);
+    for expected in 1..=5 {
+        grid.step();
+        assert_eq!(grid.step_count, expected);
+    }
+}
