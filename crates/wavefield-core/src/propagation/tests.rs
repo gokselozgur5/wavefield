@@ -3112,3 +3112,20 @@ fn test_fspl_doubling_distance_adds_6db() {
     let fspl_2km = fspl_db(2000.0, 2.4e9).unwrap();
     assert!(((fspl_2km - fspl_1km) - 6.020599913279624).abs() < 1e-9);
 }
+
+#[test]
+fn test_thermal_noise_doubling_bandwidth_adds_3db() {
+    let n1 = thermal_noise(ThermalNoiseInput {
+        bandwidth_hz: 1.0e6,
+        temperature_k: 290.0,
+        noise_figure_db: 0.0,
+    })
+    .unwrap();
+    let n2 = thermal_noise(ThermalNoiseInput {
+        bandwidth_hz: 2.0e6,
+        temperature_k: 290.0,
+        noise_figure_db: 0.0,
+    })
+    .unwrap();
+    assert!(((n2.noise_power_dbm - n1.noise_power_dbm) - 3.010299956639812).abs() < 1e-9);
+}
