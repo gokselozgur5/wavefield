@@ -237,4 +237,10 @@ mod tests {
         assert_eq!(q3[0], 255);
         assert_eq!(q4[2], 0);
     }
+
+    #[test]
+    fn test_colorize_dbm_rgba_invalid_range_returns_black() {
+        assert_eq!(colorize_dbm_rgba(-30.0, 0.0, 0.0), [0, 0, 0, 255]);
+        assert_eq!(colorize_dbm_rgba(-30.0, 10.0, -10.0), [0, 0, 0, 255]);
+    }
 }
