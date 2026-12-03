@@ -86,3 +86,47 @@ fn test_fdtd_metal_pec_zeroing() {
         }
     }
 }
+
+#[test]
+fn test_fdtd_dielectric_attenuates_wave() {
+    let mut free_grid = FdtdGrid::new(40, 20, 0.01);
+    let mut diel_grid = FdtdGrid::new(40, 20, 0.01);
+    diel_grid.set_material_region(18, 0, 28, 20, MaterialKind::Concrete);
+
+    let src = SourceWaveform::ContinuousWave {
+        freq_hz: 2.4e9,
+        amplitude: 2.0,
+        phase_rad: 0.0,
+    };
+
+    for _ in 0..70 {
+        free_grid.inject_source(10, 10, &src);
+        free_grid.step();
+        diel_grid.inject_source(10, 10, &src);
+        diel_grid.step();
+    }
+
+    let e_free = free_grid.total_electric_energy();
+    let e_diel = diel_grid.total_electric_energy();
+    assert!(e_free > 0.0 && e_diel.is_finite());
+    assert!(
+        e_diel < e_free,
+        "Lossy concrete slab should attenuate total energy: diel={e_diel}, free={e_free}"
+    );
+}
+
+#[test]
+fn test_fdtd_out_of_bounds_source_and_region_clamping() {
+    let mut grid = FdtdGrid::new(10, 10, 0.01);
+    grid.set_material_region(8, 8, 50, 50, MaterialKind::Glass);
+    assert_eq!(grid.material_idx[9 * 10 + 9], MaterialKind::Glass as u8);
+
+    let src = SourceWaveform::ContinuousWave {
+        freq_hz: 1.0e9,
+        amplitude: 3.0,
+        phase_rad: 0.0,
+    };
+    grid.inject_source(99, 99, &src);
+    grid.step();
+    assert_eq!(grid.total_electric_energy(), 0.0);
+}
