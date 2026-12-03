@@ -223,4 +223,18 @@ mod tests {
         render_field_rgba(&[-2.5], &mut neg_out, -60.0, 0.0);
         assert_eq!(pos_out, neg_out);
     }
+
+    #[test]
+    fn test_turbo_colormap_rgba_quadrant_progression() {
+        let q0 = turbo_colormap_rgba(0.0);
+        let q1 = turbo_colormap_rgba(0.25);
+        let q2 = turbo_colormap_rgba(0.5);
+        let q3 = turbo_colormap_rgba(0.75);
+        let q4 = turbo_colormap_rgba(1.0);
+        assert_eq!(q0[0], 0);
+        assert_eq!(q1[0], 0);
+        assert!(q2[2] == 0);
+        assert_eq!(q3[0], 255);
+        assert_eq!(q4[2], 0);
+    }
 }
