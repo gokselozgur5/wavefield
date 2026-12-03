@@ -202,4 +202,12 @@ mod tests {
         assert!((array.array_factor(grating_deg) - 1.0).abs() < 1e-12);
         assert!((array.array_factor(-grating_deg) - 1.0).abs() < 1e-12);
     }
+
+    #[test]
+    fn test_steered_main_lobe_peaks_at_steer_angle() {
+        let array = PhasedArray::new(16, 0.5, 30.0);
+        assert!((array.array_factor(30.0) - 1.0).abs() < 1e-12);
+        assert!(array.array_factor(0.0) < 0.25);
+        assert!(array.array_factor(-30.0) < 0.25);
+    }
 }
