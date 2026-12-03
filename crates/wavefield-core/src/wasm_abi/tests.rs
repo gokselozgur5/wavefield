@@ -107,3 +107,10 @@ fn test_wasm_abi_grid_create_rejects_non_positive_dx() {
     assert!(wavefield_grid_create(8, 8, 0.0).is_null());
     assert!(wavefield_grid_create(8, 8, -0.05).is_null());
 }
+
+#[test]
+fn test_wasm_abi_grid_destroy_null_is_safe() {
+    unsafe {
+        wavefield_grid_destroy(std::ptr::null_mut());
+    }
+}
