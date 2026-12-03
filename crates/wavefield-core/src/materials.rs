@@ -128,4 +128,34 @@ mod tests {
             "Metal normal reflection coefficient must be ~1.0, got {r_metal}"
         );
     }
+
+    #[test]
+    fn test_material_velocity_decreases_with_permittivity() {
+        let free = MaterialKind::FreeSpace;
+        let drywall = MaterialKind::Drywall;
+        let concrete = MaterialKind::Concrete;
+        assert!(free.phase_velocity_m_s() > drywall.phase_velocity_m_s());
+        assert!(drywall.phase_velocity_m_s() > concrete.phase_velocity_m_s());
+    }
+
+    #[test]
+    fn test_all_materials_satisfy_physical_invariants() {
+        let kinds = [
+            MaterialKind::FreeSpace,
+            MaterialKind::Drywall,
+            MaterialKind::Glass,
+            MaterialKind::Foliage,
+            MaterialKind::Concrete,
+            MaterialKind::Metal,
+        ];
+        for kind in kinds {
+            let props = kind.properties();
+            assert!(props.eps_r >= 1.0);
+            assert!(props.sigma_s_m >= 0.0);
+            let v = kind.phase_velocity_m_s();
+            assert!(v > 0.0 && v <= SPEED_OF_LIGHT + 1e-3);
+            let r = kind.normal_power_reflection_coeff();
+            assert!((0.0..=1.0).contains(&r));
+        }
+    }
 }
