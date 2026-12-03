@@ -168,4 +168,11 @@ mod tests {
         render_field_rgba(&[-1.25], &mut out_neg, -60.0, 0.0);
         assert_eq!(out_pos, out_neg);
     }
+
+    #[test]
+    fn test_ez_to_dbm_handles_non_finite_inputs() {
+        assert_eq!(ez_to_dbm(f64::NAN), -120.0);
+        assert_eq!(ez_to_dbm(f64::INFINITY), -120.0);
+        assert_eq!(ez_to_dbm(f64::NEG_INFINITY), -120.0);
+    }
 }
