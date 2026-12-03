@@ -123,3 +123,11 @@ fn test_wasm_abi_alloc_and_free_round_trip() {
         wavefield_free_bytes(ptr, 128);
     }
 }
+
+#[test]
+fn test_wasm_abi_null_step_and_energy_are_safe() {
+    unsafe {
+        wavefield_grid_step(std::ptr::null_mut(), 5);
+        assert_eq!(wavefield_grid_total_energy(std::ptr::null()), 0.0);
+    }
+}
