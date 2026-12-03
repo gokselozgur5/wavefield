@@ -173,3 +173,30 @@ fn test_fdtd_zero_amplitude_keeps_grid_silent() {
     assert_eq!(grid.step_count, 20);
     assert_eq!(grid.total_electric_energy(), 0.0);
 }
+
+#[test]
+fn test_fdtd_ricker_wavelet_radiates_and_decays() {
+    let mut grid = FdtdGrid::new(30, 30, 0.01);
+    let pulse = SourceWaveform::RickerWavelet {
+        freq_hz: 2.4e9,
+        amplitude: 2.0,
+        delay_s: 0.5e-9,
+    };
+
+    for _ in 0..45 {
+        grid.inject_source(15, 15, &pulse);
+        grid.step();
+    }
+    let peak_energy = grid.total_electric_energy();
+    assert!(peak_energy > 0.0 && peak_energy.is_finite());
+
+    for _ in 0..80 {
+        grid.step();
+    }
+    let late_energy = grid.total_electric_energy();
+    assert!(late_energy.is_finite());
+    assert!(
+        late_energy < peak_energy,
+        "Energy should decay at boundaries: late={late_energy}, peak={peak_energy}"
+    );
+}
