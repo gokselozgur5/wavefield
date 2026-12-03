@@ -235,3 +235,11 @@ fn test_fdtd_reset_clears_fields_and_step_count() {
     assert_eq!(grid.step_count, 0);
     assert_eq!(grid.total_electric_energy(), 0.0);
 }
+
+#[test]
+fn test_fdtd_single_cell_material_region_sets_exact_index() {
+    let mut grid = FdtdGrid::new(10, 10, 0.01);
+    grid.set_material_region(3, 4, 4, 5, MaterialKind::Glass);
+    assert_eq!(grid.material_idx[4 * 10 + 3], MaterialKind::Glass as u8);
+    assert_eq!(grid.material_idx[4 * 10 + 4], MaterialKind::FreeSpace as u8);
+}
