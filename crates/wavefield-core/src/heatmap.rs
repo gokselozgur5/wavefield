@@ -155,4 +155,16 @@ mod tests {
         assert_eq!(turbo_colormap_rgba(0.5), [51, 229, 0, 255]);
         assert_eq!(turbo_colormap_rgba(1.0), [255, 0, 0, 255]);
     }
+
+    #[test]
+    fn test_render_field_rgba_sign_symmetry_and_empty() {
+        let mut empty = [];
+        render_field_rgba(&[], &mut empty, -60.0, 0.0);
+
+        let mut out_pos = vec![0u8; 4];
+        let mut out_neg = vec![0u8; 4];
+        render_field_rgba(&[1.25], &mut out_pos, -60.0, 0.0);
+        render_field_rgba(&[-1.25], &mut out_neg, -60.0, 0.0);
+        assert_eq!(out_pos, out_neg);
+    }
 }
